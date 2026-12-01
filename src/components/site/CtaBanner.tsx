@@ -12,7 +12,7 @@ export function CtaBanner({
   return (
     <section className="relative overflow-hidden bg-primary">
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(191,169,114,0.16),transparent_60%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(216,191,143,0.16),transparent_60%)]"
         aria-hidden
       />
       <div className="relative mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-24">

@@ -225,7 +225,7 @@ export function buildEstimateEmailHtml(data, attachmentCount) {
   return `
     <div style="font-family:Inter,Arial,sans-serif;max-width:640px;margin:0 auto;border:1px solid #e7e7e5;border-radius:8px;overflow:hidden;background:#ffffff;">
       <div style="background:#101D35;padding:24px 28px;color:#ffffff;">
-        <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#BFA972;">Majestic Cleaning Services</p>
+        <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D8BF8F;">Majestic Cleaning Services</p>
         <h1 style="margin:8px 0 0;font-size:22px;font-family:Georgia,serif;">New Free Estimate Request</h1>
       </div>
       <div style="padding:24px 28px;">

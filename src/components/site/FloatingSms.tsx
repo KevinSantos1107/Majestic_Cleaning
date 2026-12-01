@@ -45,7 +45,7 @@ export function FloatingSms() {
       >
         <div
           className={cn(
-            "mx-auto flex max-w-md items-center gap-2 rounded-full border border-gold/30 bg-primary/92 p-1.5 shadow-[0_18px_40px_-10px_rgba(10,18,34,0.65),0_0_0_1px_rgba(191,169,114,0.12)] backdrop-blur-lg transition-[transform,opacity] duration-[350ms] ease-out motion-reduce:transition-none",
+            "mx-auto flex max-w-md items-center gap-2 rounded-full border border-gold/30 bg-primary/92 p-1.5 shadow-[0_18px_40px_-10px_rgba(10,18,34,0.65),0_0_0_1px_rgba(216,191,143,0.12)] backdrop-blur-lg transition-[transform,opacity] duration-[350ms] ease-out motion-reduce:transition-none",
             showFloating
               ? "pointer-events-auto scale-100 opacity-100"
               : "pointer-events-none scale-[0.98] opacity-0",
@@ -53,7 +53,7 @@ export function FloatingSms() {
         >
           <SmsButton
             location="mobile_bar"
-            className="min-h-11 flex-1 rounded-full px-4 py-2.5 text-xs shadow-[0_4px_14px_-4px_rgba(191,169,114,0.4)] sm:text-sm"
+            className="min-h-11 flex-1 rounded-full px-4 py-2.5 text-xs shadow-[0_4px_14px_-4px_rgba(216,191,143,0.4)] sm:text-sm"
             tabIndex={showFloating ? 0 : -1}
           />
           <Link

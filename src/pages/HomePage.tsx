@@ -79,7 +79,7 @@ export function HomePage() {
         className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary max-md:min-h-[max(calc(100svh-4.5rem),36.5rem)]"
       >
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(191,169,114,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(27,45,79,0.9),transparent_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(216,191,143,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(27,45,79,0.9),transparent_60%)]"
           aria-hidden
         />
         <img
@@ -95,7 +95,7 @@ export function HomePage() {
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_40%_at_78%_14%,rgba(191,169,114,0.20),transparent_65%),radial-gradient(ellipse_80%_32%_at_50%_76%,rgba(191,169,114,0.09),transparent_70%)] md:hidden"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_40%_at_78%_14%,rgba(216,191,143,0.20),transparent_65%),radial-gradient(ellipse_80%_32%_at_50%_76%,rgba(216,191,143,0.09),transparent_70%)] md:hidden"
           aria-hidden
         />
 
@@ -109,7 +109,7 @@ export function HomePage() {
 
               <h1 className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground max-md:mt-[clamp(0.75rem,2svh,1.25rem)] max-md:text-[2rem] max-md:leading-[1.1] sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]">
                 Carpet, Upholstery &amp; House Cleaning in{" "}
-                <span className="font-normal italic text-gold max-md:text-[#E5CF95] max-md:drop-shadow-[0_1px_12px_rgba(191,169,114,0.28)]">
+                <span className="font-normal italic text-gold max-md:drop-shadow-[0_1px_12px_rgba(216,191,143,0.28)]">
                   Atlanta, GA
                 </span>
               </h1>
@@ -123,7 +123,7 @@ export function HomePage() {
               <div className="mt-7 flex flex-col gap-3 max-md:mt-[clamp(1rem,2.6svh,1.625rem)] max-md:gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
                 <SmsButton
                   location="hero"
-                  className="rounded-full px-7 py-3.5 text-sm shadow-soft max-md:min-h-12 max-md:w-full max-md:text-[0.9375rem] max-md:shadow-[0_10px_28px_-6px_rgba(191,169,114,0.45)] sm:text-base"
+                  className="rounded-full px-7 py-3.5 text-sm shadow-soft max-md:min-h-12 max-md:w-full max-md:text-[0.9375rem] max-md:shadow-[0_10px_28px_-6px_rgba(216,191,143,0.45)] sm:text-base"
                 />
                 <Link
                   to="/services"
@@ -325,7 +325,7 @@ export function HomePage() {
 
       <Section tone="navy" className="relative overflow-hidden">
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(191,169,114,0.14),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(216,191,143,0.14),transparent_55%)]"
           aria-hidden
         />
         <div className="relative">

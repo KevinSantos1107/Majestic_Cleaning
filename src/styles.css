@@ -39,7 +39,7 @@
 :root {
   color-scheme: light;
   --radius: 0.375rem;
-  /* Brand palette: Navy #101D35, White #FFFFFF, Off-white #F5F4F1, Dark Gray #333B46, Light Gray #E7E7E5, Champagne Gold #BFA972 */
+  /* Brand palette: Navy #101D35, White #FFFFFF, Off-white #F5F4F1, Dark Gray #333B46, Light Gray #E7E7E5, Champagne Gold #D8BF8F */
   --background: #ffffff;
   --foreground: #101d35;
   --card: #ffffff;
@@ -52,9 +52,9 @@
   --secondary-foreground: #101d35;
   --muted: #f5f4f1;
   --muted-foreground: #4f5866;
-  --accent: #bfa972;
+  --accent: #d8bf8f;
   --accent-foreground: #101d35;
-  --gold: #bfa972;
+  --gold: #d8bf8f;
   --gold-deep: #6e5a25;
   --navy-soft: #1b2d4f;
   --ink: #333b46;
