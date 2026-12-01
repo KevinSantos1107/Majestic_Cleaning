@@ -25,7 +25,7 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
             <Link
               to={`/services/${s.slug}`}
               className={cn(
-                "group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-primary/15 bg-primary p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-gold motion-reduce:hover:translate-y-0 sm:p-7",
+                "group relative flex h-full touch-manipulation flex-col justify-between overflow-hidden rounded-xl border border-primary/15 bg-primary p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-gold active:scale-[0.98] active:border-gold motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-7",
                 isFullSet && idx <= 1
                   ? "min-h-[300px] sm:min-h-[340px]"
                   : "min-h-[270px] sm:min-h-[310px]",
@@ -37,10 +37,10 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
                 loading="lazy"
                 width={800}
                 height={600}
-                className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:group-hover:scale-100"
+                className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] group-active:scale-[1.06] motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100"
               />
               <div
-                className="absolute inset-0 bg-linear-to-t from-primary via-primary/80 to-primary/25 transition-opacity duration-300 group-hover:from-primary/95"
+                className="absolute inset-0 bg-linear-to-t from-primary via-primary/80 to-primary/25 transition-opacity duration-300 group-hover:from-primary/95 group-active:from-primary/95"
                 aria-hidden
               />
 
@@ -62,7 +62,7 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
                   )}
                   <span
                     aria-hidden
-                    className="flex size-9 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/55 text-gold backdrop-blur-md transition-all duration-300 group-hover:-rotate-45 group-hover:border-gold group-hover:bg-gold group-hover:text-primary"
+                    className="flex size-9 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/55 text-gold backdrop-blur-md transition-all duration-300 group-hover:-rotate-45 group-hover:border-gold group-hover:bg-gold group-hover:text-primary group-active:-rotate-45 group-active:border-gold group-active:bg-gold group-active:text-primary"
                   >
                     <ArrowRight className="size-4" />
                   </span>
@@ -78,7 +78,7 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
                     Learn more
                     <ArrowRight
-                      className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                      className="size-4 transition-transform duration-300 group-hover:translate-x-1 group-active:translate-x-1"
                       aria-hidden
                     />
                   </span>
@@ -87,7 +87,7 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
                   aria-hidden
                   className="mt-3.5 h-0.5 w-full overflow-hidden rounded-full bg-primary-foreground/18"
                 >
-                  <div className="h-full w-1/4 rounded-full bg-gold transition-all duration-500 ease-out group-hover:w-full" />
+                  <div className="h-full w-1/4 rounded-full bg-gold transition-all duration-500 ease-out group-hover:w-full group-active:w-full" />
                 </div>
               </div>
             </Link>

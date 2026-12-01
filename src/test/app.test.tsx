@@ -146,6 +146,22 @@ describe("Majestic Cleaning Services App", () => {
     expect(firstBtn).toHaveAttribute("aria-expanded", "true");
     expect(secondBtn).toHaveAttribute("aria-expanded", "true");
   });
+
+  it("supports interactive tap/click highlight on Credibility and Why Choose cards", () => {
+    renderRoute("/");
+    const credBtn = screen.getByRole("button", {
+      name: /6 Years of Professional Cleaning Experience/i,
+    });
+    const whyBtn = screen.getByRole("button", { name: /Six years of experience/i });
+
+    expect(credBtn).toHaveAttribute("aria-pressed", "false");
+    expect(whyBtn).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(credBtn);
+    fireEvent.click(whyBtn);
+    expect(credBtn).toHaveAttribute("aria-pressed", "true");
+    expect(whyBtn).toHaveAttribute("aria-pressed", "true");
+  });
 });
 
 describe("/api/estimate serverless handler", () => {

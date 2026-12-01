@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDown,
@@ -53,6 +53,7 @@ const why = [
 export function HomePage() {
   const heroSectionRef = useRef<HTMLElement>(null);
   const heroBgRef = useRef<HTMLImageElement>(null);
+  const [activeWhy, setActiveWhy] = useState<number | null>(null);
 
   useEffect(() => {
     const heroEl = heroSectionRef.current;
@@ -461,18 +462,59 @@ export function HomePage() {
           </Reveal>
 
           <ul className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-            {why.map((w) => {
+            {why.map((w, idx) => {
               const Icon = w.icon;
+              const isActive = activeWhy === idx;
               return (
-                <li
-                  key={w.t}
-                  className="rounded-xl border border-primary-foreground/12 bg-navy-soft/55 p-6 transition-colors duration-200 hover:border-gold/50 sm:p-7"
-                >
-                  <Icon className="size-5 text-gold" aria-hidden />
-                  <h3 className="mt-4 text-lg font-semibold text-primary-foreground sm:text-xl">
-                    {w.t}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-primary-foreground/80">{w.d}</p>
+                <li key={w.t}>
+                  <button
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setActiveWhy((prev) => (prev === idx ? null : idx))}
+                    className={`group flex h-full w-full touch-manipulation flex-col justify-between rounded-xl border p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-7 ${
+                      isActive
+                        ? "-translate-y-1 border-gold bg-navy-soft/90 shadow-[0_14px_34px_-16px_rgba(216,191,143,0.34)]"
+                        : "border-primary-foreground/12 bg-navy-soft/55"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span
+                          className={`flex size-10 items-center justify-center rounded-lg border transition-all duration-300 ${
+                            isActive
+                              ? "scale-110 -rotate-6 border-gold bg-gold text-primary"
+                              : "border-gold/30 bg-primary/60 text-gold group-hover:scale-105 group-hover:border-gold/60"
+                          }`}
+                        >
+                          <Icon className="size-5" aria-hidden />
+                        </span>
+                        <span
+                          aria-hidden
+                          className={`text-[0.68rem] font-semibold tabular-nums tracking-widest transition-colors ${
+                            isActive ? "text-gold" : "text-primary-foreground/35"
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                      </div>
+                      <h3 className="mt-4 text-lg font-semibold text-primary-foreground sm:text-xl">
+                        {w.t}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-primary-foreground/80">
+                        {w.d}
+                      </p>
+                    </div>
+                    <div
+                      aria-hidden
+                      className="mt-5 h-0.5 w-full overflow-hidden rounded-full bg-primary-foreground/12"
+                    >
+                      <div
+                        className={`h-full rounded-full bg-gold transition-all duration-500 ease-out ${
+                          isActive ? "w-full" : "w-0 group-hover:w-1/2"
+                        }`}
+                      />
+                    </div>
+                  </button>
                 </li>
               );
             })}
@@ -491,9 +533,10 @@ export function HomePage() {
             />
             <div className="mt-6 grid grid-cols-2 gap-3">
               {services.slice(0, 4).map((s) => (
-                <div
+                <Link
                   key={s.slug}
-                  className="relative aspect-[16/10] overflow-hidden rounded-lg sm:aspect-[4/3]"
+                  to={`/services/${s.slug}`}
+                  className="group relative aspect-[16/10] touch-manipulation overflow-hidden rounded-lg border border-border/60 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/70 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:aspect-[4/3]"
                 >
                   <img
                     src={s.image}
@@ -501,12 +544,18 @@ export function HomePage() {
                     loading="lazy"
                     width={400}
                     height={300}
-                    className="size-full object-cover"
+                    className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-active:scale-105 motion-reduce:group-hover:scale-100"
                   />
+                  <span
+                    aria-hidden
+                    className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/65 text-gold backdrop-blur-xs transition-all duration-300 group-hover:-rotate-45 group-hover:bg-gold group-hover:text-primary group-active:-rotate-45 group-active:bg-gold group-active:text-primary"
+                  >
+                    <ArrowRight className="size-3.5" />
+                  </span>
                   <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-primary/90 via-primary/55 to-transparent px-3 pb-2 pt-5 text-xs font-medium text-primary-foreground">
                     {s.name}
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
             <div className="mt-6">

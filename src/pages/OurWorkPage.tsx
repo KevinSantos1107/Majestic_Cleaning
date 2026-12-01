@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ImageIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 import { services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -99,13 +100,19 @@ export function OurWorkPage() {
                   variant={idx % 3 === 0 ? "slide-left" : idx % 3 === 1 ? "fade-up" : "slide-right"}
                   delay={(idx % 3) * 70}
                 >
-                  <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary p-6 text-center">
-                    <ImageIcon className="size-8 text-gold-deep" aria-hidden />
+                  <Link
+                    to={`/services/${s.slug}`}
+                    className="group flex aspect-[4/3] touch-manipulation flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-card hover:shadow-xs active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+                  >
+                    <ImageIcon
+                      className="size-8 text-gold-deep transition-transform duration-300 group-hover:scale-110 group-active:scale-110"
+                      aria-hidden
+                    />
                     <h3 className="mt-3 text-lg font-semibold text-primary">{s.name}</h3>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Real client before &amp; after photos coming soon
                     </p>
-                  </div>
+                  </Link>
                 </Reveal>
               </li>
             ))}

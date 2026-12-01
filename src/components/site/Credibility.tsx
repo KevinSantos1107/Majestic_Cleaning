@@ -10,6 +10,7 @@ const icons = [CalendarCheck, ShieldCheck, Wrench, Gem, Award];
 export function Credibility({ light }: { light?: boolean }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [yearsDisplay, setYearsDisplay] = useState<number>(company.yearsExperience);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const hasCountedRef = useRef(false);
 
   useEffect(() => {
@@ -135,23 +136,35 @@ export function Credibility({ light }: { light?: boolean }) {
             {company.credibility.map((c, i) => {
               const Icon = icons[i] ?? Award;
               const isLast = i === company.credibility.length - 1;
+              const isSelected = selectedIdx === i;
               return (
                 <li key={c} className={cn(isLast && "sm:col-span-2")}>
-                  <div
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedIdx((prev) => (prev === i ? null : i))}
                     className={cn(
-                      "group flex h-full items-center justify-between gap-4 rounded-xl border px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
+                      "group flex h-full w-full touch-manipulation items-center justify-between gap-4 rounded-xl border px-5 py-4 text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
                       light
-                        ? "border-primary-foreground/15 bg-navy-soft/50 text-primary-foreground hover:border-gold/50"
-                        : "border-border bg-secondary/50 text-primary hover:border-gold/70 hover:bg-card hover:shadow-xs",
+                        ? isSelected
+                          ? "border-gold bg-navy-soft/85 text-primary-foreground shadow-[0_10px_28px_-14px_rgba(216,191,143,0.32)] -translate-y-0.5"
+                          : "border-primary-foreground/15 bg-navy-soft/50 text-primary-foreground hover:border-gold/50"
+                        : isSelected
+                          ? "border-gold bg-card text-primary shadow-[0_12px_28px_-14px_rgba(16,29,53,0.18)] -translate-y-0.5"
+                          : "border-border bg-secondary/50 text-primary hover:border-gold/70 hover:bg-card hover:shadow-xs",
                     )}
                   >
                     <div className="flex items-center gap-4">
                       <span
                         className={cn(
-                          "flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors",
+                          "flex size-10 shrink-0 items-center justify-center rounded-lg transition-all duration-300",
                           light
-                            ? "bg-primary/60 text-gold"
-                            : "bg-card text-gold-deep shadow-xs group-hover:bg-primary group-hover:text-gold",
+                            ? isSelected
+                              ? "scale-105 bg-gold text-primary"
+                              : "bg-primary/60 text-gold"
+                            : isSelected
+                              ? "scale-105 bg-primary text-gold"
+                              : "bg-card text-gold-deep shadow-xs group-hover:bg-primary group-hover:text-gold",
                         )}
                       >
                         <Icon className="size-4.5" aria-hidden />
@@ -161,13 +174,19 @@ export function Credibility({ light }: { light?: boolean }) {
                     <span
                       aria-hidden
                       className={cn(
-                        "text-[0.68rem] font-semibold tabular-nums tracking-widest",
-                        light ? "text-primary-foreground/40" : "text-muted-foreground/60",
+                        "text-[0.68rem] font-semibold tabular-nums tracking-widest transition-colors",
+                        light
+                          ? isSelected
+                            ? "text-gold"
+                            : "text-primary-foreground/40"
+                          : isSelected
+                            ? "text-gold-deep"
+                            : "text-muted-foreground/60",
                       )}
                     >
                       0{i + 1}
                     </span>
-                  </div>
+                  </button>
                 </li>
               );
             })}

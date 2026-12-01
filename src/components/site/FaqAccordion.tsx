@@ -10,7 +10,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
         <AccordionItem
           key={f.q}
           value={`f-${i}`}
-          className="group rounded-xl border border-border/90 bg-card px-5 shadow-[0_2px_8px_rgba(16,29,53,0.03)] transition-all duration-200 hover:border-gold/55 data-[state=open]:border-gold/75 data-[state=open]:shadow-[0_12px_28px_-16px_rgba(16,29,53,0.16)] sm:px-6"
+          className="group touch-manipulation rounded-xl border border-border/90 bg-card px-5 shadow-[0_2px_8px_rgba(16,29,53,0.03)] transition-all duration-200 hover:border-gold/55 active:scale-[0.99] data-[state=open]:border-gold/75 data-[state=open]:shadow-[0_12px_28px_-16px_rgba(16,29,53,0.16)] motion-reduce:active:scale-100 sm:px-6"
         >
           <AccordionPrimitive.Header className="flex">
             <AccordionPrimitive.Trigger className="flex flex-1 cursor-pointer items-center justify-between gap-4 py-4.5 text-left font-serif text-[1.0625rem] font-semibold leading-snug text-primary transition-colors hover:text-primary/85 sm:py-5 sm:text-lg [&[data-state=open]_.faq-chevron-pill]:bg-primary [&[data-state=open]_.faq-chevron-pill]:text-gold [&[data-state=open]_svg]:rotate-180">

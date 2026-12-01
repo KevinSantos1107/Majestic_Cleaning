@@ -36,7 +36,7 @@ export function AreasPage() {
           {areas.map((a, idx) => (
             <li key={a.slug}>
               <Reveal variant={idx % 2 === 0 ? "slide-left" : "slide-right"}>
-                <div className="flex items-center gap-3.5 border-l-2 border-gold bg-secondary/60 px-5 py-4">
+                <div className="flex touch-manipulation items-center gap-3.5 rounded-r-lg border-l-2 border-gold bg-secondary/60 px-5 py-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-secondary active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100">
                   <MapPin className="size-5 shrink-0 text-gold-deep" aria-hidden />
                   <span className="font-serif text-xl font-semibold text-primary">{a.name}</span>
                 </div>
