@@ -536,7 +536,7 @@ export function HomePage() {
       <Section>
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
           <Reveal variant="fade-up" className="lg:col-span-5">
-            <div className="rounded-2xl border border-gold/25 bg-primary p-6 text-primary-foreground shadow-soft sm:p-8">
+            <div className="majestic-animated-gradient rounded-2xl border border-gold/25 p-6 text-primary-foreground shadow-soft sm:p-8">
               <Heading
                 light
                 eyebrow="Areas we serve"

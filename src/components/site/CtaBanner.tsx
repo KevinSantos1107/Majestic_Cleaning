@@ -14,7 +14,7 @@ export function CtaBanner({
     <section className="border-t border-gold/25 bg-primary">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         <Reveal variant="fade-up">
-          <div className="relative overflow-hidden rounded-2xl border border-primary-foreground/18 bg-navy-soft/45 px-6 py-12 text-center shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)] backdrop-blur-xs sm:px-12 sm:py-16">
+          <div className="majestic-animated-gradient relative overflow-hidden rounded-2xl border border-primary-foreground/18 px-6 py-12 text-center shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)] sm:px-12 sm:py-16">
             {/* Subtle frosted editorial accent tiles */}
             <div
               aria-hidden

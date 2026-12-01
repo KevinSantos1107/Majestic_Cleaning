@@ -145,3 +145,236 @@
     animation: none;
   }
 }
+
+@property --mj-x1 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 12%;
+}
+@property --mj-y1 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 12%;
+}
+@property --mj-x2 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 88%;
+}
+@property --mj-y2 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 16%;
+}
+@property --mj-x3 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 14%;
+}
+@property --mj-y3 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 88%;
+}
+@property --mj-x4 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 86%;
+}
+@property --mj-y4 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 84%;
+}
+@property --mj-x5 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --mj-y5 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --mj-s1 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 58%;
+}
+@property --mj-s2 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 56%;
+}
+@property --mj-s3 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 60%;
+}
+@property --mj-s4 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 55%;
+}
+@property --mj-s5 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 65%;
+}
+
+.majestic-animated-gradient {
+  background-color: #101d35;
+  background-image:
+    radial-gradient(circle at var(--mj-x1) var(--mj-y1), rgba(216, 191, 143, 0.24) 0px, transparent var(--mj-s1)),
+    radial-gradient(circle at var(--mj-x2) var(--mj-y2), rgba(43, 72, 122, 0.72) 0px, transparent var(--mj-s2)),
+    radial-gradient(circle at var(--mj-x3) var(--mj-y3), rgba(27, 45, 79, 0.92) 0px, transparent var(--mj-s3)),
+    radial-gradient(circle at var(--mj-x4) var(--mj-y4), rgba(110, 90, 37, 0.26) 0px, transparent var(--mj-s4)),
+    radial-gradient(circle at var(--mj-x5) var(--mj-y5), rgba(216, 191, 143, 0.14) 0px, transparent var(--mj-s5));
+  animation:
+    mj-blob1 8s ease-in-out infinite,
+    mj-blob2 9.5s ease-in-out infinite,
+    mj-blob3 8.8s ease-in-out infinite,
+    mj-blob4 10.5s ease-in-out infinite,
+    mj-blob5 7s ease-in-out infinite,
+    mj-size1 5.5s ease-in-out infinite,
+    mj-size2 6.4s ease-in-out infinite,
+    mj-size3 6s ease-in-out infinite,
+    mj-size4 7.2s ease-in-out infinite,
+    mj-size5 5s ease-in-out infinite;
+}
+
+@keyframes mj-blob1 {
+  0%,
+  100% {
+    --mj-x1: 10%;
+    --mj-y1: 10%;
+  }
+  25% {
+    --mj-x1: 48%;
+    --mj-y1: 22%;
+  }
+  50% {
+    --mj-x1: 32%;
+    --mj-y1: 58%;
+  }
+  75% {
+    --mj-x1: 4%;
+    --mj-y1: 34%;
+  }
+}
+@keyframes mj-blob2 {
+  0%,
+  100% {
+    --mj-x2: 92%;
+    --mj-y2: 12%;
+  }
+  33% {
+    --mj-x2: 58%;
+    --mj-y2: 38%;
+  }
+  66% {
+    --mj-x2: 82%;
+    --mj-y2: 68%;
+  }
+}
+@keyframes mj-blob3 {
+  0%,
+  100% {
+    --mj-x3: 12%;
+    --mj-y3: 90%;
+  }
+  40% {
+    --mj-x3: 48%;
+    --mj-y3: 66%;
+  }
+  70% {
+    --mj-x3: 24%;
+    --mj-y3: 96%;
+  }
+}
+@keyframes mj-blob4 {
+  0%,
+  100% {
+    --mj-x4: 90%;
+    --mj-y4: 90%;
+  }
+  30% {
+    --mj-x4: 62%;
+    --mj-y4: 68%;
+  }
+  60% {
+    --mj-x4: 96%;
+    --mj-y4: 50%;
+  }
+}
+@keyframes mj-blob5 {
+  0%,
+  100% {
+    --mj-x5: 50%;
+    --mj-y5: 50%;
+  }
+  25% {
+    --mj-x5: 70%;
+    --mj-y5: 32%;
+  }
+  50% {
+    --mj-x5: 38%;
+    --mj-y5: 68%;
+  }
+  75% {
+    --mj-x5: 30%;
+    --mj-y5: 40%;
+  }
+}
+
+@keyframes mj-size1 {
+  0%,
+  100% {
+    --mj-s1: 48%;
+  }
+  50% {
+    --mj-s1: 76%;
+  }
+}
+@keyframes mj-size2 {
+  0%,
+  100% {
+    --mj-s2: 46%;
+  }
+  50% {
+    --mj-s2: 80%;
+  }
+}
+@keyframes mj-size3 {
+  0%,
+  100% {
+    --mj-s3: 50%;
+  }
+  50% {
+    --mj-s3: 78%;
+  }
+}
+@keyframes mj-size4 {
+  0%,
+  100% {
+    --mj-s4: 46%;
+  }
+  50% {
+    --mj-s4: 78%;
+  }
+}
+@keyframes mj-size5 {
+  0%,
+  100% {
+    --mj-s5: 52%;
+  }
+  50% {
+    --mj-s5: 82%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .majestic-animated-gradient {
+    animation: none;
+  }
+}
