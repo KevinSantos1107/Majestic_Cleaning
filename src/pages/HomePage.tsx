@@ -1,5 +1,7 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowDown,
   ArrowRight,
   CheckCircle2,
   ChevronDown,
@@ -20,6 +22,7 @@ import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
 import { Reveal } from "@/components/site/Reveal";
 import { ReviewsList } from "@/components/site/Reviews";
+import { ScrollManifesto } from "@/components/site/ScrollManifesto";
 import { Heading, Section } from "@/components/site/Section";
 import { ServiceCards } from "@/components/site/ServiceCards";
 import { SmsButton } from "@/components/site/SmsButton";
@@ -48,6 +51,75 @@ const why = [
 ];
 
 export function HomePage() {
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const heroBgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const heroEl = heroSectionRef.current;
+    if (!heroEl || typeof window === "undefined") return;
+
+    const prefersReduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) return;
+
+    if (typeof Element !== "undefined" && typeof Element.prototype.animate === "function") {
+      const items = heroEl.querySelectorAll<HTMLElement>("[data-hero-stagger]");
+      items.forEach((el, idx) => {
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(14px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          {
+            duration: 680,
+            delay: idx * 65,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "backwards",
+          },
+        );
+      });
+
+      const showcaseImg = heroEl.querySelector<HTMLElement>("[data-hero-showcase-img]");
+      showcaseImg?.animate(
+        [
+          { opacity: 0.72, filter: "blur(6px)", transform: "scale(1.06)" },
+          { opacity: 1, filter: "blur(0px)", transform: "scale(1)" },
+        ],
+        {
+          duration: 1050,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "backwards",
+        },
+      );
+    }
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const img = heroBgRef.current;
+        if (!img) return;
+        if (window.innerWidth >= 768) {
+          const offset = Math.min(80, window.scrollY * 0.12);
+          img.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+        } else {
+          img.style.transform = "";
+        }
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
     <>
       <SeoHead
@@ -71,6 +143,7 @@ export function HomePage() {
       />
 
       <section
+        ref={heroSectionRef}
         id="hero-section"
         className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary max-md:min-h-[max(calc(100svh-4.5rem),36.5rem)] md:max-lg:min-h-[min(calc(100svh-4.5rem),44rem)]"
       >
@@ -79,12 +152,13 @@ export function HomePage() {
           aria-hidden
         />
         <img
+          ref={heroBgRef}
           src={hero}
           alt=""
           width={1600}
           height={1008}
           fetchPriority="high"
-          className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-40 max-md:bottom-auto max-md:h-[66%] max-md:object-[62%_32%] max-md:opacity-95 max-md:[mask-image:linear-gradient(180deg,black_0%,black_38%,transparent_95%)] md:opacity-10"
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-40 will-change-transform max-md:bottom-auto max-md:h-[66%] max-md:object-[62%_32%] max-md:opacity-95 max-md:[mask-image:linear-gradient(180deg,black_0%,black_38%,transparent_95%)] md:opacity-10"
         />
         <div
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(16,29,53,0.16)_0%,rgba(16,29,53,0.28)_26%,rgba(16,29,53,0.66)_48%,rgba(16,29,53,0.92)_68%,rgba(16,29,53,0.98)_100%)] md:hidden"
@@ -98,32 +172,44 @@ export function HomePage() {
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-10 max-md:items-end max-md:pt-[clamp(4.5rem,18svh,12rem)] max-md:pb-3 sm:px-6 md:py-10 lg:py-12">
           <div className="grid w-full items-center gap-7 md:grid-cols-12 md:gap-8 lg:gap-12">
             <div className="max-md:min-w-0 md:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold backdrop-blur-xs max-md:border-gold/45 max-md:bg-primary/65 max-md:px-3 max-md:py-1 max-md:text-[0.65rem] max-md:backdrop-blur-md sm:text-xs">
+              <div
+                data-hero-stagger
+                className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold backdrop-blur-xs max-md:border-gold/45 max-md:bg-primary/65 max-md:px-3 max-md:py-1 max-md:text-[0.65rem] max-md:backdrop-blur-md sm:text-xs"
+              >
                 <span className="size-1.5 rounded-full bg-gold" aria-hidden />
                 {company.slogan}
               </div>
 
-              <h1 className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground max-md:mt-[clamp(0.75rem,2svh,1.25rem)] max-md:text-[2rem] max-md:leading-[1.1] sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]">
+              <h1
+                data-hero-stagger
+                className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground max-md:mt-[clamp(0.75rem,2svh,1.25rem)] max-md:text-[2rem] max-md:leading-[1.1] sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]"
+              >
                 Carpet, Upholstery &amp; House Cleaning in{" "}
                 <span className="font-normal italic text-gold max-md:drop-shadow-[0_1px_12px_rgba(216,191,143,0.28)]">
                   Atlanta, GA
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85 max-md:mt-[clamp(0.625rem,1.6svh,1rem)] max-md:text-[0.9375rem] max-md:leading-[1.55] sm:mt-5 lg:text-[1.0625rem]">
+              <p
+                data-hero-stagger
+                className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85 max-md:mt-[clamp(0.625rem,1.6svh,1rem)] max-md:text-[0.9375rem] max-md:leading-[1.55] sm:mt-5 lg:text-[1.0625rem]"
+              >
                 For six years, Majestic Cleaning Services has kept Atlanta homes and businesses
                 spotless.
                 <span className="hidden md:inline"> {company.expansionText}</span>
               </p>
 
-              <div className="mt-7 flex flex-col gap-3 max-md:mt-[clamp(1rem,2.6svh,1.625rem)] max-md:gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+              <div
+                data-hero-stagger
+                className="mt-7 flex flex-col gap-3 max-md:mt-[clamp(1rem,2.6svh,1.625rem)] max-md:gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center"
+              >
                 <SmsButton
                   location="hero"
-                  className="rounded-full px-7 py-3.5 text-sm shadow-soft max-md:min-h-12 max-md:w-full max-md:text-[0.9375rem] max-md:shadow-[0_10px_28px_-6px_rgba(216,191,143,0.45)] sm:text-base"
+                  className="rounded-full px-7 py-3.5 text-sm shadow-soft transition-transform duration-200 hover:-translate-y-0.5 max-md:min-h-12 max-md:w-full max-md:text-[0.9375rem] max-md:shadow-[0_10px_28px_-6px_rgba(216,191,143,0.45)] sm:text-base"
                 />
                 <Link
                   to="/services"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-foreground/35 bg-navy-soft/50 px-6 py-3.5 text-sm font-semibold text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold/60 hover:bg-primary-foreground/10 max-md:min-h-11 max-md:w-full max-md:border-primary-foreground/20 max-md:bg-transparent max-md:py-2.5 max-md:font-medium max-md:text-primary-foreground/85 max-md:backdrop-blur-none sm:text-base"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-foreground/35 bg-navy-soft/50 px-6 py-3.5 text-sm font-semibold text-primary-foreground backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:bg-primary-foreground/10 max-md:min-h-11 max-md:w-full max-md:border-primary-foreground/20 max-md:bg-transparent max-md:py-2.5 max-md:font-medium max-md:text-primary-foreground/85 max-md:backdrop-blur-none sm:text-base"
                 >
                   Explore Services <ArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -149,7 +235,10 @@ export function HomePage() {
                 </p>
               </div>
 
-              <div className="mt-6 hidden flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-primary-foreground/75 md:flex lg:mt-7">
+              <div
+                data-hero-stagger
+                className="mt-6 hidden flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-primary-foreground/75 md:flex lg:mt-7"
+              >
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="size-3.5 text-gold" aria-hidden />6 Years Experience
                 </span>
@@ -164,40 +253,55 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="hidden md:col-span-5 md:block">
-              <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-navy-soft shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)]">
-                <div className="aspect-[4/5] lg:aspect-[5/6] max-h-[460px] w-full">
+            <div className="hidden md:col-span-5 md:block" data-hero-stagger>
+              <Link
+                to="/services/carpet-cleaning"
+                aria-label="Explore Carpet & Upholstery Cleaning"
+                className="group relative block overflow-hidden rounded-2xl border border-gold/40 bg-navy-soft shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)]"
+              >
+                <div className="aspect-[4/5] lg:aspect-[5/6] max-h-[460px] w-full overflow-hidden">
                   <img
+                    data-hero-showcase-img
                     src={hero}
                     alt="Clean, bright modern Atlanta living room cared for by Majestic Cleaning Services"
                     width={1600}
                     height={1008}
                     fetchPriority="high"
-                    className="size-full object-cover object-center"
+                    className="size-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:group-hover:scale-100"
                   />
                 </div>
                 <div
-                  className="pointer-events-none absolute inset-0 bg-linear-to-t from-primary/85 via-primary/15 to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-linear-to-t from-primary/90 via-primary/20 to-transparent"
                   aria-hidden
                 />
-                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-xl border border-primary-foreground/15 bg-primary/85 p-3 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:p-3.5">
-                  <div className="min-w-0">
-                    <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-gold">
-                      Now Offering
-                    </p>
-                    <p className="truncate font-serif text-sm font-medium text-primary-foreground sm:text-base">
-                      Carpet &amp; Upholstery Cleaning
-                    </p>
-                  </div>
-                  <Link
-                    to="/services/carpet-cleaning"
-                    aria-label="Explore Carpet Cleaning"
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold text-primary transition-transform hover:scale-105"
-                  >
-                    <ArrowRight className="size-4" aria-hidden />
-                  </Link>
+
+                {/* Frosted editorial trust badge */}
+                <div className="absolute left-3.5 top-3.5 inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary/65 px-3 py-1.5 text-xs font-medium text-primary-foreground backdrop-blur-md sm:left-4 sm:top-4">
+                  <span className="flex size-4 items-center justify-center rounded-full bg-gold text-primary">
+                    <CheckCircle2 className="size-2.5" aria-hidden />
+                  </span>
+                  <span>Trusted in Atlanta</span>
                 </div>
-              </div>
+
+                <div className="absolute inset-x-3 bottom-3 flex flex-col gap-2.5 rounded-xl border border-primary-foreground/15 bg-primary/85 p-3 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:p-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-gold">
+                        Now Offering · [2026]
+                      </p>
+                      <p className="truncate font-serif text-sm font-medium text-primary-foreground sm:text-base">
+                        Carpet &amp; Upholstery Cleaning
+                      </p>
+                    </div>
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold text-primary transition-transform duration-300 group-hover:-rotate-45 group-hover:scale-105">
+                      <ArrowRight className="size-4" aria-hidden />
+                    </span>
+                  </div>
+                  <div className="h-0.5 w-full overflow-hidden rounded-full bg-primary-foreground/20">
+                    <div className="h-full w-2/3 rounded-full bg-gold transition-all duration-500 group-hover:w-full" />
+                  </div>
+                </div>
+              </Link>
             </div>
           </div>
         </div>
@@ -216,11 +320,26 @@ export function HomePage() {
           </a>
         </div>
 
-        <div className="relative hidden border-t border-primary-foreground/10 bg-primary/80 md:block">
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 text-[0.7rem] font-medium tracking-wide text-primary-foreground/70 sm:px-6 sm:text-xs">
+        <div className="relative hidden border-t border-primary-foreground/12 bg-primary/90 md:block">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-primary-foreground/75 sm:px-6">
             <span>Greater Atlanta, GA · Text-First Concierge</span>
-            <Link to="/contact" className="font-semibold text-gold hover:underline">
-              Prefer the online form? Request estimate →
+            <a
+              href="#now-offering"
+              className="inline-flex items-center gap-2 text-primary-foreground/85 transition-colors hover:text-gold"
+            >
+              <span>Scroll down</span>
+              <span
+                aria-hidden
+                className="flex size-5 items-center justify-center rounded-full bg-primary-foreground text-primary"
+              >
+                <ArrowDown className="size-3" />
+              </span>
+            </a>
+            <Link
+              to="/contact"
+              className="font-semibold tracking-wider text-gold transition-colors hover:text-primary-foreground"
+            >
+              Request estimate →
             </Link>
           </div>
         </div>
@@ -309,7 +428,11 @@ export function HomePage() {
       </Section>
 
       <Section tone="navy">
-        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+        <ScrollManifesto />
+        <div
+          id="why-choose-majestic"
+          className="grid scroll-mt-24 items-start gap-10 lg:grid-cols-12 lg:gap-14"
+        >
           <Reveal variant="fade-up" className="lg:col-span-5">
             <Heading
               light

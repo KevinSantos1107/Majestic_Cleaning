@@ -25,7 +25,7 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
             <Link
               to={`/services/${s.slug}`}
               className={cn(
-                "group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-primary/15 bg-primary p-6 shadow-soft transition-colors duration-300 hover:border-gold sm:p-7",
+                "group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-primary/15 bg-primary p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-gold motion-reduce:hover:translate-y-0 sm:p-7",
                 isFullSet && idx <= 1
                   ? "min-h-[300px] sm:min-h-[340px]"
                   : "min-h-[270px] sm:min-h-[310px]",
@@ -37,7 +37,7 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
                 loading="lazy"
                 width={800}
                 height={600}
-                className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:group-hover:scale-100"
               />
               <div
                 className="absolute inset-0 bg-linear-to-t from-primary via-primary/80 to-primary/25 transition-opacity duration-300 group-hover:from-primary/95"
@@ -45,14 +45,28 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
               />
 
               <div className="relative flex items-start justify-between gap-3">
-                <span className="flex size-11 items-center justify-center rounded-full border border-gold/60 bg-primary/75 text-gold backdrop-blur-xs">
-                  <ServiceIcon icon={s.icon} className="size-5" />
-                </span>
-                {s.isNew && (
-                  <span className="rounded-full border border-gold/80 bg-gold px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-primary shadow-xs">
-                    Now Offering
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-11 items-center justify-center rounded-full border border-gold/60 bg-primary/75 text-gold backdrop-blur-md">
+                    <ServiceIcon icon={s.icon} className="size-5" />
                   </span>
-                )}
+                  <span className="rounded-full border border-primary-foreground/18 bg-primary/55 px-2.5 py-1 text-[0.65rem] font-semibold tabular-nums tracking-widest text-primary-foreground/75 backdrop-blur-md">
+                    0{idx + 1}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {s.isNew && (
+                    <span className="rounded-full border border-gold/80 bg-gold px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-primary shadow-xs">
+                      Now Offering
+                    </span>
+                  )}
+                  <span
+                    aria-hidden
+                    className="flex size-9 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/55 text-gold backdrop-blur-md transition-all duration-300 group-hover:-rotate-45 group-hover:border-gold group-hover:bg-gold group-hover:text-primary"
+                  >
+                    <ArrowRight className="size-4" />
+                  </span>
+                </div>
               </div>
 
               <div className="relative mt-14 sm:mt-16">
@@ -60,13 +74,21 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
                   {s.name}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85">{s.short}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
-                  Learn more{" "}
-                  <ArrowRight
-                    className="size-4 transition-transform group-hover:translate-x-1"
-                    aria-hidden
-                  />
-                </span>
+                <div className="mt-4 flex items-center justify-between gap-4">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
+                    Learn more
+                    <ArrowRight
+                      className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                      aria-hidden
+                    />
+                  </span>
+                </div>
+                <div
+                  aria-hidden
+                  className="mt-3.5 h-0.5 w-full overflow-hidden rounded-full bg-primary-foreground/18"
+                >
+                  <div className="h-full w-1/4 rounded-full bg-gold transition-all duration-500 ease-out group-hover:w-full" />
+                </div>
               </div>
             </Link>
           </Reveal>

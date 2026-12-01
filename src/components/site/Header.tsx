@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { services } from "@/data/services";
@@ -17,18 +17,68 @@ const nav = [
 
 const pillLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "rounded-full px-3 py-1.5 text-[0.82rem] font-medium whitespace-nowrap transition-all duration-200 xl:px-3.5 xl:text-sm",
-    isActive
-      ? "bg-background font-semibold text-primary shadow-[0_1px_6px_rgba(16,29,53,0.08)]"
-      : "text-ink/85 hover:bg-background/70 hover:text-primary",
+    "relative z-10 rounded-full px-3 py-1.5 text-[0.82rem] whitespace-nowrap transition-colors duration-200 xl:px-3.5 xl:text-sm",
+    isActive ? "font-semibold text-primary" : "font-medium text-ink/85 hover:text-primary",
   );
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hoveredPath, setHoveredPath] = useState<string | null>(null);
+  const [sliderStyle, setSliderStyle] = useState<{ left: number; width: number } | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Record<string, HTMLElement | null>>({});
   const location = useLocation();
+
+  const isServicesActive = location.pathname.startsWith("/services");
+  const activeKey = isServicesActive
+    ? "/services"
+    : location.pathname === "/"
+      ? "/"
+      : (nav.find((n) => location.pathname.startsWith(n.to))?.to ?? null);
+  const targetKey = hoveredPath ?? activeKey;
+
+  const updateSlider = useCallback(() => {
+    if (!targetKey || !navRef.current) {
+      setSliderStyle(null);
+      return;
+    }
+    const el = itemRefs.current[targetKey];
+    if (!el) {
+      setSliderStyle(null);
+      return;
+    }
+    const navRect = navRef.current.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    if (elRect.width === 0) {
+      setSliderStyle(null);
+      return;
+    }
+    setSliderStyle({
+      left: elRect.left - navRect.left - navRef.current.clientLeft,
+      width: elRect.width,
+    });
+  }, [targetKey]);
+
+  useLayoutEffect(() => {
+    updateSlider();
+  }, [updateSlider, location.pathname]);
+
+  useEffect(() => {
+    window.addEventListener("resize", updateSlider);
+    let mounted = true;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (mounted) updateSlider();
+      });
+    }
+    return () => {
+      mounted = false;
+      window.removeEventListener("resize", updateSlider);
+    };
+  }, [updateSlider]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -64,8 +114,6 @@ export function Header() {
     };
   }, []);
 
-  const isServicesActive = location.pathname.startsWith("/services");
-
   return (
     <header
       className={cn(
@@ -79,34 +127,62 @@ export function Header() {
         <Logo />
 
         <nav
+          ref={navRef}
           aria-label="Main"
-          className="hidden items-center gap-0.5 rounded-full border border-border/80 bg-secondary/75 p-1 lg:flex xl:gap-1"
+          onMouseLeave={() => setHoveredPath(null)}
+          className="relative hidden items-center gap-0.5 rounded-full border border-border/80 bg-secondary/75 p-1 lg:flex xl:gap-1"
         >
-          <NavLink to="/" end className={pillLinkClass}>
+          {sliderStyle && (
+            <span
+              aria-hidden="true"
+              style={{
+                width: `${sliderStyle.width}px`,
+                transform: `translate3d(${sliderStyle.left}px, 0, 0)`,
+              }}
+              className="pointer-events-none absolute top-1 bottom-1 left-0 z-0 rounded-full bg-background shadow-[0_2px_10px_rgba(16,29,53,0.10)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            />
+          )}
+
+          <NavLink
+            to="/"
+            end
+            ref={(el) => {
+              itemRefs.current["/"] = el;
+            }}
+            onMouseEnter={() => setHoveredPath("/")}
+            onFocus={() => setHoveredPath("/")}
+            onBlur={() => setHoveredPath(null)}
+            className={({ isActive }) =>
+              pillLinkClass({ isActive: hoveredPath ? hoveredPath === "/" : isActive })
+            }
+          >
             Home
           </NavLink>
 
           <div
             ref={dropdownRef}
-            className="relative"
-            onMouseEnter={() => setServicesOpen(true)}
+            className="relative z-10"
+            onMouseEnter={() => {
+              setServicesOpen(true);
+              setHoveredPath("/services");
+            }}
             onMouseLeave={() => setServicesOpen(false)}
           >
             <div
-              className={cn(
-                "inline-flex items-center rounded-full transition-all duration-200",
-                isServicesActive
-                  ? "bg-background shadow-[0_1px_6px_rgba(16,29,53,0.08)]"
-                  : "hover:bg-background/70",
-              )}
+              ref={(el) => {
+                itemRefs.current["/services"] = el;
+              }}
+              className="relative z-10 inline-flex items-center rounded-full"
             >
               <NavLink
                 to="/services"
+                onFocus={() => setHoveredPath("/services")}
+                onBlur={() => setHoveredPath(null)}
                 className={cn(
-                  "py-1.5 pl-3 pr-1 text-[0.82rem] font-medium whitespace-nowrap xl:pl-3.5 xl:text-sm",
-                  isServicesActive
+                  "py-1.5 pl-3 pr-1 text-[0.82rem] whitespace-nowrap transition-colors duration-200 xl:pl-3.5 xl:text-sm",
+                  (hoveredPath ? hoveredPath === "/services" : isServicesActive)
                     ? "font-semibold text-primary"
-                    : "text-ink/85 hover:text-primary",
+                    : "font-medium text-ink/85 hover:text-primary",
                 )}
               >
                 Services
@@ -177,7 +253,19 @@ export function Header() {
           </div>
 
           {nav.map((n) => (
-            <NavLink key={n.to} to={n.to} className={pillLinkClass}>
+            <NavLink
+              key={n.to}
+              to={n.to}
+              ref={(el) => {
+                itemRefs.current[n.to] = el;
+              }}
+              onMouseEnter={() => setHoveredPath(n.to)}
+              onFocus={() => setHoveredPath(n.to)}
+              onBlur={() => setHoveredPath(null)}
+              className={({ isActive }) =>
+                pillLinkClass({ isActive: hoveredPath ? hoveredPath === n.to : isActive })
+              }
+            >
               {n.label}
             </NavLink>
           ))}

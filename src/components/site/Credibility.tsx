@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Award, CalendarCheck, Gem, ShieldCheck, Wrench } from "lucide-react";
 import { company } from "@/data/company";
 import { cn } from "@/lib/utils";
@@ -7,64 +8,171 @@ import { Reveal } from "./Reveal";
 const icons = [CalendarCheck, ShieldCheck, Wrench, Gem, Award];
 
 export function Credibility({ light }: { light?: boolean }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [yearsDisplay, setYearsDisplay] = useState<number>(company.yearsExperience);
+  const hasCountedRef = useRef(false);
+
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const prefersReduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      setYearsDisplay(company.yearsExperience);
+      return;
+    }
+
+    let rafId = 0;
+
+    const startCount = () => {
+      if (hasCountedRef.current) return;
+      hasCountedRef.current = true;
+      const target = company.yearsExperience;
+      const duration = 950;
+      const start = performance.now();
+      setYearsDisplay(0);
+
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        setYearsDisplay(Math.round(target * eased));
+        if (t < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.9 && rect.bottom > 0) {
+      startCount();
+      return () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            startCount();
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.2 },
+    );
+
+    observer.observe(el);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <Reveal variant="fade-up">
-      <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
-        <div
-          className={cn(
-            "relative flex flex-col justify-between overflow-hidden rounded-2xl p-7 sm:p-8 lg:col-span-4",
-            light
-              ? "border border-gold/30 bg-navy-soft/80 text-primary-foreground"
-              : "bg-primary text-primary-foreground shadow-soft",
-          )}
-        >
-          <CrownMotif className="pointer-events-none absolute -bottom-4 -right-4 size-32 text-gold/10" />
-          <div className="relative">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-gold">
-              <CrownMotif className="size-4" />
-              Our Foundation
-            </span>
-            <p className="mt-4 font-serif text-5xl font-medium leading-none text-gold sm:text-6xl">
-              {company.yearsExperience}+ Years
-            </p>
-            <p className="mt-2 font-serif text-xl text-primary-foreground">
-              Serving Greater Atlanta
+      <div
+        ref={panelRef}
+        className={cn(
+          "rounded-2xl border p-4 sm:p-6",
+          light
+            ? "border-primary-foreground/18 bg-navy-soft/35"
+            : "border-border/90 bg-card shadow-[0_18px_45px_-28px_rgba(16,29,53,0.16)]",
+        )}
+      >
+        <div className="grid items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
+          <div
+            className={cn(
+              "relative flex flex-col justify-between overflow-hidden rounded-xl p-7 sm:p-8 lg:col-span-4",
+              light
+                ? "border border-gold/30 bg-navy-soft/80 text-primary-foreground"
+                : "bg-primary text-primary-foreground shadow-soft",
+            )}
+          >
+            {/* Subtle frosted glass editorial icon tiles */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute right-4 top-4 flex size-13 items-center justify-center rounded-xl border border-gold/25 bg-white/8 text-gold/85 backdrop-blur-md"
+            >
+              <CrownMotif className="size-5" />
+            </div>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute bottom-16 right-5 hidden size-11 items-center justify-center rounded-xl border border-primary-foreground/15 bg-white/6 backdrop-blur-md sm:flex"
+            >
+              <div className="grid grid-cols-2 gap-1.5">
+                <span className="size-1.5 rounded-full bg-gold/80" />
+                <span className="size-1.5 rounded-full bg-gold/80" />
+                <span className="size-1.5 rounded-full bg-gold/80" />
+                <span className="size-1.5 rounded-full bg-gold/80" />
+              </div>
+            </div>
+
+            <div className="relative pr-14">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-gold">
+                <CrownMotif className="size-4" />
+                Our Foundation
+              </span>
+              <p className="mt-4 font-serif text-5xl font-medium leading-none tabular-nums text-gold sm:text-6xl">
+                {yearsDisplay}+ Years
+              </p>
+              <p className="mt-2 font-serif text-xl text-primary-foreground">
+                Serving Greater Atlanta
+              </p>
+            </div>
+            <p className="relative mt-6 border-t border-primary-foreground/15 pt-4 text-sm leading-relaxed text-primary-foreground/80">
+              Consistent residential and commercial care built on reliability, detail, and direct
+              SMS communication.
             </p>
           </div>
-          <p className="relative mt-6 border-t border-primary-foreground/15 pt-4 text-sm leading-relaxed text-primary-foreground/80">
-            Consistent residential and commercial care built on reliability, detail, and direct SMS
-            communication.
-          </p>
-        </div>
 
-        <ul className="grid gap-3.5 sm:grid-cols-2 lg:col-span-8">
-          {company.credibility.map((c, i) => {
-            const Icon = icons[i] ?? Award;
-            const isLast = i === company.credibility.length - 1;
-            return (
-              <li key={c} className={cn(isLast && "sm:col-span-2")}>
-                <div
-                  className={cn(
-                    "flex h-full items-center gap-4 rounded-xl border px-5 py-4 transition-colors duration-200",
-                    light
-                      ? "border-primary-foreground/15 bg-navy-soft/50 text-primary-foreground hover:border-gold/50"
-                      : "border-border bg-secondary/50 text-primary hover:border-gold/70 hover:bg-card",
-                  )}
-                >
-                  <span
+          <ul className="grid gap-3.5 sm:grid-cols-2 lg:col-span-8">
+            {company.credibility.map((c, i) => {
+              const Icon = icons[i] ?? Award;
+              const isLast = i === company.credibility.length - 1;
+              return (
+                <li key={c} className={cn(isLast && "sm:col-span-2")}>
+                  <div
                     className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                      light ? "bg-primary/60 text-gold" : "bg-card text-gold-deep shadow-xs",
+                      "group flex h-full items-center justify-between gap-4 rounded-xl border px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
+                      light
+                        ? "border-primary-foreground/15 bg-navy-soft/50 text-primary-foreground hover:border-gold/50"
+                        : "border-border bg-secondary/50 text-primary hover:border-gold/70 hover:bg-card hover:shadow-xs",
                     )}
                   >
-                    <Icon className="size-4.5" aria-hidden />
-                  </span>
-                  <p className="text-sm font-semibold leading-snug sm:text-[0.95rem]">{c}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                    <div className="flex items-center gap-4">
+                      <span
+                        className={cn(
+                          "flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors",
+                          light
+                            ? "bg-primary/60 text-gold"
+                            : "bg-card text-gold-deep shadow-xs group-hover:bg-primary group-hover:text-gold",
+                        )}
+                      >
+                        <Icon className="size-4.5" aria-hidden />
+                      </span>
+                      <p className="text-sm font-semibold leading-snug sm:text-[0.95rem]">{c}</p>
+                    </div>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "text-[0.68rem] font-semibold tabular-nums tracking-widest",
+                        light ? "text-primary-foreground/40" : "text-muted-foreground/60",
+                      )}
+                    >
+                      0{i + 1}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </Reveal>
   );
