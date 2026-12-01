@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Cookie, Settings2, X } from "lucide-react";
+import { Cookie, SlidersHorizontal, X } from "lucide-react";
 import { CONSENT_EVENTS, getConsent, saveConsent } from "@/lib/consent";
 
 export function CookieBanner() {
@@ -55,32 +55,29 @@ export function CookieBanner() {
       role="dialog"
       aria-modal={customizing ? "true" : "false"}
       aria-labelledby="cookie-banner-title"
-      className="fixed inset-x-0 bottom-4 z-50 mx-auto max-w-4xl px-4 lg:bottom-6"
+      className="fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[22.5rem] md:w-[24rem]"
     >
-      <div className="rounded-lg border border-gold/50 bg-background p-5 shadow-soft sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-gold-deep">
-              <Cookie className="size-4" aria-hidden />
+      <div className="rounded-xl border border-border/90 bg-background/96 p-3.5 shadow-[0_14px_34px_-14px_rgba(16,29,53,0.28)] backdrop-blur-md sm:p-4">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex items-start gap-2.5">
+            <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-gold-deep">
+              <Cookie className="size-3.5" aria-hidden />
             </span>
-            <div>
+            <div className="min-w-0">
               <h2
                 id="cookie-banner-title"
-                className="font-sans text-base font-semibold text-primary"
+                className="font-sans text-xs font-semibold text-primary sm:text-[0.8125rem]"
               >
-                Your Privacy &amp; Cookie Choices
+                Cookies &amp; Privacy
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-ink">
-                We use strictly necessary storage to keep your preferences and secure estimate
-                submissions. With your permission, we also use optional analytics and marketing tags
-                to measure site performance. Read our{" "}
+              <p className="mt-0.5 text-[0.72rem] leading-snug text-ink sm:text-xs">
+                We use essential cookies and optional analytics with your consent.{" "}
                 <Link
                   to="/privacy-policy"
                   className="font-medium text-primary underline underline-offset-2 hover:text-gold-deep"
                 >
                   Privacy Policy
                 </Link>
-                .
               </p>
             </div>
           </div>
@@ -92,98 +89,78 @@ export function CookieBanner() {
                 setCustomizing(false);
               }}
               aria-label="Close cookie preferences"
-              className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-primary"
+              className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-primary"
             >
-              <X className="size-4" />
+              <X className="size-3.5" />
             </button>
           )}
         </div>
 
         {customizing && (
-          <div className="mt-4 space-y-3 rounded-md border border-border bg-secondary p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold text-primary">Strictly Necessary</p>
-                <p className="text-xs text-muted-foreground">
-                  Required for core site functionality, security, and saving your consent choice.
-                </p>
-              </div>
-              <span className="rounded bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                Always Active
+          <div className="mt-3 space-y-2 rounded-lg border border-border bg-secondary/80 p-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-primary">Essential</span>
+              <span className="rounded bg-primary/10 px-2 py-0.5 text-[0.65rem] font-semibold text-primary">
+                Always on
               </span>
             </div>
 
-            <label className="flex cursor-pointer items-center justify-between gap-4 border-t border-border pt-3">
-              <div>
-                <span className="block text-sm font-semibold text-primary">
-                  Analytics (GA4 / Tag Manager)
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  Helps us understand page visits, SMS clicks, and estimate form completions without
-                  selling data.
-                </span>
-              </div>
+            <label className="flex cursor-pointer items-center justify-between gap-2 border-t border-border/80 pt-2">
+              <span className="text-ink">Analytics (GA4 / GTM)</span>
               <input
                 type="checkbox"
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
-                className="size-4 accent-primary"
+                className="size-3.5 accent-primary"
               />
             </label>
 
-            <label className="flex cursor-pointer items-center justify-between gap-4 border-t border-border pt-3">
-              <div>
-                <span className="block text-sm font-semibold text-primary">
-                  Marketing &amp; Conversion Measurement
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  Used only if Meta Pixel or Google Ads conversion tags are enabled by Majestic
-                  Cleaning Services.
-                </span>
-              </div>
+            <label className="flex cursor-pointer items-center justify-between gap-2 border-t border-border/80 pt-2">
+              <span className="text-ink">Marketing (Meta Pixel)</span>
               <input
                 type="checkbox"
                 checked={marketing}
                 onChange={(e) => setMarketing(e.target.checked)}
-                className="size-4 accent-primary"
+                className="size-3.5 accent-primary"
               />
             </label>
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-end gap-2.5">
+        <div className="mt-3 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={acceptAll}
+            className="flex-1 rounded-lg bg-gold px-3 py-1.5 text-[0.72rem] font-semibold text-primary transition-colors hover:bg-gold/90 sm:text-xs"
+          >
+            Accept All
+          </button>
+          <button
+            type="button"
+            onClick={essentialOnly}
+            className="flex-1 rounded-lg border border-border px-2.5 py-1.5 text-[0.72rem] font-semibold text-primary transition-colors hover:bg-secondary sm:text-xs"
+          >
+            Essential
+          </button>
           {!customizing ? (
             <button
               type="button"
               onClick={() => setCustomizing(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-xs font-semibold text-ink hover:bg-secondary hover:text-primary"
+              aria-label="Manage cookie preferences"
+              title="Manage preferences"
+              className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-1.5 text-[0.72rem] font-medium text-ink transition-colors hover:bg-secondary hover:text-primary sm:text-xs"
             >
-              <Settings2 className="size-3.5" aria-hidden />
-              Manage Preferences
+              <SlidersHorizontal className="size-3.5" aria-hidden />
             </button>
           ) : (
             <button
               type="button"
               onClick={savePreferences}
-              className="rounded-md border border-primary px-4 py-2 text-xs font-semibold text-primary hover:bg-secondary"
+              className="rounded-lg bg-primary px-3 py-1.5 text-[0.72rem] font-semibold text-primary-foreground transition-colors hover:bg-navy-soft sm:text-xs"
             >
-              Save Preferences
+              Save
             </button>
           )}
-          <button
-            type="button"
-            onClick={essentialOnly}
-            className="rounded-md border border-border px-4 py-2 text-xs font-semibold text-primary hover:bg-secondary"
-          >
-            Essential Only
-          </button>
-          <button
-            type="button"
-            onClick={acceptAll}
-            className="rounded-md bg-gold px-4 py-2 text-xs font-semibold text-primary hover:bg-gold/90"
-          >
-            Accept All
-          </button>
         </div>
       </div>
     </div>

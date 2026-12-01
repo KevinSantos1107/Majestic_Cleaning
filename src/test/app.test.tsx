@@ -65,13 +65,13 @@ describe("Majestic Cleaning Services App", () => {
 
   it("shows CookieBanner until consent is chosen and gates analytics tracking", () => {
     renderRoute("/");
-    expect(screen.getByText(/Your Privacy & Cookie Choices/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cookies & Privacy/i)).toBeInTheDocument();
 
     track("sms_click", { location: "hero" });
     expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(0);
 
     fireEvent.click(screen.getByRole("button", { name: /Accept All/i }));
-    expect(screen.queryByText(/Your Privacy & Cookie Choices/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cookies & Privacy/i)).not.toBeInTheDocument();
 
     track("sms_click", { location: "hero" });
     expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(1);
