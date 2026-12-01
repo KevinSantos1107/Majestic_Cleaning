@@ -7,6 +7,8 @@ export const company = {
   /** SMS-only number. Never use tel: links. */
   smsNumber: "+17548013638",
   smsDisplay: "+1 754-801-3638",
+  /** Update to the official @majesticcleaningatl.com address once created. */
+  contactEmail: "Majestic.cleaning.nadia@gmail.com",
   smsMessage:
     "Hello! I would like to request a free cleaning estimate from Majestic Cleaning Services.",
   /** Set via VITE_SITE_URL once the domain is confirmed; canonical/og:url stay relative until configured. */

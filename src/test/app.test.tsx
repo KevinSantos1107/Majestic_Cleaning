@@ -49,9 +49,11 @@ describe("Majestic Cleaning Services App", () => {
 
     const { container: privacyContainer } = renderRoute("/privacy-policy");
     expect(privacyContainer.textContent).toContain(
-      "Draft for client legal review prior to publication",
+      "Effective as of the official launch of this website",
     );
     expect(privacyContainer.textContent).toContain("Strictly Necessary Storage");
+    expect(privacyContainer.textContent).toContain("Zelle and cash");
+    expect(privacyContainer.textContent).toContain("Majestic.cleaning.nadia@gmail.com");
     expect(privacyContainer.textContent).not.toMatch(/lovable/i);
   });
 
