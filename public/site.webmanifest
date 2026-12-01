@@ -1,0 +1,16 @@
+{
+  "name": "Majestic Cleaning Services",
+  "short_name": "Majestic",
+  "description": "Professional Cleaning You Can Trust. Carpet, upholstery, house, deep, move-in/move-out, post-construction and commercial cleaning in Atlanta, GA.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#101D35",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

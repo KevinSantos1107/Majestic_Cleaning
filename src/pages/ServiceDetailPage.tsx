@@ -1,0 +1,195 @@
+import { Link, useParams } from "react-router-dom";
+import { Check, ImageIcon, Sparkles } from "lucide-react";
+import { company } from "@/data/company";
+import { getService, services } from "@/data/services";
+import { SeoHead } from "@/lib/seo";
+import { BeforeAfter } from "@/components/site/BeforeAfter";
+import { breadcrumbLd } from "@/components/site/Breadcrumbs";
+import { CtaBanner } from "@/components/site/CtaBanner";
+import { FaqAccordion } from "@/components/site/FaqAccordion";
+import { PageHero } from "@/components/site/PageHero";
+import { Reveal } from "@/components/site/Reveal";
+import { Heading, PendingNote, Section } from "@/components/site/Section";
+import { ServiceCards } from "@/components/site/ServiceCards";
+import { SmsButton } from "@/components/site/SmsButton";
+import { NotFoundPage } from "./NotFoundPage";
+
+export function ServiceDetailPage() {
+  const { slug = "" } = useParams();
+  const s = getService(slug);
+  if (!s) return <NotFoundPage />;
+
+  const path = `/services/${s.slug}`;
+  const crumbs = [{ label: "Services", to: "/services" }, { label: s.name }];
+  const related = services.filter((x) => s.related.includes(x.slug));
+
+  return (
+    <>
+      <SeoHead
+        title={s.metaTitle}
+        description={s.metaDescription}
+        path={path}
+        schemas={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: s.name,
+            serviceType: s.name,
+            areaServed: "Atlanta, GA",
+            provider: { "@type": "LocalBusiness", name: company.name },
+          },
+          breadcrumbLd(crumbs, path),
+        ]}
+      />
+
+      <PageHero
+        crumbs={crumbs}
+        eyebrow={s.isNew ? "Now Offering" : "Our services"}
+        title={s.h1}
+        intro={s.intro}
+        bgImage={s.image}
+      >
+        <SmsButton location={`service_${s.slug}`} />
+        <Link
+          to={`/contact?service=${encodeURIComponent(s.slug)}`}
+          className="inline-flex items-center rounded-md border border-primary-foreground/40 px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+        >
+          Request Estimate Form
+        </Link>
+      </PageHero>
+
+      {s.provisional && (
+        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+          <PendingNote>
+            Provisional content — pending official service description and operational process
+            details from Majestic Cleaning Services.
+          </PendingNote>
+        </div>
+      )}
+
+      {s.isNew && (
+        <Section className="pb-0 sm:pb-0">
+          <Reveal variant="scale-in">
+            <div className="relative overflow-hidden rounded-2xl border border-gold/60 bg-secondary p-6 sm:p-8">
+              <span className="absolute inset-y-0 left-0 w-1.5 bg-gold" aria-hidden />
+              <div className="pl-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-gold-deep">
+                  <Sparkles className="size-3.5" aria-hidden />
+                  Service Expansion
+                </span>
+                <h2 className="mt-2 text-2xl font-semibold">{company.expansionTitle}</h2>
+                <p className="mt-2 text-ink">{company.expansionText}</p>
+              </div>
+            </div>
+          </Reveal>
+        </Section>
+      )}
+
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
+          <Reveal variant="slide-left">
+            <div className="h-full rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
+              <Heading eyebrow="What's included" title={`Your ${s.name} visit`} />
+              <ul className="mt-8 space-y-4">
+                {s.included.map((i) => (
+                  <li key={i} className="flex gap-3 text-ink">
+                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-gold-deep">
+                      <Check className="size-3.5" aria-hidden />
+                    </span>
+                    <span>{i}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+
+          <Reveal variant="slide-right">
+            <div className="h-full rounded-2xl border border-border bg-secondary/70 p-6 sm:p-8">
+              <Heading eyebrow="Benefits" title="Why it's worth it" />
+              <ul className="mt-8 grid gap-4">
+                {s.benefits.map((b, idx) => (
+                  <li
+                    key={b}
+                    className="flex items-center gap-4 rounded-xl border border-border bg-card p-5 font-semibold text-primary shadow-xs"
+                  >
+                    <span className="font-serif text-sm font-semibold text-gold-deep">
+                      0{idx + 1}
+                    </span>
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section tone="off">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <Reveal variant="slide-left" className="lg:col-span-5">
+            <Heading
+              eyebrow="Before & After"
+              title="Results you can see"
+              intro={`Real ${s.name.toLowerCase()} photos from Majestic jobs will be added here.`}
+            />
+            <SmsButton
+              location={`service_${s.slug}_before_after`}
+              className="mt-8"
+              variant="navy"
+            />
+          </Reveal>
+          <Reveal variant="slide-right" className="lg:col-span-7">
+            <BeforeAfter label={s.name} />
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section>
+        <Reveal variant="fade-up">
+          <Heading
+            eyebrow="Gallery"
+            title={`${s.name} Photo Gallery`}
+            intro="Real before and after photos from completed Majestic projects will be featured here soon."
+          />
+        </Reveal>
+        <div className="mt-8 grid gap-5 sm:grid-cols-3">
+          {[1, 2, 3].map((slot, idx) => (
+            <Reveal
+              key={slot}
+              variant={idx === 0 ? "slide-left" : idx === 1 ? "scale-in" : "slide-right"}
+              delay={idx * 80}
+            >
+              <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary p-6 text-center">
+                <ImageIcon className="size-8 text-gold-deep" aria-hidden />
+                <p className="mt-3 text-sm font-semibold text-primary">{s.name}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Client job photo #{slot} coming soon
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+
+      <Section tone="off">
+        <Reveal variant="fade-up" className="mx-auto max-w-3xl">
+          <Heading eyebrow="FAQ" title={`${s.name} questions`} />
+          <div className="mt-8">
+            <FaqAccordion items={s.faqs} />
+          </div>
+        </Reveal>
+      </Section>
+
+      <Section>
+        <Reveal variant="fade-up">
+          <Heading eyebrow="Related services" title="You might also need" />
+        </Reveal>
+        <div className="mt-10">
+          <ServiceCards items={related} />
+        </div>
+      </Section>
+
+      <CtaBanner title={`Get a free ${s.name.toLowerCase()} estimate`} />
+    </>
+  );
+}

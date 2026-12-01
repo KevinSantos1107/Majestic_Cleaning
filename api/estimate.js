@@ -1,0 +1,356 @@
+import Busboy from "busboy";
+import { Resend } from "resend";
+
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
+export const MAX_PHOTOS = 5;
+export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+export const ALLOWED_SERVICES = new Set([
+  "Carpet Cleaning",
+  "Upholstery Cleaning",
+  "Regular House Cleaning",
+  "Deep Cleaning",
+  "Move-In / Move-Out Cleaning",
+  "Post-Construction Cleaning",
+  "Commercial Cleaning",
+]);
+
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+]);
+
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 8;
+const rateBuckets = new Map();
+
+export function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function sanitizeText(value, maxLen = 500) {
+  return String(value ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
+
+export function isAllowedImageSignature(buffer, mimeType) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return false;
+  if (mimeType === "image/jpeg") {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (mimeType === "image/png") {
+    return buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+  }
+  if (mimeType === "image/webp") {
+    return (
+      buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buffer.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  if (mimeType === "image/heic" || mimeType === "image/heif") {
+    return buffer.subarray(4, 8).toString("ascii") === "ftyp";
+  }
+  return false;
+}
+
+export function validateEstimateFields(raw) {
+  const fullName = sanitizeText(raw.fullName, 100);
+  const phone = sanitizeText(raw.phone, 25);
+  const email = sanitizeText(raw.email, 255);
+  const zip = sanitizeText(raw.zip, 10);
+  const service = sanitizeText(raw.service, 80);
+  const rooms = sanitizeText(raw.rooms, 50);
+  const preferredDate = sanitizeText(raw.preferredDate, 20);
+  const details = sanitizeText(raw.details, 2000);
+  const honeypot = sanitizeText(raw.website, 100);
+
+  if (honeypot) {
+    return { ok: false, status: 400, error: "Submission rejected." };
+  }
+  if (fullName.length < 2) {
+    return { ok: false, status: 400, error: "Please enter your full name." };
+  }
+  if (phone.replace(/\D/g, "").length < 10) {
+    return { ok: false, status: 400, error: "Please enter a valid phone number." };
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, status: 400, error: "Please enter a valid email address." };
+  }
+  if (!/^\d{5}(-\d{4})?$/.test(zip)) {
+    return { ok: false, status: 400, error: "Please enter a valid ZIP code." };
+  }
+  if (!ALLOWED_SERVICES.has(service)) {
+    return { ok: false, status: 400, error: "Please choose a valid cleaning service." };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) {
+    return { ok: false, status: 400, error: "Please choose a preferred date." };
+  }
+
+  return {
+    ok: true,
+    data: { fullName, phone, email, zip, service, rooms, preferredDate, details },
+  };
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const entry = rateBuckets.get(ip);
+  if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    rateBuckets.set(ip, { start: now, count: 1 });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= RATE_MAX_REQUESTS;
+}
+
+export function parseMultipartRequest(req) {
+  return new Promise((resolve, reject) => {
+    const fields = {};
+    const files = [];
+    let fileLimitHit = false;
+    let sizeLimitHit = false;
+
+    const busboy = Busboy({
+      headers: req.headers,
+      limits: {
+        fields: 20,
+        fieldSize: 16 * 1024,
+        files: MAX_PHOTOS,
+        fileSize: MAX_PHOTO_BYTES,
+      },
+    });
+
+    busboy.on("field", (name, val) => {
+      fields[name] = val;
+    });
+
+    busboy.on("file", (fieldname, file, info) => {
+      if (fieldname !== "photos") {
+        file.resume();
+        return;
+      }
+      const { filename, mimeType } = info;
+      const chunks = [];
+      let total = 0;
+      let truncated = false;
+
+      file.on("limit", () => {
+        truncated = true;
+        sizeLimitHit = true;
+      });
+
+      file.on("data", (chunk) => {
+        total += chunk.length;
+        if (!truncated && total <= MAX_PHOTO_BYTES) {
+          chunks.push(chunk);
+        }
+      });
+
+      file.on("end", () => {
+        if (truncated || total === 0) return;
+        files.push({
+          filename:
+            sanitizeText(filename || "photo.jpg", 120).replace(/[^a-zA-Z0-9._-]/g, "_") ||
+            "photo.jpg",
+          mimeType: String(mimeType || "").toLowerCase(),
+          buffer: Buffer.concat(chunks),
+        });
+      });
+    });
+
+    busboy.on("filesLimit", () => {
+      fileLimitHit = true;
+    });
+
+    busboy.on("error", (err) => reject(err));
+    busboy.on("finish", () => {
+      if (fileLimitHit) {
+        reject(
+          Object.assign(new Error(`You can attach up to ${MAX_PHOTOS} photos.`), {
+            statusCode: 400,
+          }),
+        );
+        return;
+      }
+      if (sizeLimitHit) {
+        reject(
+          Object.assign(new Error("Each photo must be 10 MB or smaller."), { statusCode: 400 }),
+        );
+        return;
+      }
+      resolve({ fields, files });
+    });
+
+    req.pipe(busboy);
+  });
+}
+
+export function buildEstimateEmailHtml(data, attachmentCount) {
+  const rows = [
+    ["Full Name", data.fullName],
+    ["Phone", data.phone],
+    ["Email", data.email || "Not provided"],
+    ["ZIP Code", data.zip],
+    ["Service Needed", data.service],
+    ...(data.rooms ? [["Rooms / Areas", data.rooms]] : []),
+    ["Preferred Date", data.preferredDate],
+    ["Additional Details", data.details || "None provided"],
+    ["Attached Photos", String(attachmentCount)],
+  ];
+
+  const rowsHtml = rows
+    .map(
+      ([label, val]) => `
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #e7e7e5;font-weight:600;color:#101D35;width:180px;vertical-align:top;">${escapeHtml(label)}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e7e7e5;color:#333B46;white-space:pre-wrap;">${escapeHtml(val)}</td>
+        </tr>`,
+    )
+    .join("");
+
+  return `
+    <div style="font-family:Inter,Arial,sans-serif;max-width:640px;margin:0 auto;border:1px solid #e7e7e5;border-radius:8px;overflow:hidden;background:#ffffff;">
+      <div style="background:#101D35;padding:24px 28px;color:#ffffff;">
+        <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#BFA972;">Majestic Cleaning Services</p>
+        <h1 style="margin:8px 0 0;font-size:22px;font-family:Georgia,serif;">New Free Estimate Request</h1>
+      </div>
+      <div style="padding:24px 28px;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          ${rowsHtml}
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+export function createEstimateHandler({ sendEmail } = {}) {
+  return async function handler(req, res) {
+    if (req.method !== "POST") {
+      res.setHeader("Allow", "POST");
+      return res.status(405).json({ ok: false, error: "Method not allowed." });
+    }
+
+    const ip =
+      String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown")
+        .split(",")[0]
+        .trim() || "unknown";
+    if (!checkRateLimit(ip)) {
+      return res
+        .status(429)
+        .json({ ok: false, error: "Too many requests. Please try again in a minute or text us." });
+    }
+
+    const apiKey = process.env.RESEND_API_KEY;
+    const toEmail = process.env.ESTIMATE_TO_EMAIL;
+    const fromEmail = process.env.ESTIMATE_FROM_EMAIL;
+    if (!apiKey || !toEmail || !fromEmail) {
+      return res.status(503).json({
+        ok: false,
+        error:
+          "Estimate email service is not configured yet. Please text +1 754-801-3638 for a free estimate.",
+      });
+    }
+
+    let parsedBody;
+    try {
+      const contentType = String(req.headers["content-type"] || "");
+      if (contentType.includes("multipart/form-data")) {
+        parsedBody = await parseMultipartRequest(req);
+      } else {
+        return res
+          .status(400)
+          .json({ ok: false, error: "Invalid form encoding. Expected multipart/form-data." });
+      }
+    } catch (err) {
+      const status = err?.statusCode || 400;
+      return res
+        .status(status)
+        .json({ ok: false, error: err?.message || "Invalid form submission." });
+    }
+
+    const validation = validateEstimateFields(parsedBody.fields);
+    if (!validation.ok) {
+      return res.status(validation.status).json({ ok: false, error: validation.error });
+    }
+
+    const attachments = [];
+    for (const file of parsedBody.files) {
+      if (
+        !ALLOWED_MIME_TYPES.has(file.mimeType) ||
+        !isAllowedImageSignature(file.buffer, file.mimeType)
+      ) {
+        return res
+          .status(400)
+          .json({ ok: false, error: "Only valid JPG, PNG, WEBP, or HEIC images are allowed." });
+      }
+      attachments.push({
+        filename: file.filename,
+        content: file.buffer,
+      });
+    }
+
+    const data = validation.data;
+    const mailer =
+      sendEmail ??
+      (async (payload) => {
+        const resend = new Resend(apiKey);
+        return resend.emails.send(payload);
+      });
+
+    try {
+      const result = await mailer({
+        from: fromEmail,
+        to: [toEmail],
+        replyTo: data.email || undefined,
+        subject: `New Estimate Request: ${data.service} — ${data.fullName} (${data.zip})`,
+        html: buildEstimateEmailHtml(data, attachments.length),
+        text: [
+          "New Free Estimate Request — Majestic Cleaning Services",
+          `Full Name: ${data.fullName}`,
+          `Phone: ${data.phone}`,
+          `Email: ${data.email || "Not provided"}`,
+          `ZIP Code: ${data.zip}`,
+          `Service Needed: ${data.service}`,
+          ...(data.rooms ? [`Rooms / Areas: ${data.rooms}`] : []),
+          `Preferred Date: ${data.preferredDate}`,
+          `Additional Details: ${data.details || "None provided"}`,
+          `Attached Photos: ${attachments.length}`,
+        ].join("\n"),
+        attachments: attachments.length > 0 ? attachments : undefined,
+      });
+
+      if (result?.error) {
+        console.error("Resend error:", result.error);
+        return res.status(502).json({
+          ok: false,
+          error:
+            "We couldn't send your request right now. Please try again or text +1 754-801-3638.",
+        });
+      }
+
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error("Estimate send failed:", err);
+      return res.status(500).json({
+        ok: false,
+        error: "We couldn't send your request right now. Please try again or text +1 754-801-3638.",
+      });
+    }
+  };
+}
+
+export default createEstimateHandler();

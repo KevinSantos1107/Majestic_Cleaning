@@ -1,0 +1,221 @@
+import { Readable } from "node:stream";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, beforeEach, vi } from "vitest";
+import { App } from "@/App";
+import { services } from "@/data/services";
+import { track } from "@/lib/analytics";
+import { saveConsent } from "@/lib/consent";
+import {
+  createEstimateHandler,
+  escapeHtml,
+  isAllowedImageSignature,
+  validateEstimateFields,
+} from "../../api/estimate.js";
+
+function renderRoute(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+describe("Majestic Cleaning Services App", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
+    window.scrollTo = vi.fn();
+  });
+
+  it("renders the Home page with H1, 7 services, SMS-only links, and no Lovable text", () => {
+    const { container } = renderRoute("/");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      /Professional Carpet, Upholstery & House Cleaning in Atlanta, GA/i,
+    );
+    expect(container.textContent).not.toMatch(/lovable/i);
+    expect(container.querySelectorAll('a[href^="tel:"]').length).toBe(0);
+    expect(container.querySelectorAll('a[href^="sms:"]').length).toBeGreaterThan(0);
+
+    for (const s of services) {
+      expect(screen.getAllByText(s.name).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("renders About Us with the official story and Privacy Policy without Lovable", () => {
+    const { container: aboutContainer } = renderRoute("/about-us");
+    expect(aboutContainer.textContent).toContain("A Legacy of Care, A Commitment to Excellence");
+    expect(aboutContainer.textContent).not.toMatch(/lovable/i);
+
+    const { container: privacyContainer } = renderRoute("/privacy-policy");
+    expect(privacyContainer.textContent).toContain(
+      "Draft for client legal review prior to publication",
+    );
+    expect(privacyContainer.textContent).toContain("Strictly Necessary Storage");
+    expect(privacyContainer.textContent).not.toMatch(/lovable/i);
+  });
+
+  it("renders all 7 service detail pages", () => {
+    for (const s of services) {
+      const { unmount } = renderRoute(`/services/${s.slug}`);
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(s.h1);
+      unmount();
+    }
+  });
+
+  it("shows CookieBanner until consent is chosen and gates analytics tracking", () => {
+    renderRoute("/");
+    expect(screen.getByText(/Your Privacy & Cookie Choices/i)).toBeInTheDocument();
+
+    track("sms_click", { location: "hero" });
+    expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: /Accept All/i }));
+    expect(screen.queryByText(/Your Privacy & Cookie Choices/i)).not.toBeInTheDocument();
+
+    track("sms_click", { location: "hero" });
+    expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(1);
+
+    // Rapid duplicate within 400ms is deduplicated
+    track("sms_click", { location: "hero" });
+    expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(1);
+  });
+
+  it("saves essential-only consent without enabling analytics", () => {
+    saveConsent({ analytics: false, marketing: false });
+    track("estimate_request", { service: "Carpet Cleaning" });
+    expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(0);
+  });
+
+  it("hides mobile bottom bar at top and reveals it on scroll", () => {
+    Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
+    const { container } = renderRoute("/");
+    const mobileBar = container.querySelector(".fixed.inset-x-0.bottom-0");
+    expect(mobileBar).toHaveAttribute("aria-hidden", "true");
+
+    Object.defineProperty(window, "scrollY", { value: 250, writable: true, configurable: true });
+    fireEvent.scroll(window);
+    expect(mobileBar).toHaveAttribute("aria-hidden", "false");
+
+    Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
+    fireEvent.scroll(window);
+    expect(mobileBar).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+describe("/api/estimate serverless handler", () => {
+  it("escapes HTML and validates fields", () => {
+    expect(escapeHtml(`<script>alert("x")</script>`)).toBe(
+      "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;",
+    );
+
+    const bad = validateEstimateFields({
+      fullName: "A",
+      phone: "123",
+      zip: "abc",
+      service: "Invalid Service",
+      preferredDate: "2026-12-01",
+    });
+    expect(bad.ok).toBe(false);
+
+    const bot = validateEstimateFields({
+      fullName: "Jane Doe",
+      phone: "4045551234",
+      zip: "30303",
+      service: "Carpet Cleaning",
+      preferredDate: "2026-12-10",
+      website: "https://spam.example",
+    });
+    expect(bot.ok).toBe(false);
+
+    const good = validateEstimateFields({
+      fullName: "Jane Doe",
+      phone: "(404) 555-1234",
+      email: "jane@example.com",
+      zip: "30303",
+      service: "Carpet Cleaning",
+      rooms: "3 rooms",
+      preferredDate: "2026-12-10",
+      details: "Living room stain",
+    });
+    expect(good.ok).toBe(true);
+  });
+
+  it("validates image magic bytes", () => {
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const fake = Buffer.from("not-an-image-at-all");
+
+    expect(isAllowedImageSignature(jpeg, "image/jpeg")).toBe(true);
+    expect(isAllowedImageSignature(png, "image/png")).toBe(true);
+    expect(isAllowedImageSignature(fake, "image/jpeg")).toBe(false);
+  });
+
+  it("processes valid multipart submission and calls Resend mailer", async () => {
+    process.env["RESEND_API_KEY"] = "re_test_key";
+    process.env["ESTIMATE_TO_EMAIL"] = "info@majesticcleaningatl.com";
+    process.env["ESTIMATE_FROM_EMAIL"] = "estimates@majesticcleaningatl.com";
+
+    const sendEmail = vi.fn().mockResolvedValue({ data: { id: "email_123" }, error: null });
+    const handler = createEstimateHandler({ sendEmail });
+
+    const boundary = "----MajesticTestBoundary";
+    const body = [
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="fullName"',
+      "",
+      "Jane Doe",
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="phone"',
+      "",
+      "4045551234",
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="zip"',
+      "",
+      "30303",
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="service"',
+      "",
+      "Carpet Cleaning",
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="rooms"',
+      "",
+      "3 rooms",
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="preferredDate"',
+      "",
+      "2026-12-15",
+      `--${boundary}--`,
+      "",
+    ].join("\r\n");
+
+    const req = Readable.from([Buffer.from(body)]) as Readable & {
+      method: string;
+      headers: Record<string, string>;
+      socket: { remoteAddress: string };
+    };
+    req.method = "POST";
+    req.headers = { "content-type": `multipart/form-data; boundary=${boundary}` };
+    req.socket = { remoteAddress: "127.0.0.1" };
+
+    let statusCode = 0;
+    let jsonBody: unknown = null;
+    const res = {
+      setHeader: vi.fn(),
+      status(code: number) {
+        statusCode = code;
+        return res;
+      },
+      json(payload: unknown) {
+        jsonBody = payload;
+        return res;
+      },
+    };
+
+    await handler(req, res);
+    expect(statusCode).toBe(200);
+    expect(jsonBody).toEqual({ ok: true });
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(sendEmail.mock.calls[0]?.[0]?.subject).toContain("Carpet Cleaning");
+  });
+});

@@ -1,0 +1,82 @@
+import { useEffect } from "react";
+import { company } from "@/data/company";
+
+export type SeoConfig = {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  schemas?: object[];
+};
+
+const SSR_SCHEMAS_KEY = "__MAJESTIC_SSR_HEAD__";
+
+function upsertMeta(selector: string, attrs: Record<string, string>) {
+  let el = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement("meta");
+    document.head.appendChild(el);
+  }
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, v);
+  }
+}
+
+export function getCanonicalUrl(path: string): string {
+  const clean = path === "/" ? "/" : path.replace(/\/+$/, "");
+  return company.siteUrl ? `${company.siteUrl}${clean}` : clean;
+}
+
+export function SeoHead({ title, description, path, noindex, schemas = [] }: SeoConfig) {
+  // Capture head metadata during SSR pre-rendering
+  if (typeof window === "undefined") {
+    const g = globalThis as Record<string, unknown>;
+    g[SSR_SCHEMAS_KEY] = { title, description, path, noindex, schemas };
+  }
+
+  useEffect(() => {
+    const url = getCanonicalUrl(path);
+    document.title = title;
+    upsertMeta('meta[name="description"]', { name: "description", content: description });
+    upsertMeta('meta[property="og:title"]', { property: "og:title", content: title });
+    upsertMeta('meta[property="og:description"]', {
+      property: "og:description",
+      content: description,
+    });
+    upsertMeta('meta[property="og:url"]', { property: "og:url", content: url });
+
+    const existingRobots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (noindex) {
+      upsertMeta('meta[name="robots"]', { name: "robots", content: "noindex, nofollow" });
+    } else if (existingRobots) {
+      existingRobots.remove();
+    }
+
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = url;
+
+    // Replace managed JSON-LD scripts
+    document.head.querySelectorAll('script[data-majestic-ld="true"]').forEach((n) => n.remove());
+    for (const schema of schemas) {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.setAttribute("data-majestic-ld", "true");
+      script.textContent = JSON.stringify(schema);
+      document.head.appendChild(script);
+    }
+  }, [title, description, path, noindex, schemas]);
+
+  return null;
+}
+
+export function consumeSsrHead(): SeoConfig | null {
+  const g = globalThis as Record<string, unknown>;
+  const data = g[SSR_SCHEMAS_KEY] as SeoConfig | undefined;
+  delete g[SSR_SCHEMAS_KEY];
+  return data ?? null;
+}

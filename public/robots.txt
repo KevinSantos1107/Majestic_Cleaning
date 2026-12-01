@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Sitemap URL uses intended domain fallback until confirmed by client
+Sitemap: https://majesticcleaningatl.com/sitemap.xml
