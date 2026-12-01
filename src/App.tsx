@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { trackPageView } from "@/lib/analytics";
 import { CookieBanner } from "@/components/site/CookieBanner";
 import { FloatingSms } from "@/components/site/FloatingSms";
 import { Footer } from "@/components/site/Footer";
@@ -25,6 +26,7 @@ export function App() {
   useEffect(() => {
     if (pathname !== initialPathRef.current) {
       setHasNavigated(true);
+      trackPageView(pathname);
     }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [pathname]);

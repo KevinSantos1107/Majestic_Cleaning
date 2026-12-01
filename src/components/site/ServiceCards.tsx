@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { services, type Service } from "@/data/services";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./Reveal";
+import { ResponsiveImage } from "./ResponsiveImage";
 import { ServiceIcon } from "./ServiceIcon";
 
 function getGridSpan(total: number, index: number): string {
@@ -31,12 +32,13 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
                   : "min-h-[270px] sm:min-h-[310px]",
               )}
             >
-              <img
+              <ResponsiveImage
                 src={s.image}
                 alt=""
                 loading="lazy"
-                width={800}
-                height={600}
+                decoding="async"
+                width={1200}
+                height={896}
                 className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] group-active:scale-[1.06] motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100"
               />
               <div

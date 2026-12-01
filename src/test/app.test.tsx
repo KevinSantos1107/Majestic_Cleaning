@@ -1,13 +1,15 @@
 import { Readable } from "node:stream";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { App } from "@/App";
 import { services } from "@/data/services";
-import { track } from "@/lib/analytics";
+import { track, trackPageView } from "@/lib/analytics";
 import { saveConsent } from "@/lib/consent";
+import { getLocalTodayIso, isAllowedPhotoFile } from "@/lib/validation";
 import {
   createEstimateHandler,
+  detectImageMimeType,
   escapeHtml,
   isAllowedImageSignature,
   validateEstimateFields,
@@ -81,6 +83,12 @@ describe("Majestic Cleaning Services App", () => {
     // Rapid duplicate within 400ms is deduplicated
     track("sms_click", { location: "hero" });
     expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(1);
+
+    // SPA page_view tracks route changes after consent and deduplicates rapid repeats
+    trackPageView("/services/carpet-cleaning", "Carpet Cleaning");
+    expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(2);
+    trackPageView("/services/carpet-cleaning", "Carpet Cleaning");
+    expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(2);
   });
 
   it("marks page siblings inert while CookieBanner preferences dialog is open", () => {
@@ -198,6 +206,94 @@ describe("Majestic Cleaning Services App", () => {
     expect(credBtn).toHaveAttribute("aria-pressed", "true");
     expect(whyBtn).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("validates HEIF and empty MIME type photo files by extension and uses local date", () => {
+    expect(isAllowedPhotoFile({ type: "image/heif", name: "photo.heif" })).toBe(true);
+    expect(isAllowedPhotoFile({ type: "", name: "IMG_1024.HEIC" })).toBe(true);
+    expect(isAllowedPhotoFile({ type: "application/octet-stream", name: "carpet.jpg" })).toBe(true);
+    expect(isAllowedPhotoFile({ type: "application/pdf", name: "invoice.pdf" })).toBe(false);
+    expect(isAllowedPhotoFile({ type: "", name: "script.exe" })).toBe(false);
+
+    const lateEvening = new Date(2026, 11, 1, 23, 30, 0);
+    expect(getLocalTodayIso(lateEvening)).toBe("2026-12-01");
+  });
+
+  it("keeps existing photo preview URLs alive when adding another photo and revokes only removed ones", async () => {
+    let seq = 0;
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    const createMock = vi.fn(() => `blob:mock-${++seq}`);
+    const revokeMock = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { value: createMock, configurable: true });
+    Object.defineProperty(URL, "revokeObjectURL", { value: revokeMock, configurable: true });
+
+    try {
+      const { container, unmount } = renderRoute("/contact");
+      const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+
+      const file1 = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "one.jpg", {
+        type: "image/jpeg",
+      });
+      fireEvent.change(input, { target: { files: [file1] } });
+      await waitFor(() => {
+        expect(screen.getByAltText("Selected photo 1")).toHaveAttribute("src", "blob:mock-1");
+      });
+      expect(revokeMock).not.toHaveBeenCalled();
+
+      const file2 = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "two.heic", {
+        type: "",
+      });
+      fireEvent.change(input, { target: { files: [file2] } });
+      await waitFor(() => {
+        expect(screen.getByAltText("Selected photo 2")).toHaveAttribute("src", "blob:mock-2");
+      });
+      expect(revokeMock).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole("button", { name: "Remove photo 1" }));
+      expect(revokeMock).toHaveBeenCalledTimes(1);
+      expect(revokeMock).toHaveBeenCalledWith("blob:mock-1");
+      expect(screen.getByAltText("Selected photo 1")).toHaveAttribute("src", "blob:mock-2");
+
+      unmount();
+      expect(revokeMock).toHaveBeenCalledWith("blob:mock-2");
+    } finally {
+      Object.defineProperty(URL, "createObjectURL", { value: origCreate, configurable: true });
+      Object.defineProperty(URL, "revokeObjectURL", { value: origRevoke, configurable: true });
+    }
+  });
+
+  it("scrolls confirmation card into view and focuses it after EstimateForm submission", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true }),
+    });
+    const scrollIntoViewMock = vi.fn();
+    const origFetch = globalThis.fetch;
+    const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
+
+    try {
+      renderRoute("/contact");
+      fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: "Jane Doe" } });
+      fireEvent.change(screen.getByLabelText(/Phone Number/i), {
+        target: { value: "4045551234" },
+      });
+      fireEvent.change(screen.getByLabelText(/ZIP Code/i), { target: { value: "30303" } });
+      fireEvent.click(screen.getByLabelText(/Carpet Cleaning/i));
+      fireEvent.submit(screen.getByRole("form", { name: /Request your free estimate/i }));
+
+      const status = await screen.findByRole("status");
+      expect(status).toHaveTextContent(/Thank you for your request/i);
+      expect(status).toHaveFocus();
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("button", { name: /Send another request/i })).toBeInTheDocument();
+    } finally {
+      globalThis.fetch = origFetch;
+      HTMLElement.prototype.scrollIntoView = origScrollIntoView;
+    }
+  });
 });
 
 describe("/api/estimate serverless handler", () => {
@@ -246,14 +342,22 @@ describe("/api/estimate serverless handler", () => {
     }
   });
 
-  it("validates image magic bytes", () => {
+  it("validates image magic bytes and infers MIME when browser sends empty or generic type", () => {
     const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const heic = Buffer.from([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63]);
+    const mp4 = Buffer.from([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
     const fake = Buffer.from("not-an-image-at-all");
 
     expect(isAllowedImageSignature(jpeg, "image/jpeg")).toBe(true);
     expect(isAllowedImageSignature(png, "image/png")).toBe(true);
     expect(isAllowedImageSignature(fake, "image/jpeg")).toBe(false);
+
+    expect(detectImageMimeType(jpeg)).toBe("image/jpeg");
+    expect(detectImageMimeType(png)).toBe("image/png");
+    expect(detectImageMimeType(heic)).toBe("image/heic");
+    expect(detectImageMimeType(mp4)).toBeNull();
+    expect(detectImageMimeType(fake)).toBeNull();
   });
 
   it("processes valid multipart submission and calls Resend mailer", async () => {

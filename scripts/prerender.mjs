@@ -45,6 +45,7 @@ const ROUTES = [
   { url: "/contact", outFile: "contact.html", indexable: true },
   { url: "/privacy-policy", outFile: "privacy-policy.html", indexable: false },
   { url: "/terms", outFile: "terms.html", indexable: false },
+  { url: "/404", outFile: "404.html", indexable: false },
 ];
 
 function escapeAttr(val) {
@@ -57,14 +58,20 @@ function escapeAttr(val) {
 
 function buildHeadTags(head) {
   if (!head) return "";
-  const siteUrl = (process.env.VITE_SITE_URL || "").replace(/\/+$/, "");
+  const siteUrl = (process.env.VITE_SITE_URL || "https://majesticcleaningatl.com").replace(
+    /\/+$/,
+    "",
+  );
   const cleanPath = head.path === "/" ? "/" : head.path.replace(/\/+$/, "");
-  const url = siteUrl ? `${siteUrl}${cleanPath}` : cleanPath;
+  const url = `${siteUrl}${cleanPath}`;
+  const ogImage = `${siteUrl}/images/og-majestic.jpg`;
 
   const tags = [
     `<meta property="og:title" content="${escapeAttr(head.title)}" />`,
     `<meta property="og:description" content="${escapeAttr(head.description)}" />`,
     `<meta property="og:url" content="${escapeAttr(url)}" />`,
+    `<meta property="og:image" content="${escapeAttr(ogImage)}" />`,
+    `<meta name="twitter:image" content="${escapeAttr(ogImage)}" />`,
     `<link rel="canonical" href="${escapeAttr(url)}" />`,
   ];
 
@@ -88,15 +95,18 @@ async function run() {
 
   for (const route of ROUTES) {
     const { html, head } = render(route.url);
-    let page = template.replace("<!--ssr-outlet-->", html);
+    let page = template.replace("<!--ssr-outlet-->", () => html);
 
     if (head) {
-      page = page.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(head.title)}</title>`);
+      page = page.replace(
+        /<title>[\s\S]*?<\/title>/,
+        () => `<title>${escapeAttr(head.title)}</title>`,
+      );
       page = page.replace(
         /<meta\s+name="description"[\s\S]*?\/>/,
-        `<meta name="description" content="${escapeAttr(head.description)}" />`,
+        () => `<meta name="description" content="${escapeAttr(head.description)}" />`,
       );
-      page = page.replace("<!--ssr-head-->", buildHeadTags(head));
+      page = page.replace("<!--ssr-head-->", () => buildHeadTags(head));
     } else {
       page = page.replace("<!--ssr-head-->", "");
     }

@@ -1,4 +1,5 @@
 export function escapeHtml(str: string): string;
+export function detectImageMimeType(buffer: Buffer): string | null;
 export function isAllowedImageSignature(buffer: Buffer, mimeType: string): boolean;
 export function validateEstimateFields(
   raw: Record<string, unknown>,

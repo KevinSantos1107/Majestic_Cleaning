@@ -36,6 +36,7 @@ export function SeoHead({ title, description, path, noindex, schemas = [] }: Seo
 
   useEffect(() => {
     const url = getCanonicalUrl(path);
+    const ogImage = getCanonicalUrl("/images/og-majestic.jpg");
     document.title = title;
     upsertMeta('meta[name="description"]', { name: "description", content: description });
     upsertMeta('meta[property="og:title"]', { property: "og:title", content: title });
@@ -44,6 +45,8 @@ export function SeoHead({ title, description, path, noindex, schemas = [] }: Seo
       content: description,
     });
     upsertMeta('meta[property="og:url"]', { property: "og:url", content: url });
+    upsertMeta('meta[property="og:image"]', { property: "og:image", content: ogImage });
+    upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: ogImage });
 
     const existingRobots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (noindex) {

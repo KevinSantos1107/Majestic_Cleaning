@@ -3,7 +3,28 @@ import { services } from "@/data/services";
 
 export const MAX_PHOTOS = 5;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
-export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
+/** Safe combined upload ceiling below Vercel's 4.5 MB serverless request limit. */
+export const MAX_TOTAL_UPLOAD_BYTES = 3.8 * 1024 * 1024;
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+export const PHOTO_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"] as const;
+export const PHOTO_ACCEPT = [...PHOTO_TYPES, ".heic", ".heif"].join(",");
+
+export function isAllowedPhotoFile(file: Pick<File, "type" | "name">): boolean {
+  const mime = file.type.trim().toLowerCase();
+  if (mime) {
+    if (PHOTO_TYPES.includes(mime)) return true;
+    if (mime !== "application/octet-stream") return false;
+  }
+  const lowerName = file.name.trim().toLowerCase();
+  return PHOTO_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
+}
+
+export function getLocalTodayIso(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 export const OTHER_SERVICE_OPTION = "Other / Multiple Services";
 export const ESTIMATE_SERVICE_OPTIONS: readonly string[] = [

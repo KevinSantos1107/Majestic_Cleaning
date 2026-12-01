@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
+import { getCanonicalUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export type Crumb = { label: string; to?: string };
@@ -59,7 +60,7 @@ export function breadcrumbLd(items: Crumb[], path: string) {
       "@type": "ListItem",
       position: i + 1,
       name: c.label,
-      item: c.to ?? path,
+      item: getCanonicalUrl(c.to ?? path),
     })),
   };
 }

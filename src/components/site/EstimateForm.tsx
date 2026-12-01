@@ -2,12 +2,16 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, CheckCircle2, ImagePlus, Loader2, X } from "lucide-react";
 import { services } from "@/data/services";
+import { compressPhotoForUpload } from "@/lib/image-compress";
 import {
   ESTIMATE_SERVICE_OPTIONS,
   estimateSchema,
+  getLocalTodayIso,
+  isAllowedPhotoFile,
   MAX_PHOTOS,
   MAX_PHOTO_BYTES,
-  PHOTO_TYPES,
+  MAX_TOTAL_UPLOAD_BYTES,
+  PHOTO_ACCEPT,
 } from "@/lib/validation";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -41,6 +45,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [photoConsent, setPhotoConsent] = useState(false);
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
+  const [compressingPhotos, setCompressingPhotos] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [photoError, setPhotoError] = useState("");
   const [serverError, setServerError] = useState("");
@@ -48,6 +53,10 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
   const [done, setDone] = useState(false);
   const started = useRef(false);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(true);
+  const photosRef = useRef(photos);
+  photosRef.current = photos;
 
   useEffect(() => {
     if (!defaultService && matchedQueryService) {
@@ -58,12 +67,29 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
   }, [defaultService, matchedQueryService]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      photos.forEach((p) => URL.revokeObjectURL(p.url));
+      mountedRef.current = false;
+      photosRef.current.forEach((p) => URL.revokeObjectURL(p.url));
     };
-  }, [photos]);
+  }, []);
 
-  const today = new Date().toISOString().slice(0, 10);
+  useEffect(() => {
+    if (!done || !successRef.current) return;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    successRef.current.focus({ preventScroll: true });
+    if (typeof successRef.current.scrollIntoView === "function") {
+      successRef.current.scrollIntoView({
+        behavior: prefersReduced ? "auto" : "smooth",
+        block: "center",
+      });
+    }
+  }, [done]);
+
+  const today = getLocalTodayIso();
 
   function toggleService(option: string) {
     setSelectedServices((prev) =>
@@ -71,26 +97,55 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
     );
   }
 
-  function addPhotos(list: FileList | null) {
+  function removePhoto(target: { file: File; url: string }) {
+    URL.revokeObjectURL(target.url);
+    setPhotos((prev) => prev.filter((x) => x !== target));
     setPhotoError("");
-    if (!list) return;
-    const next = [...photos];
-    for (const f of Array.from(list)) {
-      if (!PHOTO_TYPES.includes(f.type)) {
-        setPhotoError("Please upload JPG, PNG, WEBP, or HEIC images.");
-        continue;
+  }
+
+  async function addPhotos(list: FileList | null) {
+    setPhotoError("");
+    if (!list || list.length === 0) return;
+
+    const current = [...photosRef.current];
+    let totalBytes = current.reduce((sum, p) => sum + p.file.size, 0);
+
+    setCompressingPhotos(true);
+    try {
+      const added: { file: File; url: string }[] = [];
+      for (const f of Array.from(list)) {
+        if (!isAllowedPhotoFile(f)) {
+          setPhotoError("Please upload JPG, PNG, WEBP, or HEIC images.");
+          continue;
+        }
+        if (f.size > MAX_PHOTO_BYTES) {
+          setPhotoError("Each photo must be 10 MB or smaller.");
+          continue;
+        }
+        if (current.length + added.length >= MAX_PHOTOS) {
+          setPhotoError(`You can attach up to ${MAX_PHOTOS} photos.`);
+          break;
+        }
+        const processed = await compressPhotoForUpload(f);
+        if (!mountedRef.current) {
+          added.forEach((p) => URL.revokeObjectURL(p.url));
+          return;
+        }
+        if (totalBytes + processed.size > MAX_TOTAL_UPLOAD_BYTES) {
+          setPhotoError(
+            "Combined photo size must be 3.8 MB or smaller. Please choose fewer or smaller photos.",
+          );
+          continue;
+        }
+        totalBytes += processed.size;
+        added.push({ file: processed, url: URL.createObjectURL(processed) });
       }
-      if (f.size > MAX_PHOTO_BYTES) {
-        setPhotoError("Each photo must be 10 MB or smaller.");
-        continue;
+      if (added.length > 0) {
+        setPhotos((prev) => [...prev, ...added]);
       }
-      if (next.length >= MAX_PHOTOS) {
-        setPhotoError(`You can attach up to ${MAX_PHOTOS} photos.`);
-        break;
-      }
-      next.push({ file: f, url: URL.createObjectURL(f) });
+    } finally {
+      setCompressingPhotos(false);
     }
-    setPhotos(next);
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -133,6 +188,14 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       return;
     }
 
+    const totalPhotoBytes = photos.reduce((sum, p) => sum + p.file.size, 0);
+    if (totalPhotoBytes > MAX_TOTAL_UPLOAD_BYTES) {
+      setPhotoError(
+        "Combined photo size must be 3.8 MB or smaller. Please remove a photo before submitting.",
+      );
+      return;
+    }
+
     setErrors({});
     raw.delete("service");
     parsed.data.service.forEach((item) => raw.append("service", item));
@@ -147,6 +210,12 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         method: "POST",
         body: raw,
       });
+      if (res.status === 413) {
+        setServerError(
+          "The attached photos are too large to upload together. Please remove a photo or text them to us directly.",
+        );
+        return;
+      }
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
         setServerError(data.error || "We couldn't send your request. Please try again or text us.");
@@ -155,6 +224,8 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       const serviceSummary = parsed.data.service.join(", ");
       track("form_submit", { service: serviceSummary });
       track("estimate_request", { service: serviceSummary });
+      photosRef.current.forEach((p) => URL.revokeObjectURL(p.url));
+      setPhotos([]);
       setDone(true);
     } catch {
       setServerError("Network error while sending your request. Please try again or text us.");
@@ -165,12 +236,30 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
 
   if (done) {
     return (
-      <div role="status" className="rounded-lg border border-gold bg-card p-8 text-center">
-        <CheckCircle2 className="mx-auto size-10 text-gold-deep" aria-hidden />
-        <p className="mt-4 font-serif text-xl text-primary">
+      <div
+        ref={successRef}
+        role="status"
+        tabIndex={-1}
+        className="scroll-mt-24 rounded-xl border border-gold bg-card p-8 text-center shadow-xs outline-none sm:p-12"
+      >
+        <CheckCircle2 className="mx-auto size-11 text-gold-deep" aria-hidden />
+        <h2 className="mt-4 font-serif text-2xl font-semibold text-primary">
+          Estimate Request Received
+        </h2>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-ink">
           Thank you for your request! Our team will contact you to confirm your service details and
           availability.
         </p>
+        <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <SmsButton location="form_success" />
+          <button
+            type="button"
+            onClick={() => setDone(false)}
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
+          >
+            Send another request
+          </button>
+        </div>
       </div>
     );
   }
@@ -397,14 +486,24 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
           </span>
         </span>
         <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-input px-4 py-6 text-sm font-medium text-primary hover:border-gold-deep focus-within:outline-2 focus-within:outline-gold">
-          <ImagePlus className="size-5 text-gold-deep" aria-hidden /> Add photos
+          {compressingPhotos ? (
+            <>
+              <Loader2 className="size-5 animate-spin text-gold-deep" aria-hidden /> Optimizing
+              photos...
+            </>
+          ) : (
+            <>
+              <ImagePlus className="size-5 text-gold-deep" aria-hidden /> Add photos
+            </>
+          )}
           <input
             type="file"
-            accept={PHOTO_TYPES.join(",")}
+            accept={PHOTO_ACCEPT}
             multiple
+            disabled={compressingPhotos}
             className="sr-only"
             onChange={(e) => {
-              addPhotos(e.target.files);
+              void addPhotos(e.target.files);
               e.target.value = "";
             }}
           />
@@ -425,7 +524,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
                 />
                 <button
                   type="button"
-                  onClick={() => setPhotos(photos.filter((x) => x !== p))}
+                  onClick={() => removePhoto(p)}
                   aria-label={`Remove photo ${i + 1}`}
                   className="absolute -right-2 -top-2 flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs"
                 >
@@ -480,7 +579,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || compressingPhotos}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft disabled:opacity-70"
         >
           {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}

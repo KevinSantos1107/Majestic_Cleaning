@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
+import { ResponsiveImage } from "./ResponsiveImage";
 
 export function PageHero({
   title,
@@ -61,11 +62,11 @@ export function PageHero({
 
       {/* Mobile (<768px): clean natural photo at top with seamless fade into navy */}
       <div className="relative h-48 w-full overflow-hidden sm:h-56 md:hidden">
-        <img
+        <ResponsiveImage
           src={bgImage}
           alt=""
           width={1200}
-          height={800}
+          height={896}
           fetchPriority="high"
           className="size-full object-cover object-center [mask-image:linear-gradient(180deg,black_0%,black_45%,transparent_98%)]"
         />
@@ -81,11 +82,11 @@ export function PageHero({
         aria-hidden
       >
         <div className="size-full [clip-path:polygon(12%_0,100%_0,100%_100%,0%_100%)]">
-          <img
+          <ResponsiveImage
             src={bgImage}
             alt=""
             width={1200}
-            height={800}
+            height={896}
             fetchPriority="high"
             className="size-full object-cover object-center"
           />

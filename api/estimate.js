@@ -48,6 +48,42 @@ export function sanitizeText(value, maxLen = 500) {
     .slice(0, maxLen);
 }
 
+const HEIC_BRANDS = new Set([
+  "heic",
+  "heix",
+  "hevc",
+  "hevx",
+  "mif1",
+  "msf1",
+  "heif",
+  "heis",
+  "hevm",
+  "hevs",
+]);
+
+export function detectImageMimeType(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
+    return "image/png";
+  }
+  if (
+    buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buffer.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
+    return "image/webp";
+  }
+  if (buffer.subarray(4, 8).toString("ascii") === "ftyp") {
+    const brand = buffer.subarray(8, 12).toString("ascii").toLowerCase();
+    if (HEIC_BRANDS.has(brand) || brand === "0000") {
+      return "image/heic";
+    }
+  }
+  return null;
+}
+
 export function isAllowedImageSignature(buffer, mimeType) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 12) return false;
   if (mimeType === "image/jpeg") {
@@ -145,6 +181,13 @@ export function validateEstimateFields(raw) {
 
 function checkRateLimit(ip) {
   const now = Date.now();
+  if (rateBuckets.size > 500) {
+    for (const [key, bucket] of rateBuckets) {
+      if (now - bucket.start > RATE_WINDOW_MS) {
+        rateBuckets.delete(key);
+      }
+    }
+  }
   const entry = rateBuckets.get(ip);
   if (!entry || now - entry.start > RATE_WINDOW_MS) {
     rateBuckets.set(ip, { start: now, count: 1 });
@@ -332,9 +375,15 @@ export function createEstimateHandler({ sendEmail } = {}) {
 
     const attachments = [];
     for (const file of parsedBody.files) {
+      const effectiveMime =
+        !file.mimeType || file.mimeType === "application/octet-stream"
+          ? detectImageMimeType(file.buffer)
+          : file.mimeType;
+
       if (
-        !ALLOWED_MIME_TYPES.has(file.mimeType) ||
-        !isAllowedImageSignature(file.buffer, file.mimeType)
+        !effectiveMime ||
+        !ALLOWED_MIME_TYPES.has(effectiveMime) ||
+        !isAllowedImageSignature(file.buffer, effectiveMime)
       ) {
         return res
           .status(400)

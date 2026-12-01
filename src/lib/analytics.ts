@@ -114,3 +114,29 @@ export function track(event: EventName, params: Record<string, string> = {}) {
     }
   }
 }
+
+export function trackPageView(path: string, title?: string) {
+  if (typeof window === "undefined") return;
+  const consent = getConsent();
+  if (!consent?.analytics && !consent?.marketing) return;
+
+  const sig = `page_view:${path}`;
+  const now = Date.now();
+  const prev = recentEvents.get(sig);
+  if (prev && now - prev < 400) return;
+  recentEvents.set(sig, now);
+
+  const w = window as AnalyticsWindow;
+  const pageTitle = title ?? (typeof document !== "undefined" ? document.title : "");
+  if (consent.analytics) {
+    w.dataLayer = w.dataLayer ?? [];
+    w.dataLayer.push({ event: "page_view", page_path: path, page_title: pageTitle });
+    if (typeof w.gtag === "function") {
+      w.gtag("event", "page_view", { page_path: path, page_title: pageTitle });
+    }
+  }
+
+  if (consent.marketing && typeof w.fbq === "function") {
+    w.fbq("track", "PageView");
+  }
+}

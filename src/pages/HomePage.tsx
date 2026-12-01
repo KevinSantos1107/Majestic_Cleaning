@@ -15,12 +15,13 @@ import { company } from "@/data/company";
 import { faqs } from "@/data/faq";
 import { activeAreas } from "@/data/service-areas";
 import { services } from "@/data/services";
-import { SeoHead } from "@/lib/seo";
+import { getCanonicalUrl, SeoHead } from "@/lib/seo";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { Credibility } from "@/components/site/Credibility";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
 import { Reveal } from "@/components/site/Reveal";
+import { ResponsiveImage } from "@/components/site/ResponsiveImage";
 import { ReviewsList } from "@/components/site/Reviews";
 import { ScrollManifesto } from "@/components/site/ScrollManifesto";
 import { Heading, Section } from "@/components/site/Section";
@@ -133,6 +134,18 @@ export function HomePage() {
             "@type": "LocalBusiness",
             name: company.name,
             slogan: company.slogan,
+            url: getCanonicalUrl("/"),
+            image: getCanonicalUrl("/images/og-majestic.jpg"),
+            logo: getCanonicalUrl("/images/majestic-logo.png"),
+            email: company.contactEmail,
+            telephone: company.smsNumber,
+            priceRange: "$$",
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: company.city,
+              addressRegion: company.region,
+              addressCountry: "US",
+            },
             areaServed: activeAreas().map((a) => a.name),
             makesOffer: services.map((s) => ({
               "@type": "Offer",
@@ -542,10 +555,11 @@ export function HomePage() {
                   to={`/services/${s.slug}`}
                   className="group relative aspect-[16/10] touch-manipulation overflow-hidden rounded-lg border border-border/60 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/70 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:aspect-[4/3]"
                 >
-                  <img
+                  <ResponsiveImage
                     src={s.image}
                     alt=""
                     loading="lazy"
+                    decoding="async"
                     width={400}
                     height={300}
                     className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-active:scale-105 motion-reduce:group-hover:scale-100"
