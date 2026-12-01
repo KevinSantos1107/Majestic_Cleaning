@@ -80,28 +80,33 @@ export function HomePage() {
           width={1600}
           height={1008}
           fetchPriority="high"
-          className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-15 lg:opacity-10"
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-40 md:opacity-10"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-primary/85 via-primary/70 to-primary/95 md:hidden"
+          aria-hidden
         />
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 py-7 sm:px-6 sm:py-10 lg:py-12">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-10 sm:px-6 md:py-10 lg:py-12">
           <div className="grid w-full items-center gap-7 md:grid-cols-12 md:gap-8 lg:gap-12">
             <div className="md:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-gold backdrop-blur-xs sm:text-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold backdrop-blur-xs sm:text-xs">
                 <span className="size-1.5 rounded-full bg-gold" aria-hidden />
                 {company.slogan}
               </div>
 
-              <h1 className="mt-4 font-serif text-[2rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground sm:mt-5 sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]">
+              <h1 className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]">
                 Carpet, Upholstery &amp; House Cleaning in{" "}
                 <span className="font-normal italic text-gold">Atlanta, GA</span>
               </h1>
 
-              <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-primary-foreground/85 sm:mt-5 sm:text-base lg:text-[1.0625rem]">
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85 sm:mt-5 lg:text-[1.0625rem]">
                 For six years, Majestic Cleaning Services has kept Atlanta homes and businesses
-                spotless. {company.expansionText}
+                spotless.
+                <span className="hidden md:inline"> {company.expansionText}</span>
               </p>
 
-              <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
                 <SmsButton
                   location="hero"
                   className="rounded-full px-7 py-3.5 text-sm shadow-soft sm:text-base"
@@ -114,7 +119,7 @@ export function HomePage() {
                 </Link>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-primary-foreground/75 sm:mt-7">
+              <div className="mt-6 hidden flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-primary-foreground/75 md:flex lg:mt-7">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="size-3.5 text-gold" aria-hidden />6 Years Experience
                 </span>
@@ -129,9 +134,9 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="md:col-span-5">
+            <div className="hidden md:col-span-5 md:block">
               <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-navy-soft shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)]">
-                <div className="aspect-[16/10] sm:aspect-[16/9] md:aspect-[4/5] lg:aspect-[5/6] max-h-[460px] w-full">
+                <div className="aspect-[4/5] lg:aspect-[5/6] max-h-[460px] w-full">
                   <img
                     src={hero}
                     alt="Clean, bright modern Atlanta living room cared for by Majestic Cleaning Services"
@@ -167,7 +172,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="relative border-t border-primary-foreground/10 bg-primary/80">
+        <div className="relative hidden border-t border-primary-foreground/10 bg-primary/80 md:block">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 text-[0.7rem] font-medium tracking-wide text-primary-foreground/70 sm:px-6 sm:text-xs">
             <span>Greater Atlanta, GA · Text-First Concierge</span>
             <Link to="/contact" className="font-semibold text-gold hover:underline">
