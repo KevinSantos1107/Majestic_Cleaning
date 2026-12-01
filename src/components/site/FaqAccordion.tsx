@@ -3,20 +3,9 @@ import { ChevronDown } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem } from "@/components/ui/accordion";
 import type { FaqItem } from "@/data/faq";
 
-export function FaqAccordion({
-  items,
-  defaultOpenFirst = true,
-}: {
-  items: FaqItem[];
-  defaultOpenFirst?: boolean;
-}) {
+export function FaqAccordion({ items }: { items: FaqItem[] }) {
   return (
-    <Accordion
-      type="single"
-      collapsible
-      defaultValue={defaultOpenFirst && items.length > 0 ? "f-0" : undefined}
-      className="space-y-3"
-    >
+    <Accordion type="multiple" className="space-y-3">
       {items.map((f, i) => (
         <AccordionItem
           key={f.q}

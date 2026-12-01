@@ -131,6 +131,21 @@ describe("Majestic Cleaning Services App", () => {
     expect(desktopFloating).toHaveAttribute("aria-hidden", "true");
     expect(desktopFloating).toHaveAttribute("tabindex", "-1");
   });
+
+  it("starts FAQ accordion closed and allows keeping multiple answers open", () => {
+    renderRoute("/faq");
+    const firstBtn = screen.getByRole("button", { name: /Can you remove all carpet stains/i });
+    const secondBtn = screen.getByRole("button", {
+      name: /How long does carpet cleaning take to dry/i,
+    });
+    expect(firstBtn).toHaveAttribute("aria-expanded", "false");
+    expect(secondBtn).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(firstBtn);
+    fireEvent.click(secondBtn);
+    expect(firstBtn).toHaveAttribute("aria-expanded", "true");
+    expect(secondBtn).toHaveAttribute("aria-expanded", "true");
+  });
 });
 
 describe("/api/estimate serverless handler", () => {
