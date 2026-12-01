@@ -1,8 +1,7 @@
-import { ArrowUp, ArrowUpRight, MessageSquare } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Mail, MapPin, MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import { company } from "@/data/company";
 import { services } from "@/data/services";
-import { activeAreas } from "@/data/service-areas";
 import { socialLinks } from "@/data/social-links";
 import { track } from "@/lib/analytics";
 import { openCookiePreferences } from "@/lib/consent";
@@ -13,12 +12,6 @@ const fl =
   "inline-flex items-center gap-1 text-sm text-primary-foreground/82 transition-colors duration-200 hover:text-gold";
 
 export function Footer() {
-  const socials = [
-    { label: "Google Business Profile", url: socialLinks.googleBusinessUrl },
-    { label: "Facebook", url: socialLinks.facebookUrl },
-    { label: "Instagram", url: socialLinks.instagramUrl },
-  ].filter((s): s is { label: string; url: string } => Boolean(s.url));
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   };
@@ -53,7 +46,7 @@ export function Footer() {
       {/* Main Architectural Footer Frame */}
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="grid gap-10 rounded-2xl border border-primary-foreground/15 bg-navy-soft/35 p-6 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
-          {/* Brand & SMS Concierge Card */}
+          {/* Brand & Contact Card */}
           <div className="flex flex-col justify-between rounded-xl border border-primary-foreground/14 bg-primary/80 p-6 lg:col-span-4">
             <div>
               <div className="flex items-start justify-between gap-3">
@@ -67,49 +60,107 @@ export function Footer() {
               <p className="mt-4 font-serif text-lg italic text-gold">{company.slogan}</p>
 
               <p className="mt-3 text-sm leading-relaxed text-primary-foreground/75">
-                Six years keeping Greater Atlanta homes, carpets, upholstery, and workplaces
-                spotless.
+                Six years of professional cleaning experience, now offering carpet and upholstery
+                cleaning. Proudly serving Greater Atlanta.
               </p>
             </div>
 
-            <div className="mt-6 border-t border-primary-foreground/12 pt-5">
+            <div className="mt-6 space-y-3 border-t border-primary-foreground/12 pt-5">
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-primary-foreground/60">
-                Text Messages Only
+                Contact
               </p>
               <a
                 href={smsHref()}
                 onClick={onSmsClick("footer")}
-                className="mt-2.5 flex items-center justify-between gap-3 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold/90"
+                className="flex items-center justify-between gap-3 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold/90"
               >
                 <span className="inline-flex items-center gap-2">
                   <MessageSquare className="size-4" aria-hidden />
-                  <span>Text {company.smsDisplay}</span>
+                  <span>Text: {company.smsDisplay}</span>
                 </span>
                 <ArrowUpRight className="size-4 shrink-0" aria-hidden />
               </a>
 
-              {socials.length > 0 && (
-                <ul className="mt-4 flex flex-wrap gap-3">
-                  {socials.map((s) => (
-                    <li key={s.label}>
-                      <a
-                        href={s.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={fl}
-                        onClick={() => track("social_click", { network: s.label })}
-                      >
-                        {s.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <a
+                href={`mailto:${company.contactEmail}`}
+                className="flex items-center gap-2 text-xs text-primary-foreground/82 transition-colors hover:text-gold"
+              >
+                <Mail className="size-3.5 shrink-0 text-gold" aria-hidden />
+                <span className="break-all">{company.contactEmail}</span>
+              </a>
+
+              <p className="flex items-center gap-2 text-xs text-primary-foreground/75">
+                <MapPin className="size-3.5 shrink-0 text-gold" aria-hidden />
+                <span>
+                  Service area: {company.city}, {company.region} &amp; surrounding areas
+                </span>
+              </p>
             </div>
           </div>
 
           {/* Navigation Columns */}
           <div className="grid gap-8 sm:grid-cols-3 lg:col-span-8 lg:py-2">
+            <div>
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+                Company
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                <li>
+                  <Link to="/about-us" className={fl}>
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className={fl}>
+                    Contact Us
+                  </Link>
+                </li>
+                <li>
+                  {socialLinks.googleBusinessUrl ? (
+                    <a
+                      href={socialLinks.googleBusinessUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={fl}
+                      onClick={() => track("social_click", { network: "Google Reviews" })}
+                    >
+                      Google Reviews
+                    </a>
+                  ) : (
+                    <Link to="/reviews" className={fl}>
+                      Google Reviews
+                    </Link>
+                  )}
+                </li>
+                {socialLinks.facebookUrl && (
+                  <li>
+                    <a
+                      href={socialLinks.facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={fl}
+                      onClick={() => track("social_click", { network: "Facebook" })}
+                    >
+                      Facebook
+                    </a>
+                  </li>
+                )}
+                {socialLinks.instagramUrl && (
+                  <li>
+                    <a
+                      href={socialLinks.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={fl}
+                      onClick={() => track("social_click", { network: "Instagram" })}
+                    >
+                      Instagram
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </div>
+
             <div>
               <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold">
                 Services
@@ -132,57 +183,49 @@ export function Footer() {
 
             <div>
               <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-                Company
+                Customer Information
               </h2>
               <ul className="mt-4 space-y-2.5">
-                <li>
-                  <Link to="/about-us" className={fl}>
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/our-work" className={fl}>
-                    Our Work
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/reviews" className={fl}>
-                    Reviews
-                  </Link>
-                </li>
                 <li>
                   <Link to="/faq" className={fl}>
                     FAQ
                   </Link>
                 </li>
                 <li>
+                  <Link to="/privacy-policy" className={fl}>
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/terms" className={fl}>
+                    Terms &amp; Conditions
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/terms#cancellation-rescheduling" className={fl}>
+                    Cancellation Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/areas-we-serve" className={fl}>
+                    Areas We Serve
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={openCookiePreferences}
+                    className={`${fl} cursor-pointer text-left`}
+                  >
+                    Cookie Preferences
+                  </button>
+                </li>
+                <li>
                   <Link
                     to="/contact"
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold transition-opacity hover:opacity-85"
                   >
-                    <span>Get a Free Estimate</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden />
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-                Areas We Serve
-              </h2>
-              <ul className="mt-4 space-y-2.5">
-                {activeAreas().map((a) => (
-                  <li key={a.slug} className="text-sm text-primary-foreground/82">
-                    {a.name}
-                  </li>
-                ))}
-                <li className="pt-1">
-                  <Link
-                    to="/areas-we-serve"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold transition-opacity hover:opacity-85"
-                  >
-                    <span>View all areas</span>
+                    <span>Free Estimate</span>
                     <ArrowUpRight className="size-3.5" aria-hidden />
                   </Link>
                 </li>
@@ -208,9 +251,9 @@ export function Footer() {
             <button
               type="button"
               onClick={openCookiePreferences}
-              className="transition-colors hover:text-gold"
+              className="cursor-pointer transition-colors hover:text-gold"
             >
-              Cookie Settings
+              Cookie Preferences
             </button>
           </div>
         </div>

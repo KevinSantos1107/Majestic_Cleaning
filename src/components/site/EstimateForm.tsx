@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CheckCircle2, ImagePlus, Loader2, X } from "lucide-react";
+import { Check, CheckCircle2, ImagePlus, Loader2, X } from "lucide-react";
 import { services } from "@/data/services";
 import {
+  ESTIMATE_SERVICE_OPTIONS,
   estimateSchema,
   MAX_PHOTOS,
   MAX_PHOTO_BYTES,
   PHOTO_TYPES,
-  roomsApplies,
 } from "@/lib/validation";
 import { track } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
 import { SmsButton } from "./SmsButton";
 
 const field =
@@ -22,7 +23,7 @@ const FIELD_LABELS: Record<string, string> = {
   email: "Email Address",
   zip: "ZIP Code",
   service: "Service Needed",
-  preferredDate: "Preferred Date",
+  preferredDate: "Preferred Service Date",
 };
 
 export function EstimateForm({ defaultService = "" }: { defaultService?: string }) {
@@ -33,7 +34,12 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       (s) => s.slug === queryService || s.name.toLowerCase() === queryService.toLowerCase(),
     )?.name ?? "";
 
-  const [service, setService] = useState(defaultService || matchedQueryService);
+  const initialService = defaultService || matchedQueryService;
+  const [selectedServices, setSelectedServices] = useState<string[]>(
+    initialService ? [initialService] : [],
+  );
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [photoConsent, setPhotoConsent] = useState(false);
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [photoError, setPhotoError] = useState("");
@@ -45,7 +51,9 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
 
   useEffect(() => {
     if (!defaultService && matchedQueryService) {
-      setService(matchedQueryService);
+      setSelectedServices((prev) =>
+        prev.includes(matchedQueryService) ? prev : [...prev, matchedQueryService],
+      );
     }
   }, [defaultService, matchedQueryService]);
 
@@ -56,6 +64,12 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
   }, [photos]);
 
   const today = new Date().toISOString().slice(0, 10);
+
+  function toggleService(option: string) {
+    setSelectedServices((prev) =>
+      prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option],
+    );
+  }
 
   function addPhotos(list: FileList | null) {
     setPhotoError("");
@@ -90,10 +104,12 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       phone: get("phone"),
       email: get("email"),
       zip: get("zip"),
-      service: get("service"),
+      service: selectedServices,
       rooms: get("rooms"),
       preferredDate: get("preferredDate"),
       details: get("details"),
+      marketingConsent,
+      photoConsent,
     });
 
     if (!parsed.success) {
@@ -107,12 +123,21 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       if (keys.length > 1) {
         requestAnimationFrame(() => errorSummaryRef.current?.focus());
       } else {
-        form.querySelector<HTMLElement>(`[name="${keys[0] ?? ""}"]`)?.focus();
+        const firstKey = keys[0] ?? "";
+        if (firstKey === "service") {
+          form.querySelector<HTMLElement>("#service input")?.focus();
+        } else {
+          form.querySelector<HTMLElement>(`[name="${firstKey}"]`)?.focus();
+        }
       }
       return;
     }
 
     setErrors({});
+    raw.delete("service");
+    parsed.data.service.forEach((item) => raw.append("service", item));
+    raw.set("marketingConsent", parsed.data.marketingConsent ? "true" : "false");
+    raw.set("photoConsent", parsed.data.photoConsent ? "true" : "false");
     raw.delete("photos");
     photos.forEach((p) => raw.append("photos", p.file));
 
@@ -127,8 +152,9 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         setServerError(data.error || "We couldn't send your request. Please try again or text us.");
         return;
       }
-      track("form_submit", { service: parsed.data.service });
-      track("estimate_request", { service: parsed.data.service });
+      const serviceSummary = parsed.data.service.join(", ");
+      track("form_submit", { service: serviceSummary });
+      track("estimate_request", { service: serviceSummary });
       setDone(true);
     } catch {
       setServerError("Network error while sending your request. Please try again or text us.");
@@ -142,8 +168,8 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       <div role="status" className="rounded-lg border border-gold bg-card p-8 text-center">
         <CheckCircle2 className="mx-auto size-10 text-gold-deep" aria-hidden />
         <p className="mt-4 font-serif text-xl text-primary">
-          Thank you for contacting Majestic Cleaning Services! Your estimate request has been
-          received. We appreciate your interest and will be in touch soon.
+          Thank you for your request! Our team will contact you to confirm your service details and
+          availability.
         </p>
       </div>
     );
@@ -191,7 +217,11 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
                   href={`#${k}`}
                   onClick={(e) => {
                     e.preventDefault();
-                    document.getElementById(k)?.focus();
+                    if (k === "service") {
+                      document.querySelector<HTMLElement>("#service input")?.focus();
+                    } else {
+                      document.getElementById(k)?.focus();
+                    }
                   }}
                   className="font-medium text-primary underline underline-offset-2 hover:text-destructive"
                 >
@@ -272,32 +302,73 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         {err("zip")}
       </div>
 
-      <div>
-        <label htmlFor="service" className={labelCls}>
-          Service Needed *
-        </label>
-        <select
-          id="service"
-          name="service"
-          value={service}
-          onChange={(e) => setService(e.target.value)}
-          className={field}
-          required
-          {...aria("service")}
-        >
-          <option value="">Select a service</option>
-          {services.map((s) => (
-            <option key={s.slug} value={s.name}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+      <fieldset
+        id="service"
+        className="sm:col-span-2"
+        aria-invalid={Boolean(errors["service"])}
+        aria-describedby={errors["service"] ? "service-err" : undefined}
+      >
+        <legend className={labelCls}>
+          Service Needed *{" "}
+          <span className="font-normal text-muted-foreground">(select one or more)</span>
+        </legend>
+        <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+          {ESTIMATE_SERVICE_OPTIONS.map((option) => {
+            const checked = selectedServices.includes(option);
+            return (
+              <label
+                key={option}
+                className={cn(
+                  "flex cursor-pointer items-center gap-3 rounded-md border px-3.5 py-2.5 text-sm font-medium transition-colors",
+                  checked
+                    ? "border-gold-deep bg-secondary/80 text-primary"
+                    : "border-input bg-background text-ink hover:border-gold/60",
+                )}
+              >
+                <input
+                  type="checkbox"
+                  name="service"
+                  value={option}
+                  checked={checked}
+                  onChange={() => toggleService(option)}
+                  className="sr-only"
+                />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-4.5 shrink-0 items-center justify-center rounded border transition-colors",
+                    checked
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-muted-foreground/50 bg-background",
+                  )}
+                >
+                  {checked && <Check className="size-3" strokeWidth={3} />}
+                </span>
+                <span>{option}</span>
+              </label>
+            );
+          })}
+        </div>
         {err("service")}
+      </fieldset>
+
+      <div>
+        <label htmlFor="rooms" className={labelCls}>
+          Number of Rooms or Areas{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
+        </label>
+        <input
+          id="rooms"
+          name="rooms"
+          placeholder="e.g. 3 bedrooms and a hallway"
+          className={field}
+        />
       </div>
 
       <div>
         <label htmlFor="preferredDate" className={labelCls}>
-          Preferred Date *
+          Preferred Service Date{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
         <input
           id="preferredDate"
@@ -305,29 +376,15 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
           type="date"
           min={today}
           className={field}
-          required
           {...aria("preferredDate")}
         />
         {err("preferredDate")}
       </div>
 
-      {roomsApplies(service) && (
-        <div className="sm:col-span-2">
-          <label htmlFor="rooms" className={labelCls}>
-            Number of Rooms/Areas
-          </label>
-          <input
-            id="rooms"
-            name="rooms"
-            placeholder="e.g. 3 bedrooms and a hallway"
-            className={field}
-          />
-        </div>
-      )}
-
       <div className="sm:col-span-2">
         <label htmlFor="details" className={labelCls}>
-          Additional Details <span className="font-normal text-muted-foreground">(optional)</span>
+          Additional Information{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
         <textarea id="details" name="details" rows={4} maxLength={2000} className={field} />
       </div>
@@ -380,6 +437,40 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         )}
       </div>
 
+      <div className="space-y-3 sm:col-span-2">
+        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border/80 bg-secondary/40 p-3.5 text-xs leading-relaxed text-ink">
+          <input
+            type="checkbox"
+            name="marketingConsent"
+            checked={marketingConsent}
+            onChange={(e) => setMarketingConsent(e.target.checked)}
+            className="mt-0.5 size-4 shrink-0 accent-primary"
+          />
+          <span>
+            I would like to receive exclusive offers, promotions and cleaning tips from Majestic
+            Cleaning Services by email. I understand that I may unsubscribe at any time.{" "}
+            <span className="text-muted-foreground">(Optional)</span>
+          </span>
+        </label>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border/80 bg-secondary/40 p-3.5 text-xs leading-relaxed text-ink">
+          <input
+            type="checkbox"
+            name="photoConsent"
+            checked={photoConsent}
+            onChange={(e) => setPhotoConsent(e.target.checked)}
+            className="mt-0.5 size-4 shrink-0 accent-primary"
+          />
+          <span>
+            I authorize Majestic Cleaning Services to use before-and-after photographs of the areas
+            cleaned for promotional purposes, including its website, social media and advertising
+            materials. No personal identifying information will be intentionally disclosed. This
+            authorization is voluntary and is not a condition of receiving cleaning services.{" "}
+            <span className="text-muted-foreground">(Optional)</span>
+          </span>
+        </label>
+      </div>
+
       {serverError && (
         <p role="alert" className="text-sm text-destructive sm:col-span-2">
           {serverError}
@@ -393,22 +484,21 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft disabled:opacity-70"
         >
           {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          Request Your Free Estimate
+          Request My Free Estimate
         </button>
         <span className="text-sm text-muted-foreground">or</span>
         <SmsButton location="form" />
       </div>
 
       <p className="text-xs text-muted-foreground sm:col-span-2">
-        By submitting this form, you agree that we may use your contact details and uploaded photos
-        to prepare your free cleaning estimate. See our{" "}
+        By submitting this form, I acknowledge the{" "}
         <Link
           to="/privacy-policy"
           className="text-primary underline underline-offset-2 hover:text-gold-deep"
         >
           Privacy Policy
-        </Link>
-        .
+        </Link>{" "}
+        and agree to be contacted regarding my service request.
       </p>
     </form>
   );

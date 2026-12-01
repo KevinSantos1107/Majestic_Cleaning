@@ -8,7 +8,7 @@ import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion, faqLd } from "@/components/site/FaqAccordion";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
-import { PendingNote, Section } from "@/components/site/Section";
+import { Section } from "@/components/site/Section";
 import { SmsButton } from "@/components/site/SmsButton";
 
 export function FaqPage() {
@@ -30,7 +30,7 @@ export function FaqPage() {
       <Section>
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
           <Reveal variant="fade-up" className="lg:sticky lg:top-24 lg:col-span-5">
-            <div className="majestic-animated-gradient relative overflow-hidden rounded-2xl border border-gold/30 p-7 text-primary-foreground shadow-soft sm:p-9">
+            <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-primary bg-[radial-gradient(circle_at_12%_14%,rgba(216,191,143,0.22),transparent_55%),radial-gradient(circle_at_88%_86%,rgba(43,72,122,0.72),transparent_60%)] p-7 text-primary-foreground shadow-soft sm:p-9">
               <div
                 aria-hidden
                 className="pointer-events-none absolute right-5 top-5 flex size-11 items-center justify-center rounded-xl border border-gold/25 bg-white/8 text-gold/80 backdrop-blur-md"
@@ -79,10 +79,6 @@ export function FaqPage() {
           </Reveal>
 
           <Reveal variant="fade-up" delay={60} className="space-y-5 lg:col-span-7">
-            <PendingNote>
-              Questions marked &ldquo;Answer pending final confirmation&rdquo; use provisional
-              operational wording until confirmed by Majestic Cleaning Services.
-            </PendingNote>
             <FaqAccordion items={faqs} />
           </Reveal>
         </div>

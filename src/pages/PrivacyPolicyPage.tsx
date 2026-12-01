@@ -21,7 +21,7 @@ export function PrivacyPolicyPage() {
         crumbs={crumbs}
         eyebrow="Legal & Privacy"
         title="Privacy Policy & Cookie Notice"
-        intro="Effective Date: Effective as of the official launch of this website."
+        intro="Effective as of the official launch of this website."
       />
       <Section>
         <article className="mx-auto max-w-3xl space-y-6 leading-relaxed text-ink [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold">
@@ -62,7 +62,7 @@ export function PrivacyPolicyPage() {
             We do not sell, rent, or trade your personal information. We may share necessary
             information only with authorized staff, contractors, and trusted operational service
             providers that support our website and business operations — such as website hosting
-            (Vercel) and transactional email delivery for estimate requests (Resend) — or when
+            (Hostinger) and transactional email delivery for estimate requests (Resend) — or when
             disclosure is required by law.
           </p>
 
@@ -155,10 +155,11 @@ export function PrivacyPolicyPage() {
             marketing purposes.
           </p>
           <p>
-            Customers who voluntarily subscribe to promotional communications may receive special
-            offers and cleaning tips by email. You may unsubscribe at any time using the unsubscribe
-            link in our marketing emails. Promotional consent is completely optional and is not a
-            condition of service.
+            We may contact you regarding your service request, estimate, appointment, or customer
+            support. Customers who voluntarily subscribe to promotional communications may receive
+            promotional emails, special offers, and cleaning tips. You may unsubscribe at any time
+            using the unsubscribe option in our marketing emails. Promotional consent is completely
+            optional and is not a condition of service.
           </p>
 
           <h2>9. Data Security &amp; Retention</h2>

@@ -21,8 +21,8 @@ export function ContactPage() {
       <PageHero
         crumbs={crumbs}
         eyebrow="Free estimate"
-        title="Request Your Free Estimate"
-        intro="Tell us about your space and we'll get back to you. Prefer texting? We do too."
+        title="Request a Free Estimate"
+        intro="Tell us about your cleaning needs and we will contact you with a personalized estimate."
       />
       <Section tone="off">
         <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
@@ -48,6 +48,10 @@ export function ContactPage() {
                   Attaching photos of your rooms, carpet, or upholstery helps us prepare a faster,
                   more accurate estimate.
                 </p>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-6 text-sm leading-relaxed text-ink shadow-xs">
+                <p className="font-semibold text-primary">Same-Day Availability</p>
+                <p className="mt-1">Same-day appointments may be available upon request.</p>
               </div>
             </aside>
           </Reveal>

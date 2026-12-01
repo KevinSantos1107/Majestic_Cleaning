@@ -37,13 +37,13 @@ AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
 const AccordionContent = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <AccordionPrimitive.Content
-    ref={ref}
-    className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
-    {...props}
-  >
-    <div className={cn("pb-4 pt-0", className)}>{children}</div>
+>(({ className, children, forceMount = true, ...props }, ref) => (
+  <AccordionPrimitive.Content ref={ref} forceMount={forceMount} className="text-sm" {...props}>
+    <div className="accordion-grid">
+      <div className="accordion-grid-inner">
+        <div className={cn("accordion-grid-body pb-4 pt-0", className)}>{children}</div>
+      </div>
+    </div>
   </AccordionPrimitive.Content>
 ));
 AccordionContent.displayName = AccordionPrimitive.Content.displayName;

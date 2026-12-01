@@ -45,13 +45,12 @@ export function AboutPage() {
                 detail-oriented residential cleaning services throughout the Greater Atlanta area.
               </p>
               <p>
-                Building on our experience and commitment to quality, we have expanded our services
-                to include professional carpet and upholstery cleaning, offering more comprehensive
-                cleaning solutions for our valued customers.
+                Building on that experience, we have expanded our offerings to include professional
+                carpet and upholstery cleaning.
               </p>
               <p>
-                Our mission remains the same: to deliver exceptional care, professionalism, and
-                results you can trust.
+                Our commitment remains the same: exceptional care, professionalism and results you
+                can trust.
               </p>
             </div>
           </Reveal>

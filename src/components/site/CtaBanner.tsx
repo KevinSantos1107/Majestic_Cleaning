@@ -6,9 +6,13 @@ import { SmsButton } from "./SmsButton";
 export function CtaBanner({
   title = "Six Years in Atlanta. Ready in One Text.",
   text = "Text us a quick note or photo of your space — we'll reply directly with a clear, free estimate for your Atlanta home or business.",
+  ctaLabel = "Request a Free Estimate",
+  ctaTo = "/contact",
 }: {
   title?: string;
   text?: string;
+  ctaLabel?: string;
+  ctaTo?: string;
 }) {
   return (
     <section className="border-t border-gold/25 bg-primary">
@@ -49,10 +53,10 @@ export function CtaBanner({
                 className="transition-transform duration-200 hover:-translate-y-0.5"
               />
               <Link
-                to="/contact"
+                to={ctaTo}
                 className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary-foreground/35 px-6 py-3 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-primary-foreground/5"
               >
-                Request Your Free Estimate
+                {ctaLabel}
               </Link>
             </div>
           </div>

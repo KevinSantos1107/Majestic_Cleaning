@@ -124,8 +124,8 @@ export function HomePage() {
   return (
     <>
       <SeoHead
-        title="Carpet, Upholstery & House Cleaning in Atlanta, GA | Majestic"
-        description="Majestic Cleaning Services: 6 years of professional cleaning in Atlanta, GA. Carpet, upholstery, house, deep, move-in/out, post-construction and commercial cleaning."
+        title="Professional Carpet, Upholstery & Home Cleaning in Atlanta | Majestic"
+        description="Six years of trusted professional cleaning in Greater Atlanta. Carpet, upholstery, house, deep, move-in/out, post-construction and commercial cleaning."
         path="/"
         schemas={[
           {
@@ -185,9 +185,9 @@ export function HomePage() {
                 data-hero-stagger
                 className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground max-md:mt-[clamp(0.75rem,2svh,1.25rem)] max-md:text-[2rem] max-md:leading-[1.1] sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]"
               >
-                Carpet, Upholstery &amp; House Cleaning in{" "}
+                Professional Carpet, Upholstery &amp; Home Cleaning in{" "}
                 <span className="font-normal italic text-gold max-md:drop-shadow-[0_1px_12px_rgba(216,191,143,0.28)]">
-                  Atlanta, GA
+                  Atlanta
                 </span>
               </h1>
 
@@ -195,9 +195,9 @@ export function HomePage() {
                 data-hero-stagger
                 className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85 max-md:mt-[clamp(0.625rem,1.6svh,1rem)] max-md:text-[0.9375rem] max-md:leading-[1.55] sm:mt-5 lg:text-[1.0625rem]"
               >
-                For six years, Majestic Cleaning Services has kept Atlanta homes and businesses
-                spotless.
-                <span className="hidden md:inline"> {company.expansionText}</span>
+                Six years of trusted professional cleaning. Now offering even more. Experience
+                reliable, detail-oriented cleaning for homes and businesses throughout Greater
+                Atlanta.
               </p>
 
               <div
@@ -250,6 +250,10 @@ export function HomePage() {
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="size-3.5 text-gold" aria-hidden />
                   Free SMS Estimates
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-gold" aria-hidden />
+                  Same-Day Appointments Upon Request
                 </span>
               </div>
             </div>
@@ -618,7 +622,7 @@ export function HomePage() {
           <Reveal variant="fade-up" className="lg:col-span-7">
             <Heading eyebrow="FAQ" eyebrowMotif="plain" title="Common Questions" />
             <div className="mt-6">
-              <FaqAccordion items={faqs.slice(4, 8)} />
+              <FaqAccordion items={faqs.slice(0, 4)} />
             </div>
             <Link
               to="/faq"

@@ -146,6 +146,50 @@
   }
 }
 
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 380ms;
+}
+
+[data-state="open"] > .accordion-grid {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1) 60ms,
+    visibility 0s linear 0s;
+}
+
+.accordion-grid-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.accordion-grid-body {
+  transform: translateY(-8px);
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-state="open"] > .accordion-grid .accordion-grid-body {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-grid,
+  [data-state="open"] > .accordion-grid,
+  .accordion-grid-body {
+    transition: none;
+    transform: none;
+  }
+}
+
 @property --mj-x1 {
   syntax: "<percentage>";
   inherits: false;
@@ -225,11 +269,31 @@
 .majestic-animated-gradient {
   background-color: #101d35;
   background-image:
-    radial-gradient(circle at var(--mj-x1) var(--mj-y1), rgba(216, 191, 143, 0.24) 0px, transparent var(--mj-s1)),
-    radial-gradient(circle at var(--mj-x2) var(--mj-y2), rgba(43, 72, 122, 0.72) 0px, transparent var(--mj-s2)),
-    radial-gradient(circle at var(--mj-x3) var(--mj-y3), rgba(27, 45, 79, 0.92) 0px, transparent var(--mj-s3)),
-    radial-gradient(circle at var(--mj-x4) var(--mj-y4), rgba(110, 90, 37, 0.26) 0px, transparent var(--mj-s4)),
-    radial-gradient(circle at var(--mj-x5) var(--mj-y5), rgba(216, 191, 143, 0.14) 0px, transparent var(--mj-s5));
+    radial-gradient(
+      circle at var(--mj-x1) var(--mj-y1),
+      rgba(216, 191, 143, 0.24) 0px,
+      transparent var(--mj-s1)
+    ),
+    radial-gradient(
+      circle at var(--mj-x2) var(--mj-y2),
+      rgba(43, 72, 122, 0.72) 0px,
+      transparent var(--mj-s2)
+    ),
+    radial-gradient(
+      circle at var(--mj-x3) var(--mj-y3),
+      rgba(27, 45, 79, 0.92) 0px,
+      transparent var(--mj-s3)
+    ),
+    radial-gradient(
+      circle at var(--mj-x4) var(--mj-y4),
+      rgba(110, 90, 37, 0.26) 0px,
+      transparent var(--mj-s4)
+    ),
+    radial-gradient(
+      circle at var(--mj-x5) var(--mj-y5),
+      rgba(216, 191, 143, 0.14) 0px,
+      transparent var(--mj-s5)
+    );
   animation:
     mj-blob1 8s ease-in-out infinite,
     mj-blob2 9.5s ease-in-out infinite,

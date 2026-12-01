@@ -11,8 +11,14 @@ export type Service = {
   metaTitle: string;
   metaDescription: string;
   intro: string;
+  highlights?: string[];
   included: string[];
+  idealFor?: string;
   benefits: string[];
+  beforeAlt?: string;
+  afterAlt?: string;
+  beforeAfterIntro?: string;
+  ctaTitle?: string;
   faqs: FaqItem[];
   related: string[];
   /** true until the client sends the official copy for this page */
@@ -26,34 +32,53 @@ export const services: Service[] = [
     isNew: true,
     icon: "layers",
     image: "/images/services/carpet-cleaning.jpg",
-    short:
-      "Refresh high-traffic rooms and bring tired carpets back to life with professional-grade equipment.",
-    h1: "Carpet Cleaning in Atlanta, GA",
-    metaTitle: "Carpet Cleaning Atlanta GA | Majestic Cleaning Services",
+    short: "Restore the freshness, beauty and comfort of your carpets.",
+    h1: "Professional Carpet Cleaning in Atlanta, GA",
+    metaTitle: "Carpet Cleaning Atlanta, GA | Majestic Cleaning",
     metaDescription:
-      "Professional carpet cleaning in Atlanta, GA from a cleaning company with 6 years of experience. Text us for a free estimate.",
+      "Professional carpet cleaning in Atlanta, GA. Refresh carpets with deep extraction and targeted stain treatment. Request a free estimate from Majestic.",
     intro:
-      "Carpets hold on to everyday dust, foot traffic and spills. Our carpet cleaning service brings the same attention to detail our clients have trusted for six years to the floors you live on every day.",
+      "Restore the freshness, beauty and comfort of your carpets. Everyday foot traffic, spills and accumulated dirt can leave carpets looking dull. Majestic Cleaning Services uses professional equipment and targeted cleaning solutions to refresh carpeted areas and improve their appearance. We assess the condition of your carpet and select an appropriate treatment for the best possible result.",
+    highlights: ["Deep Extraction", "Targeted Stain Treatment", "Professional Care"],
     included: [
-      "Inspection of the carpeted areas before cleaning",
-      "Treatment of visible spots and high-traffic lanes",
-      "Cleaning with professional-grade equipment",
-      "Final walkthrough of the cleaned rooms",
+      "Assessment of carpet condition and high-traffic areas",
+      "Pre-treatment of suitable stains and spots",
+      "Professional extraction cleaning of accessible carpeted areas",
+      "Targeted treatment to help reduce odors and embedded dirt",
+      "Final inspection of the cleaned areas",
     ],
+    idealFor:
+      "Bedrooms, living rooms, hallways, carpeted stairs and other accessible carpeted areas.",
     benefits: [
-      "Fresher-looking rooms",
-      "Helps extend the look of your carpet",
-      "Ideal before guests, holidays or a move",
+      "Restores freshness, beauty and comfort",
+      "Targeted treatment for stains, odors and embedded dirt",
+      "Assessment-based cleaning with professional equipment",
     ],
+    beforeAlt: "Carpet before professional cleaning",
+    afterAlt: "Carpet after professional cleaning",
+    beforeAfterIntro:
+      "See the difference professional cleaning can make. Results may vary. Real photos from Majestic cleaning jobs will be added here soon.",
+    ctaTitle: "Ready for Fresher Carpets?",
     faqs: [
       {
-        q: "How many rooms can you clean in one visit?",
-        a: "Tell us the number of rooms or areas in the estimate form and we'll plan the visit around it.",
-        pending: true,
+        q: "Can you remove all types of stains?",
+        a: "No. We use appropriate professional products and methods, but some stains or discoloration may be permanent.",
+      },
+      {
+        q: "How long does carpet take to dry?",
+        a: "Drying time varies by carpet type, humidity, airflow and cleaning conditions. Ventilation may help.",
+      },
+      {
+        q: "Do I need to move furniture?",
+        a: "Yes, if you want the areas underneath or behind it cleaned. We do not move furniture.",
+      },
+      {
+        q: "Can you help with pet odors?",
+        a: "We can provide targeted treatment to help reduce odors, but complete removal is not guaranteed.",
       },
     ],
     related: ["upholstery-cleaning", "deep-cleaning", "move-in-move-out-cleaning"],
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "upholstery-cleaning",
@@ -61,197 +86,322 @@ export const services: Service[] = [
     isNew: true,
     icon: "sofa",
     image: "/images/services/upholstery-cleaning.jpg",
-    short: "Careful cleaning for sofas, chairs and fabric furniture you use every day.",
-    h1: "Upholstery Cleaning in Atlanta, GA",
-    metaTitle: "Upholstery Cleaning Atlanta GA | Majestic Cleaning Services",
+    short: "Refresh the furniture you love.",
+    h1: "Professional Upholstery Cleaning in Atlanta, GA",
+    metaTitle: "Upholstery Cleaning Atlanta, GA | Majestic Cleaning",
     metaDescription:
-      "Sofa and fabric furniture cleaning in Atlanta, GA. Careful, detail-oriented upholstery cleaning. Text us for a free estimate.",
+      "Refresh sofas, sectionals and fabric furniture with professional upholstery cleaning in Atlanta, GA. Contact Majestic for a free estimate.",
     intro:
-      "Your sofa and chairs see daily use from family, guests and pets. Our upholstery cleaning gives fabric furniture a careful, detail-oriented refresh so it looks and feels inviting again.",
+      "Refresh the furniture you love. Keep your favorite furniture looking and feeling refreshed. Our upholstery cleaning service addresses everyday dirt, spots and odors on suitable fabric surfaces, with careful attention to the material and its condition. We choose the cleaning approach based on the fabric and the results that can reasonably be achieved.",
+    highlights: ["Fabric-Focused Care", "Targeted Spot Treatment", "Furniture Refresh"],
     included: [
-      "Review of fabric type and care needs",
-      "Attention to arms, cushions and seating areas",
-      "Spot treatment of visible marks",
-      "Gentle cleaning suited to the piece",
+      "Assessment of upholstery material and condition",
+      "Appropriate pre-treatment of stains and heavily used areas",
+      "Professional cleaning of agreed accessible upholstered surfaces",
+      "Targeted odor-reduction treatment where appropriate",
+      "Final inspection and drying guidance",
     ],
+    idealFor:
+      "Fabric sofas, sectionals, loveseats, armchairs and upholstered chairs, subject to material suitability.",
     benefits: [
-      "Furniture that looks cared for",
-      "A cleaner feel for everyday seating",
-      "Pairs well with carpet cleaning",
+      "Fabric-focused care matched to material condition",
+      "Targets everyday dirt, spots and odors",
+      "Refreshes sofas, sectionals and upholstered seating",
     ],
+    beforeAlt: "Upholstered sofa before cleaning",
+    afterAlt: "Upholstered sofa after cleaning",
+    beforeAfterIntro:
+      "See the difference professional cleaning can make. Results may vary. Real upholstery photos from Majestic cleaning jobs will be added here soon.",
+    ctaTitle: "Give Your Furniture a Fresh Start",
     faqs: [
       {
-        q: "Which types of furniture do you clean?",
-        a: "Send us a photo of your furniture with your estimate request and we'll confirm whether it's a good fit.",
-        pending: true,
+        q: "Can you clean every upholstery fabric?",
+        a: "We assess the fabric and its cleaning requirements first. Some delicate materials may require special care or may not be suitable.",
+      },
+      {
+        q: "Will all stains and odors disappear?",
+        a: "We aim for the best achievable results; complete stain or odor removal cannot be guaranteed.",
+      },
+      {
+        q: "When can I use my furniture again?",
+        a: "Wait until the upholstery is fully dry. Time varies with material, airflow and humidity.",
+      },
+      {
+        q: "Do you move furniture?",
+        a: "No. Please make the furniture and nearby working area accessible before our arrival.",
       },
     ],
     related: ["carpet-cleaning", "regular-house-cleaning", "deep-cleaning"],
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "regular-house-cleaning",
     name: "Regular House Cleaning",
     icon: "home",
     image: "/images/services/regular-house-cleaning.jpg",
-    short: "Consistent, reliable cleaning that keeps your home ready for everyday life.",
+    short: "A consistently clean home, without the stress.",
     h1: "Regular House Cleaning in Atlanta, GA",
-    metaTitle: "House Cleaning Atlanta GA | Majestic Cleaning Services",
+    metaTitle: "Regular House Cleaning Atlanta, GA | Majestic Cleaning",
     metaDescription:
-      "Reliable regular house cleaning in Atlanta, GA, backed by 6 years of residential cleaning experience. Text us for a free estimate.",
+      "Reliable regular house cleaning in Atlanta, GA. One-time and recurring residential cleaning tailored to your home. Get a free estimate.",
     intro:
-      "Regular house cleaning is where Majestic began. For six years we've helped Atlanta families keep a clean, comfortable home with reliable, personalized service.",
+      "A consistently clean home, without the stress. Enjoy the comfort of a well-maintained home without spending your time on routine cleaning. Majestic provides dependable residential cleaning designed around your home, priorities and preferred schedule. Whether you need a one-time refresh or recurring service, we help keep everyday spaces clean and welcoming.",
+    highlights: ["Reliable Routine Care", "Flexible Scheduling", "Attention to Detail"],
     included: [
-      "Dusting of reachable surfaces",
-      "Kitchen and bathroom surface cleaning",
-      "Floors vacuumed and mopped",
-      "Tidy, finished look in every room cleaned",
+      "Dusting accessible furniture, shelves and surfaces",
+      "Vacuuming and mopping accessible floors",
+      "Cleaning kitchen countertops, sink and exterior appliance surfaces",
+      "Cleaning bathroom sinks, toilets, mirrors and accessible surfaces",
+      "Emptying household trash bins and tidying agreed accessible areas",
     ],
+    idealFor: "Routine upkeep for occupied homes, apartments and recurring cleaning arrangements.",
     benefits: [
-      "More free time for you",
-      "A home that stays guest-ready",
-      "Service tailored to your household",
+      "Consistent, well-maintained home without the stress",
+      "One-time refresh or recurring schedule tailored to you",
+      "Detail-oriented care for kitchens, baths and living areas",
     ],
+    beforeAlt: "Residential space before regular house cleaning",
+    afterAlt: "Residential space after regular house cleaning",
+    beforeAfterIntro:
+      "See the difference professional cleaning can make. Results may vary. Real residential cleaning photos from Majestic jobs will be added here soon.",
+    ctaTitle: "Enjoy a Cleaner Home, More Often",
     faqs: [
       {
-        q: "Can I choose how often you come?",
-        a: "Let us know your preferred frequency when you request an estimate and we'll discuss the options.",
-        pending: true,
+        q: "How often can I schedule regular cleaning?",
+        a: "We can discuss weekly, biweekly, monthly or one-time appointments based on your needs and availability.",
+      },
+      {
+        q: "What is the difference between regular and deep cleaning?",
+        a: "Regular cleaning maintains everyday cleanliness; deep cleaning targets accumulated buildup and more detailed areas.",
+      },
+      {
+        q: "Do you bring supplies and equipment?",
+        a: "Yes. We provide necessary supplies and equipment. If you request specific products, please provide them in advance.",
+      },
+      {
+        q: "Do I need to be home?",
+        a: "No, provided safe and authorized access has been arranged in advance.",
       },
     ],
     related: ["deep-cleaning", "carpet-cleaning", "upholstery-cleaning"],
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "deep-cleaning",
     name: "Deep Cleaning",
     icon: "sparkles",
     image: "/images/services/deep-cleaning.jpg",
-    short: "A top-to-bottom clean for the details that everyday cleaning doesn't reach.",
-    h1: "Deep Cleaning Services in Atlanta, GA",
-    metaTitle: "Deep Cleaning Atlanta GA | Majestic Cleaning Services",
+    short: "Exceptional attention to every detail.",
+    h1: "Professional Deep Cleaning in Atlanta, GA",
+    metaTitle: "Deep Cleaning Atlanta, GA | Majestic Cleaning",
     metaDescription:
-      "Detailed, top-to-bottom deep cleaning for Atlanta homes. Ideal for seasonal resets and first visits. Text us for a free estimate.",
+      "Professional deep house cleaning in Atlanta, GA. Detailed care for accumulated dust, dirt and buildup. Request your free estimate.",
     intro:
-      "A deep clean goes further than a routine visit. It's the right choice for a seasonal reset, before a special occasion, or as a first visit before starting regular cleaning.",
+      "Exceptional attention to every detail. When your home needs more than routine maintenance, a deep cleaning provides extra attention to accumulated dirt, dust and buildup. Our team focuses on accessible, frequently overlooked areas and agreed priorities to help restore a refreshed, cared-for environment.",
+    highlights: ["Detailed Cleaning", "Buildup Removal", "Whole-Home Refresh"],
     included: [
-      "Detailed attention to kitchens and bathrooms",
-      "Baseboards, edges and corners",
-      "Build-up on frequently touched surfaces",
-      "Areas that routine cleaning tends to skip",
+      "Detailed dusting of accessible surfaces, baseboards and trim",
+      "Wiping accessible doors, handles, switches and fixtures",
+      "Detailed kitchen surface and exterior appliance cleaning",
+      "Extra attention to bathroom surfaces, fixtures and buildup",
+      "Vacuuming and mopping accessible floors, edges and corners",
+      "Cleaning additional agreed areas based on the estimate",
     ],
+    idealFor:
+      "First-time appointments, seasonal cleaning, homes that need extra attention or preparation for recurring service.",
     benefits: [
-      "A true fresh start for your home",
-      "Great before starting regular service",
-      "Focus on the details you notice",
+      "Extra attention to accumulated dirt, dust and buildup",
+      "Focus on frequently overlooked edges, corners and trim",
+      "Ideal first-time reset or preparation for recurring service",
     ],
+    beforeAlt: "Surface with buildup before deep cleaning",
+    afterAlt: "Refreshed surface after deep cleaning",
+    beforeAfterIntro:
+      "See the difference professional cleaning can make. Results may vary. Real deep cleaning photos from Majestic jobs will be added here soon.",
+    ctaTitle: "Give Your Home the Attention It Deserves",
     faqs: [
       {
-        q: "How is deep cleaning different from regular cleaning?",
-        a: "Deep cleaning spends more time on detail work and build-up, while regular cleaning maintains a home that's already in good shape.",
+        q: "When should I book a deep cleaning?",
+        a: "It is a good choice for a first visit, seasonal refresh or when routine care is not enough.",
+      },
+      {
+        q: "Are oven and refrigerator interiors included?",
+        a: "Please request these areas when obtaining your estimate so we can confirm the scope and price.",
+      },
+      {
+        q: "How long does deep cleaning take?",
+        a: "Time depends on the size, condition and agreed scope of your home.",
+      },
+      {
+        q: "Do you move furniture or personal belongings?",
+        a: "No. Please clear accessible areas and move furniture beforehand if you want underneath it cleaned.",
       },
     ],
     related: ["regular-house-cleaning", "move-in-move-out-cleaning", "carpet-cleaning"],
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "move-in-move-out-cleaning",
     name: "Move-In / Move-Out Cleaning",
     icon: "truck",
     image: "/images/services/move-in-move-out-cleaning.jpg",
-    short: "Leave your old place spotless or start fresh in your new home.",
+    short: "A fresh start begins with a clean space.",
     h1: "Move-In / Move-Out Cleaning in Atlanta, GA",
-    metaTitle: "Move-In & Move-Out Cleaning Atlanta GA | Majestic Cleaning",
+    metaTitle: "Move-In / Move-Out Cleaning Atlanta, GA | Majestic Cleaning",
     metaDescription:
-      "Move-in and move-out cleaning in Atlanta, GA for renters, owners and sellers. Text Majestic Cleaning Services for a free estimate.",
+      "Move-in and move-out cleaning in Atlanta, GA. Prepare your home for its next occupants with detailed cleaning. Get a free estimate.",
     intro:
-      "Moving is demanding enough. Our move-in and move-out cleaning takes one big task off your list, so the home is ready for its next chapter, whether you're arriving or leaving.",
+      "A fresh start begins with a clean space. Make your transition easier with detailed cleaning for your move. Whether you are preparing to settle into a new home or leaving a property, we focus on the agreed accessible areas to help create a clean, welcoming environment for the next occupants.",
+    highlights: ["Move-Ready Spaces", "Detailed Surface Care", "Flexible Scheduling"],
     included: [
-      "Cleaning of empty rooms",
-      "Kitchen and bathroom surfaces",
-      "Floors throughout the home",
-      "A final check before handover",
+      "Dusting accessible surfaces, baseboards and trim",
+      "Cleaning accessible kitchen countertops, sinks and exterior appliances",
+      "Detailed bathroom cleaning and accessible fixtures",
+      "Vacuuming and mopping accessible floors",
+      "Cleaning agreed empty cabinet or drawer interiors and other requested areas when included in the estimate",
     ],
+    idealFor:
+      "Empty or nearly empty homes, rental transitions, property handovers and moving preparation.",
     benefits: [
-      "Less stress on moving day",
-      "Helpful for landlord or buyer walkthroughs",
-      "Start fresh in your new home",
+      "Makes moving transitions easier for arriving or leaving",
+      "Focuses on agreed accessible areas for a move-ready home",
+      "Flexible scheduling around your moving timeline",
     ],
+    beforeAlt: "Empty property before move-out cleaning",
+    afterAlt: "Empty property after move-out cleaning",
+    beforeAfterIntro:
+      "See the difference professional cleaning can make. Results may vary. Real move-in and move-out photos from Majestic cleaning jobs will be added here soon.",
+    ctaTitle: "Start Your Next Chapter with a Cleaner Space",
     faqs: [
       {
-        q: "Does the home need to be empty?",
-        a: "Empty homes are easiest to clean thoroughly. Tell us your moving timeline in the estimate form.",
-        pending: true,
+        q: "Should the property be empty?",
+        a: "An empty or nearly empty property is ideal. Please remove belongings and make the agreed areas accessible.",
+      },
+      {
+        q: "Are appliance or cabinet interiors included?",
+        a: "They can be discussed when requesting an estimate and included in the confirmed scope.",
+      },
+      {
+        q: "Will I get my security deposit back?",
+        a: "We work carefully to meet the agreed cleaning scope, but cannot guarantee a landlord’s deposit decision.",
+      },
+      {
+        q: "Do utilities need to be available?",
+        a: "Yes. Please ensure safe access and suitable electrical outlets, and any other utilities needed for the agreed cleaning.",
       },
     ],
     related: ["deep-cleaning", "carpet-cleaning", "post-construction-cleaning"],
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "post-construction-cleaning",
     name: "Post-Construction Cleaning",
     icon: "hardhat",
     image: "/images/services/post-construction-cleaning.jpg",
-    short: "Clear away dust and debris after a renovation so you can enjoy the finished space.",
+    short: "From renovation dust to a refreshed space.",
     h1: "Post-Construction Cleaning in Atlanta, GA",
-    metaTitle: "Post-Construction Cleaning Atlanta GA | Majestic Cleaning",
+    metaTitle: "Post-Construction Cleaning Atlanta, GA | Majestic Cleaning",
     metaDescription:
-      "After-renovation and post-construction cleaning in Atlanta, GA. Get your finished space ready to use. Text us for a free estimate.",
+      "Post-construction and renovation cleaning in Atlanta, GA. Detailed cleanup of accessible dust and surfaces. Request a customized free estimate.",
     intro:
-      "Renovations leave behind fine dust and residue in places you don't expect. Our post-construction cleaning helps turn a finished project into a space that's ready to live or work in.",
+      "From renovation dust to a refreshed space. Renovations can leave fine dust and residue on floors, fixtures and other accessible surfaces. Majestic helps prepare completed renovation projects for everyday use with a detailed cleaning plan tailored to the condition and scope of the property.",
+    highlights: [
+      "Construction Dust Cleanup",
+      "Detailed Finishing Touches",
+      "Project-Based Estimates",
+    ],
     included: [
-      "Removal of construction dust from surfaces",
-      "Cleaning of fixtures and finishes",
-      "Floors cleaned throughout the work area",
-      "Detail pass on edges and corners",
+      "Removal of accessible settled construction dust",
+      "Dusting and wiping agreed surfaces, trim and fixtures",
+      "Cleaning accessible doors, cabinets and exterior appliance surfaces",
+      "Vacuuming and mopping appropriate accessible flooring",
+      "Final review of agreed finished areas",
     ],
+    idealFor:
+      "Completed residential renovations and construction projects ready for a final cleaning.",
     benefits: [
-      "Enjoy your renovation sooner",
-      "Show off new finishes properly",
-      "Suited to homes and small projects",
+      "Removes fine settled dust from finished surfaces and fixtures",
+      "Detailed cleaning plan tailored to your project's condition",
+      "Prepares renovated rooms for everyday use",
     ],
+    beforeAlt: "Renovated room before post-construction cleaning",
+    afterAlt: "Renovated room after post-construction cleaning",
+    beforeAfterIntro:
+      "See the difference professional cleaning can make. Results may vary. Real post-construction photos from Majestic cleaning jobs will be added here soon.",
+    ctaTitle: "Bring the Finishing Touch to Your Renovation",
     faqs: [
       {
-        q: "When should I book post-construction cleaning?",
-        a: "Once the main construction work is finished. Share your project timeline when you request an estimate.",
-        pending: true,
+        q: "When should I schedule post-construction cleaning?",
+        a: "Once construction work is complete and the property is safe for cleaning. Coordinate timing with your contractor.",
+      },
+      {
+        q: "Do you remove heavy construction debris?",
+        a: "Our focus is cleaning accessible surfaces and settled dust. Large debris, hazardous materials and disposal needs must be discussed in advance.",
+      },
+      {
+        q: "Can you remove paint or adhesive residue?",
+        a: "Tell us about these materials before scheduling. Removal depends on the surface, residue and agreed scope.",
+      },
+      {
+        q: "How is the service priced?",
+        a: "We assess the size, condition, dust level and requested areas before providing a custom estimate.",
       },
     ],
     related: ["deep-cleaning", "commercial-cleaning", "move-in-move-out-cleaning"],
-    provisional: true,
+    provisional: false,
   },
   {
     slug: "commercial-cleaning",
     name: "Commercial Cleaning",
     icon: "building",
     image: "/images/services/commercial-cleaning.jpg",
-    short: "Professional cleaning that keeps offices and business spaces looking their best.",
-    h1: "Commercial Cleaning in Atlanta, GA",
-    metaTitle: "Commercial Cleaning Atlanta GA | Majestic Cleaning Services",
+    short: "A cleaner workplace. A stronger first impression.",
+    h1: "Professional Commercial Cleaning in Atlanta, GA",
+    metaTitle: "Commercial Cleaning Atlanta, GA | Majestic Cleaning",
     metaDescription:
-      "Commercial and office cleaning in Atlanta, GA with reliable, personalized service. Text Majestic Cleaning Services for a free estimate.",
+      "Professional commercial cleaning in Atlanta, GA. Customized cleaning for offices and businesses. Contact Majestic for a free estimate.",
     intro:
-      "A clean workspace makes a strong first impression on clients and a better day for your team. We bring the same reliability we're known for in homes to offices and business spaces.",
+      "A cleaner workplace. A stronger first impression. A well-maintained business environment makes a difference for employees, customers and visitors. Majestic offers commercial cleaning tailored to your property, operating schedule and agreed priorities. We help maintain a clean, welcoming workspace with dependable attention to detail.",
+    highlights: ["Business-Focused Cleaning", "Flexible Scheduling", "Professional Standards"],
     included: [
-      "Workspaces and common areas",
-      "Restrooms and break areas",
-      "Floors throughout the space",
-      "A plan built around your business",
+      "Dusting and wiping accessible desks, counters and common-area surfaces",
+      "Vacuuming and mopping accessible floors",
+      "Cleaning restrooms and accessible fixtures",
+      "Cleaning agreed breakroom and kitchen surfaces",
+      "Emptying designated trash bins and cleaning agreed high-traffic areas",
     ],
+    idealFor:
+      "Offices, small businesses and other commercial spaces, based on property needs and availability.",
     benefits: [
-      "A professional first impression",
-      "A more pleasant place to work",
-      "Scheduling that suits your business",
+      "Stronger first impression for employees, clients and visitors",
+      "Tailored to your property, schedule and priorities",
+      "Dependable attention to detail across workspaces and common areas",
     ],
+    beforeAlt: "Commercial workspace before cleaning",
+    afterAlt: "Commercial workspace after cleaning",
+    beforeAfterIntro:
+      "See the difference professional cleaning can make. Results may vary. Real commercial cleaning photos from Majestic jobs will be added here soon.",
+    ctaTitle: "Make a Great Impression Every Day",
     faqs: [
       {
+        q: "Can I schedule recurring commercial cleaning?",
+        a: "Yes. We can discuss a recurring schedule that suits your business needs and availability.",
+      },
+      {
         q: "Can you clean outside business hours?",
-        a: "Let us know your preferred schedule in the estimate request and we'll discuss availability.",
-        pending: true,
+        a: "Scheduling requests are considered based on availability, access and your property requirements.",
+      },
+      {
+        q: "Are supplies and equipment included?",
+        a: "Yes. We provide necessary cleaning products and equipment; preferred customer products can be supplied in advance.",
+      },
+      {
+        q: "How do you price commercial cleaning?",
+        a: "Estimates are customized based on property size, requested tasks, condition and service frequency.",
       },
     ],
     related: ["post-construction-cleaning", "deep-cleaning", "carpet-cleaning"],
-    provisional: true,
+    provisional: false,
   },
 ];
 

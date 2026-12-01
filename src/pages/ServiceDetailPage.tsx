@@ -6,7 +6,7 @@ import { SeoHead } from "@/lib/seo";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { breadcrumbLd } from "@/components/site/Breadcrumbs";
 import { CtaBanner } from "@/components/site/CtaBanner";
-import { FaqAccordion } from "@/components/site/FaqAccordion";
+import { FaqAccordion, faqLd } from "@/components/site/FaqAccordion";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
 import { Heading, PendingNote, Section } from "@/components/site/Section";
@@ -38,6 +38,7 @@ export function ServiceDetailPage() {
             areaServed: "Atlanta, GA",
             provider: { "@type": "LocalBusiness", name: company.name },
           },
+          ...(s.faqs.some((f) => !f.pending) ? [faqLd(s.faqs)] : []),
           breadcrumbLd(crumbs, path),
         ]}
       />
@@ -57,9 +58,25 @@ export function ServiceDetailPage() {
           to={`/contact?service=${encodeURIComponent(s.slug)}`}
           className="inline-flex items-center justify-center rounded-full border border-primary-foreground/35 bg-transparent px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:border-gold/60 hover:bg-primary-foreground/10 max-md:min-h-11 max-md:w-full max-md:border-primary-foreground/25 max-md:font-medium max-md:text-primary-foreground/90"
         >
-          Request Estimate Form
+          Request a Free Estimate
         </Link>
       </PageHero>
+
+      {s.highlights && s.highlights.length > 0 && (
+        <div className="border-b border-border bg-secondary/70">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-4 sm:px-6">
+            {s.highlights.map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary sm:text-sm"
+              >
+                <span className="size-1.5 rounded-full bg-gold-deep" aria-hidden />
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {s.provisional && (
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
@@ -103,6 +120,11 @@ export function ServiceDetailPage() {
                   </li>
                 ))}
               </ul>
+              {s.idealFor && (
+                <p className="mt-6 border-t border-border pt-5 text-sm leading-relaxed text-ink">
+                  <strong className="font-semibold text-primary">Ideal for:</strong> {s.idealFor}
+                </p>
+              )}
             </div>
           </Reveal>
 
@@ -131,7 +153,10 @@ export function ServiceDetailPage() {
               eyebrow="Before & After"
               eyebrowMotif="plain"
               title="Results you can see"
-              intro={`Real ${s.name.toLowerCase()} photos from Majestic jobs will be added here.`}
+              intro={
+                s.beforeAfterIntro ??
+                `Real ${s.name.toLowerCase()} photos from Majestic jobs will be added here.`
+              }
             />
             <SmsButton
               location={`service_${s.slug}_before_after`}
@@ -140,7 +165,7 @@ export function ServiceDetailPage() {
             />
           </Reveal>
           <Reveal variant="slide-right" className="lg:col-span-7">
-            <BeforeAfter label={s.name} />
+            <BeforeAfter label={s.name} beforeAlt={s.beforeAlt} afterAlt={s.afterAlt} />
           </Reveal>
         </div>
       </Section>
@@ -191,7 +216,10 @@ export function ServiceDetailPage() {
         </div>
       </Section>
 
-      <CtaBanner title={`Get a free ${s.name.toLowerCase()} estimate`} />
+      <CtaBanner
+        title={s.ctaTitle ?? `Get a free ${s.name.toLowerCase()} estimate`}
+        ctaTo={`/contact?service=${encodeURIComponent(s.slug)}`}
+      />
     </>
   );
 }

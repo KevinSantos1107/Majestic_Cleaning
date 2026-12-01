@@ -17,6 +17,7 @@ export const ALLOWED_SERVICES = new Set([
   "Move-In / Move-Out Cleaning",
   "Post-Construction Cleaning",
   "Commercial Cleaning",
+  "Other / Multiple Services",
 ]);
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -67,15 +68,37 @@ export function isAllowedImageSignature(buffer, mimeType) {
   return false;
 }
 
+export function normalizeSelectedServices(value) {
+  const list = Array.isArray(value)
+    ? value.map((v) => sanitizeText(v, 80))
+    : typeof value === "string"
+      ? value.split(",").map((v) => sanitizeText(v, 80))
+      : [];
+  return Array.from(new Set(list.filter(Boolean)));
+}
+
 export function validateEstimateFields(raw) {
   const fullName = sanitizeText(raw.fullName, 100);
   const phone = sanitizeText(raw.phone, 25);
   const email = sanitizeText(raw.email, 255);
   const zip = sanitizeText(raw.zip, 10);
-  const service = sanitizeText(raw.service, 80);
+  const selectedServices = normalizeSelectedServices(raw.service);
+  const service = selectedServices.join(", ");
   const rooms = sanitizeText(raw.rooms, 50);
   const preferredDate = sanitizeText(raw.preferredDate, 20);
   const details = sanitizeText(raw.details, 2000);
+  const marketingConsentRaw = sanitizeText(raw.marketingConsent, 10).toLowerCase();
+  const marketingConsent =
+    raw.marketingConsent === true ||
+    marketingConsentRaw === "true" ||
+    marketingConsentRaw === "yes" ||
+    marketingConsentRaw === "on";
+  const photoConsentRaw = sanitizeText(raw.photoConsent, 10).toLowerCase();
+  const photoConsent =
+    raw.photoConsent === true ||
+    photoConsentRaw === "true" ||
+    photoConsentRaw === "yes" ||
+    photoConsentRaw === "on";
   const honeypot = sanitizeText(raw.website, 100);
 
   if (honeypot) {
@@ -93,16 +116,30 @@ export function validateEstimateFields(raw) {
   if (!/^\d{5}(-\d{4})?$/.test(zip)) {
     return { ok: false, status: 400, error: "Please enter a valid ZIP code." };
   }
-  if (!ALLOWED_SERVICES.has(service)) {
-    return { ok: false, status: 400, error: "Please choose a valid cleaning service." };
+  if (
+    selectedServices.length === 0 ||
+    !selectedServices.every((item) => ALLOWED_SERVICES.has(item))
+  ) {
+    return { ok: false, status: 400, error: "Please select at least one valid cleaning service." };
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) {
-    return { ok: false, status: 400, error: "Please choose a preferred date." };
+  if (preferredDate && !/^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) {
+    return { ok: false, status: 400, error: "Please choose a valid preferred service date." };
   }
 
   return {
     ok: true,
-    data: { fullName, phone, email, zip, service, rooms, preferredDate, details },
+    data: {
+      fullName,
+      phone,
+      email,
+      zip,
+      service,
+      rooms,
+      preferredDate,
+      details,
+      marketingConsent,
+      photoConsent,
+    },
   };
 }
 
@@ -135,7 +172,11 @@ export function parseMultipartRequest(req) {
     });
 
     busboy.on("field", (name, val) => {
-      fields[name] = val;
+      if (Object.prototype.hasOwnProperty.call(fields, name)) {
+        fields[name] = Array.isArray(fields[name]) ? [...fields[name], val] : [fields[name], val];
+      } else {
+        fields[name] = val;
+      }
     });
 
     busboy.on("file", (fieldname, file, info) => {
@@ -206,9 +247,11 @@ export function buildEstimateEmailHtml(data, attachmentCount) {
     ["Email", data.email || "Not provided"],
     ["ZIP Code", data.zip],
     ["Service Needed", data.service],
-    ...(data.rooms ? [["Rooms / Areas", data.rooms]] : []),
-    ["Preferred Date", data.preferredDate],
-    ["Additional Details", data.details || "None provided"],
+    ...(data.rooms ? [["Number of Rooms or Areas", data.rooms]] : []),
+    ["Preferred Service Date", data.preferredDate || "Not specified"],
+    ["Additional Information", data.details || "None provided"],
+    ["Email Marketing Consent", data.marketingConsent ? "Yes (opted in)" : "No"],
+    ["Photo & Marketing Consent", data.photoConsent ? "Yes (authorized)" : "No"],
     ["Attached Photos", String(attachmentCount)],
   ];
 
@@ -325,9 +368,11 @@ export function createEstimateHandler({ sendEmail } = {}) {
           `Email: ${data.email || "Not provided"}`,
           `ZIP Code: ${data.zip}`,
           `Service Needed: ${data.service}`,
-          ...(data.rooms ? [`Rooms / Areas: ${data.rooms}`] : []),
-          `Preferred Date: ${data.preferredDate}`,
-          `Additional Details: ${data.details || "None provided"}`,
+          ...(data.rooms ? [`Number of Rooms or Areas: ${data.rooms}`] : []),
+          `Preferred Service Date: ${data.preferredDate || "Not specified"}`,
+          `Additional Information: ${data.details || "None provided"}`,
+          `Email Marketing Consent: ${data.marketingConsent ? "Yes (opted in)" : "No"}`,
+          `Photo & Marketing Consent: ${data.photoConsent ? "Yes (authorized)" : "No"}`,
           `Attached Photos: ${attachments.length}`,
         ].join("\n"),
         attachments: attachments.length > 0 ? attachments : undefined,

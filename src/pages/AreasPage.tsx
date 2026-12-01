@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { activeAreas } from "@/data/service-areas";
 import { SeoHead } from "@/lib/seo";
@@ -5,8 +6,15 @@ import { breadcrumbLd } from "@/components/site/Breadcrumbs";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
-import { PendingNote, Section } from "@/components/site/Section";
+import { Section } from "@/components/site/Section";
 import { SmsButton } from "@/components/site/SmsButton";
+
+const TRAVEL_FEES = [
+  { distance: "Up to 30 miles", fee: "No additional fee" },
+  { distance: "Over 30 to 40 miles", fee: "$25" },
+  { distance: "Over 40 to 50 miles", fee: "$40" },
+  { distance: "Over 50 miles", fee: "Custom estimate; subject to availability" },
+] as const;
 
 export function AreasPage() {
   const crumbs = [{ label: "Areas We Serve" }];
@@ -15,7 +23,7 @@ export function AreasPage() {
     <>
       <SeoHead
         title="Areas We Serve | Majestic Cleaning Services Atlanta"
-        description="Majestic Cleaning Services is based in Atlanta, GA. See the areas we serve for residential and commercial cleaning."
+        description="Majestic Cleaning Services proudly serves Atlanta, GA and surrounding communities. View our standard service area and extended service area travel fee policy."
         path="/areas-we-serve"
         schemas={[breadcrumbLd(crumbs, "/areas-we-serve")]}
       />
@@ -23,7 +31,7 @@ export function AreasPage() {
         crumbs={crumbs}
         eyebrow="Local service"
         title="Areas We Serve"
-        intro="Based in Atlanta, Georgia. Not sure if we cover your neighborhood? Text us your ZIP code."
+        intro="Proudly serving Atlanta and surrounding communities. Extended service areas are available upon request. Contact us to confirm service availability and travel fees for your ZIP code."
       >
         <SmsButton location="areas_hero" />
       </PageHero>
@@ -44,11 +52,64 @@ export function AreasPage() {
             </li>
           ))}
         </ul>
-        <Reveal variant="fade-up" className="mt-8">
-          <PendingNote>
-            Additional Greater Atlanta metro cities will be published here once confirmed by
-            Majestic Cleaning Services.
-          </PendingNote>
+
+        <Reveal variant="fade-up" className="mt-12 max-w-3xl">
+          <div className="space-y-5 rounded-xl border border-border bg-secondary/40 p-6 sm:p-8">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold tracking-widest text-gold-deep uppercase">
+                Serving Greater Atlanta &amp; Beyond
+              </p>
+              <h2 className="font-serif text-2xl font-semibold text-primary sm:text-3xl">
+                Extended Service Area Policy
+              </h2>
+              <p className="leading-relaxed text-ink">
+                Majestic Cleaning Services serves Atlanta, Georgia, and surrounding communities.
+                Appointments outside our standard service area may be available upon request. Travel
+                fees are based on one-way driving distance from our designated service base.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto rounded-lg border border-border bg-background">
+              <table className="w-full border-collapse text-left text-sm sm:text-base">
+                <thead>
+                  <tr className="border-b border-border bg-secondary/70 text-primary">
+                    <th scope="col" className="px-4 py-3 font-semibold">
+                      One-way driving distance
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-semibold">
+                      Travel fee
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border text-ink">
+                  {TRAVEL_FEES.map((row) => (
+                    <tr key={row.distance} className="even:bg-secondary/30">
+                      <td className="px-4 py-3 font-medium text-primary">{row.distance}</td>
+                      <td className="px-4 py-3">{row.fee}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
+              <p>
+                Any applicable travel fee will be disclosed before the appointment is confirmed.
+                Extended-area availability depends on scheduling and location.
+              </p>
+              <p>
+                This travel surcharge is separate from the missed-appointment trip fee outlined in
+                our{" "}
+                <Link
+                  to="/terms"
+                  className="font-semibold text-primary underline underline-offset-2 hover:text-gold-deep"
+                >
+                  Service Terms &amp; Conditions
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
         </Reveal>
       </Section>
       <CtaBanner />

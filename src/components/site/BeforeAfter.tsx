@@ -8,11 +8,15 @@ export function BeforeAfter({
   beforeSrc = before,
   afterSrc = after,
   label = "Carpet cleaning",
+  beforeAlt,
+  afterAlt,
   sample = true,
 }: {
   beforeSrc?: string;
   afterSrc?: string;
   label?: string;
+  beforeAlt?: string | undefined;
+  afterAlt?: string | undefined;
   sample?: boolean;
 }) {
   const [pos, setPos] = useState(50);
@@ -21,7 +25,7 @@ export function BeforeAfter({
       <div className="relative aspect-[3/2] w-full select-none overflow-hidden rounded-xl border border-border/70">
         <img
           src={afterSrc}
-          alt={`${label} — after`}
+          alt={afterAlt ?? `${label} — after`}
           width={1200}
           height={800}
           loading="lazy"
@@ -30,7 +34,7 @@ export function BeforeAfter({
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           <img
             src={beforeSrc}
-            alt={`${label} — before`}
+            alt={beforeAlt ?? `${label} — before`}
             width={1200}
             height={800}
             loading="lazy"
