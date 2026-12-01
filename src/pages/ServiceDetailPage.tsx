@@ -1,12 +1,12 @@
 import { Link, useParams } from "react-router-dom";
-import { Check, ImageIcon, Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import { company } from "@/data/company";
 import { getService, services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
+import { breadcrumbLd, faqLd } from "@/lib/structured-data";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
-import { breadcrumbLd } from "@/components/site/Breadcrumbs";
 import { CtaBanner } from "@/components/site/CtaBanner";
-import { FaqAccordion, faqLd } from "@/components/site/FaqAccordion";
+import { FaqAccordion } from "@/components/site/FaqAccordion";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
 import { Heading, PendingNote, Section } from "@/components/site/Section";
@@ -22,6 +22,8 @@ export function ServiceDetailPage() {
   const path = `/services/${s.slug}`;
   const crumbs = [{ label: "Services", to: "/services" }, { label: s.name }];
   const related = services.filter((x) => s.related.includes(x.slug));
+  const gallery = s.gallery ?? [];
+  const hasGallery = gallery.length > 0;
 
   return (
     <>
@@ -170,35 +172,38 @@ export function ServiceDetailPage() {
         </div>
       </Section>
 
-      <Section>
-        <Reveal variant="fade-up">
-          <Heading
-            eyebrow="Gallery"
-            eyebrowMotif="plain"
-            title={`${s.name} Photo Gallery`}
-            intro="Real before and after photos from completed Majestic projects will be featured here soon."
-          />
-        </Reveal>
-        <div className="mt-8 grid gap-5 sm:grid-cols-3">
-          {[1, 2, 3].map((slot, idx) => (
-            <Reveal
-              key={slot}
-              variant={idx === 0 ? "slide-left" : idx === 1 ? "scale-in" : "slide-right"}
-              delay={idx * 80}
-            >
-              <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary p-6 text-center">
-                <ImageIcon className="size-8 text-gold-deep" aria-hidden />
-                <p className="mt-3 text-sm font-semibold text-primary">{s.name}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Client job photo #{slot} coming soon
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
+      {hasGallery && (
+        <Section>
+          <Reveal variant="fade-up">
+            <Heading
+              eyebrow="Gallery"
+              eyebrowMotif="plain"
+              title={`${s.name} Photo Gallery`}
+              intro="Real before and after photos from completed Majestic projects."
+            />
+          </Reveal>
+          <div className="mt-8 grid gap-5 sm:grid-cols-3">
+            {gallery.map((photo, idx) => (
+              <Reveal
+                key={photo.src}
+                variant={idx === 0 ? "slide-left" : idx === 1 ? "scale-in" : "slide-right"}
+                delay={idx * 80}
+              >
+                <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-secondary">
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    className="size-full object-cover"
+                  />
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+      )}
 
-      <Section tone="off">
+      <Section tone={hasGallery ? "off" : "white"}>
         <Reveal variant="fade-up" className="mx-auto max-w-3xl">
           <Heading eyebrow="FAQ" eyebrowMotif="plain" title={`${s.name} questions`} />
           <div className="mt-8">
@@ -207,7 +212,7 @@ export function ServiceDetailPage() {
         </Reveal>
       </Section>
 
-      <Section>
+      <Section tone={hasGallery ? "white" : "off"}>
         <Reveal variant="fade-up">
           <Heading eyebrow="Related services" eyebrowMotif="plain" title="You might also need" />
         </Reveal>

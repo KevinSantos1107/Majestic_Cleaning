@@ -1,15 +1,5 @@
 import { useEffect } from "react";
-import { company } from "@/data/company";
-
-export type SeoConfig = {
-  title: string;
-  description: string;
-  path: string;
-  noindex?: boolean;
-  schemas?: object[];
-};
-
-const SSR_SCHEMAS_KEY = "__MAJESTIC_SSR_HEAD__";
+import { getCanonicalUrl, SSR_SCHEMAS_KEY, type SeoConfig } from "./seo-utils";
 
 function upsertMeta(selector: string, attrs: Record<string, string>) {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -20,11 +10,6 @@ function upsertMeta(selector: string, attrs: Record<string, string>) {
   for (const [k, v] of Object.entries(attrs)) {
     el.setAttribute(k, v);
   }
-}
-
-export function getCanonicalUrl(path: string): string {
-  const clean = path === "/" ? "/" : path.replace(/\/+$/, "");
-  return company.siteUrl ? `${company.siteUrl}${clean}` : clean;
 }
 
 export function SeoHead({ title, description, path, noindex, schemas = [] }: SeoConfig) {
@@ -75,11 +60,4 @@ export function SeoHead({ title, description, path, noindex, schemas = [] }: Seo
   }, [title, description, path, noindex, schemas]);
 
   return null;
-}
-
-export function consumeSsrHead(): SeoConfig | null {
-  const g = globalThis as Record<string, unknown>;
-  const data = g[SSR_SCHEMAS_KEY] as SeoConfig | undefined;
-  delete g[SSR_SCHEMAS_KEY];
-  return data ?? null;
 }

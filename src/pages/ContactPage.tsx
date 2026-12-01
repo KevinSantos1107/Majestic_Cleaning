@@ -2,7 +2,7 @@ import { MessageSquareText } from "lucide-react";
 import { company } from "@/data/company";
 import { SeoHead } from "@/lib/seo";
 import { smsHref, onSmsClick } from "@/lib/sms";
-import { breadcrumbLd } from "@/components/site/Breadcrumbs";
+import { breadcrumbLd } from "@/lib/structured-data";
 import { EstimateForm } from "@/components/site/EstimateForm";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";

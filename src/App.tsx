@@ -33,8 +33,14 @@ export function App() {
 
   return (
     <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-soft focus:outline-2 focus:outline-offset-2 focus:outline-gold"
+      >
+        Skip to main content
+      </a>
       <Header />
-      <main id="main" className="overflow-x-clip">
+      <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
         <div key={pathname} className={hasNavigated ? "animate-page-enter" : undefined}>
           <Routes>
             <Route path="/" element={<HomePage />} />

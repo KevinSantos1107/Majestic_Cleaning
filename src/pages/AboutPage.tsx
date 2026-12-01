@@ -1,6 +1,6 @@
 import { company } from "@/data/company";
 import { SeoHead } from "@/lib/seo";
-import { breadcrumbLd } from "@/components/site/Breadcrumbs";
+import { breadcrumbLd } from "@/lib/structured-data";
 import { Credibility } from "@/components/site/Credibility";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";

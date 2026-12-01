@@ -244,7 +244,7 @@ export function Header() {
                     onClick={() => setServicesOpen(false)}
                     className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-secondary"
                   >
-                    <span>View all 7 cleaning services</span>
+                    <span>View all {services.length} cleaning services</span>
                     <ArrowRight className="size-3.5 text-gold-deep" aria-hidden />
                   </Link>
                 </div>

@@ -5,7 +5,7 @@ import { services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
-import { breadcrumbLd } from "@/components/site/Breadcrumbs";
+import { breadcrumbLd } from "@/lib/structured-data";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";

@@ -26,16 +26,22 @@ function renderRoute(path: string) {
 describe("Majestic Cleaning Services App", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
     (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
     window.scrollTo = vi.fn();
   });
 
-  it("renders the Home page with H1, 7 services, SMS-only links, and no Lovable text", () => {
+  it("renders the Home page with H1, skip link, clean 2026 badge, 7 services, SMS-only links, and no Lovable text", () => {
     const { container } = renderRoute("/");
+    expect(screen.getByRole("link", { name: /Skip to main content/i })).toHaveAttribute(
+      "href",
+      "#main",
+    );
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       /Professional Carpet, Upholstery & Home Cleaning in Atlanta/i,
     );
     expect(container.textContent).not.toMatch(/lovable/i);
+    expect(container.textContent).not.toContain("[2026]");
     expect(container.querySelectorAll('a[href^="tel:"]').length).toBe(0);
     expect(container.querySelectorAll('a[href^="sms:"]').length).toBeGreaterThan(0);
 
@@ -59,10 +65,11 @@ describe("Majestic Cleaning Services App", () => {
     expect(privacyContainer.textContent).not.toMatch(/lovable/i);
   });
 
-  it("renders all 7 service detail pages", () => {
+  it("renders all 7 service detail pages without empty gallery placeholders", () => {
     for (const s of services) {
-      const { unmount } = renderRoute(`/services/${s.slug}`);
+      const { container, unmount } = renderRoute(`/services/${s.slug}`);
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(s.h1);
+      expect(container.textContent).not.toMatch(/Client job photo #\d+ coming soon/i);
       unmount();
     }
   });
@@ -191,20 +198,16 @@ describe("Majestic Cleaning Services App", () => {
     expect(secondBtn).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("supports interactive tap/click highlight on Credibility and Why Choose cards", () => {
+  it("renders Credibility and Why Choose cards without misleading toggle buttons", () => {
     renderRoute("/");
-    const credBtn = screen.getByRole("button", {
-      name: /6 Years of Professional Cleaning Experience/i,
-    });
-    const whyBtn = screen.getByRole("button", { name: /Six years of experience/i });
-
-    expect(credBtn).toHaveAttribute("aria-pressed", "false");
-    expect(whyBtn).toHaveAttribute("aria-pressed", "false");
-
-    fireEvent.click(credBtn);
-    fireEvent.click(whyBtn);
-    expect(credBtn).toHaveAttribute("aria-pressed", "true");
-    expect(whyBtn).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/6 Years of Professional Cleaning Experience/i)).toBeInTheDocument();
+    expect(screen.getByText(/Six years of experience/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /6 Years of Professional Cleaning Experience/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Six years of experience/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("validates HEIF and empty MIME type photo files by extension and uses local date", () => {
@@ -288,7 +291,25 @@ describe("Majestic Cleaning Services App", () => {
       expect(status).toHaveTextContent(/Thank you for your request/i);
       expect(status).toHaveFocus();
       expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
-      expect(screen.getByRole("button", { name: /Send another request/i })).toBeInTheDocument();
+
+      // First submission allows sending a second request
+      fireEvent.click(screen.getByRole("button", { name: /Send another request/i }));
+      fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: "Jane Doe" } });
+      fireEvent.change(screen.getByLabelText(/Phone Number/i), {
+        target: { value: "4045551234" },
+      });
+      fireEvent.change(screen.getByLabelText(/ZIP Code/i), { target: { value: "30303" } });
+      fireEvent.click(screen.getByLabelText(/Carpet Cleaning/i));
+      fireEvent.submit(screen.getByRole("form", { name: /Request your free estimate/i }));
+
+      await screen.findByRole("status");
+      // After 2 recent submissions, "Send another request" is hidden to prevent spam
+      expect(
+        screen.queryByRole("button", { name: /Send another request/i }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/Please text us directly for the fastest reply/i),
+      ).toBeInTheDocument();
     } finally {
       globalThis.fetch = origFetch;
       HTMLElement.prototype.scrollIntoView = origScrollIntoView;
@@ -426,5 +447,53 @@ describe("/api/estimate serverless handler", () => {
     expect(jsonBody).toEqual({ ok: true });
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(sendEmail.mock.calls[0]?.[0]?.subject).toContain("Carpet Cleaning");
+  });
+
+  it("rate limits excessive submissions from the same IP with 429 and Retry-After", async () => {
+    process.env["RESEND_API_KEY"] = "re_test_key";
+    process.env["ESTIMATE_TO_EMAIL"] = "info@majesticcleaningatl.com";
+    process.env["ESTIMATE_FROM_EMAIL"] = "estimates@majesticcleaningatl.com";
+
+    const sendEmail = vi.fn().mockResolvedValue({ data: { id: "email_123" }, error: null });
+    const handler = createEstimateHandler({ sendEmail });
+
+    const makeReqRes = () => {
+      const req = Readable.from([Buffer.from("")]) as Readable & {
+        method: string;
+        headers: Record<string, string>;
+        socket: { remoteAddress: string };
+      };
+      req.method = "POST";
+      req.headers = { "content-type": "application/json" };
+      req.socket = { remoteAddress: "198.51.100.77" };
+      let statusCode = 0;
+      const headers: Record<string, string> = {};
+      const res = {
+        setHeader: vi.fn((k: string, v: string) => {
+          headers[k] = v;
+        }),
+        status(code: number) {
+          statusCode = code;
+          return res;
+        },
+        json() {
+          return res;
+        },
+        getStatus: () => statusCode,
+        getHeaders: () => headers,
+      };
+      return { req, res };
+    };
+
+    for (let i = 0; i < 3; i++) {
+      const { req, res } = makeReqRes();
+      await handler(req, res);
+      expect(res.getStatus()).toBe(400);
+    }
+
+    const blocked = makeReqRes();
+    await handler(blocked.req, blocked.res);
+    expect(blocked.res.getStatus()).toBe(429);
+    expect(blocked.res.getHeaders()["Retry-After"]).toBeDefined();
   });
 });

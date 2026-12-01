@@ -1,5 +1,5 @@
 import { SeoHead } from "@/lib/seo";
-import { breadcrumbLd } from "@/components/site/Breadcrumbs";
+import { breadcrumbLd } from "@/lib/structured-data";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { ReviewsList } from "@/components/site/Reviews";

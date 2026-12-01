@@ -123,6 +123,12 @@
     outline: 2px solid var(--color-gold-deep);
     outline-offset: 2px;
   }
+
+  .bg-primary :focus-visible,
+  .bg-navy-soft :focus-visible,
+  .majestic-animated-gradient :focus-visible {
+    outline-color: var(--color-gold);
+  }
 }
 
 @keyframes page-enter {

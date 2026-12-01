@@ -15,7 +15,8 @@ import { company } from "@/data/company";
 import { faqs } from "@/data/faq";
 import { activeAreas } from "@/data/service-areas";
 import { services } from "@/data/services";
-import { getCanonicalUrl, SeoHead } from "@/lib/seo";
+import { SeoHead } from "@/lib/seo";
+import { getCanonicalUrl } from "@/lib/seo-utils";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { Credibility } from "@/components/site/Credibility";
 import { CtaBanner } from "@/components/site/CtaBanner";
@@ -54,7 +55,6 @@ const why = [
 export function HomePage() {
   const heroSectionRef = useRef<HTMLElement>(null);
   const heroBgRef = useRef<HTMLImageElement>(null);
-  const [activeWhy, setActiveWhy] = useState<number | null>(null);
 
   useEffect(() => {
     const heroEl = heroSectionRef.current;
@@ -305,7 +305,7 @@ export function HomePage() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-gold">
-                        Now Offering · [2026]
+                        Now Offering · 2026
                       </p>
                       <p className="truncate font-serif text-sm font-medium text-primary-foreground sm:text-base">
                         Carpet &amp; Upholstery Cleaning
@@ -408,7 +408,7 @@ export function HomePage() {
             <Heading
               eyebrow="What we do"
               title="Our Cleaning Services"
-              intro="Seven specialized services for homes and businesses across Atlanta — each delivered with the same care."
+              intro={`${services.length} specialized services for homes and businesses across Atlanta — each delivered with the same care.`}
             />
           </Reveal>
           <Reveal variant="slide-right">
@@ -481,35 +481,17 @@ export function HomePage() {
           <ul className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
             {why.map((w, idx) => {
               const Icon = w.icon;
-              const isActive = activeWhy === idx;
               return (
                 <li key={w.t}>
-                  <button
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setActiveWhy((prev) => (prev === idx ? null : idx))}
-                    className={`group flex h-full w-full touch-manipulation flex-col justify-between rounded-xl border p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-7 ${
-                      isActive
-                        ? "-translate-y-1 border-gold bg-navy-soft/90 shadow-[0_14px_34px_-16px_rgba(216,191,143,0.34)]"
-                        : "border-primary-foreground/12 bg-navy-soft/55"
-                    }`}
-                  >
+                  <div className="group flex h-full w-full flex-col justify-between rounded-xl border border-primary-foreground/12 bg-navy-soft/55 p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <span
-                          className={`flex size-10 items-center justify-center rounded-lg border transition-all duration-300 ${
-                            isActive
-                              ? "scale-110 -rotate-6 border-gold bg-gold text-primary"
-                              : "border-gold/30 bg-primary/60 text-gold group-hover:scale-105 group-hover:border-gold/60"
-                          }`}
-                        >
+                        <span className="flex size-10 items-center justify-center rounded-lg border border-gold/30 bg-primary/60 text-gold transition-all duration-300 group-hover:scale-105 group-hover:border-gold/60">
                           <Icon className="size-5" aria-hidden />
                         </span>
                         <span
                           aria-hidden
-                          className={`text-[0.68rem] font-semibold tabular-nums tracking-widest transition-colors ${
-                            isActive ? "text-gold" : "text-primary-foreground/35"
-                          }`}
+                          className="text-[0.68rem] font-semibold tabular-nums tracking-widest text-primary-foreground/35"
                         >
                           0{idx + 1}
                         </span>
@@ -525,13 +507,9 @@ export function HomePage() {
                       aria-hidden
                       className="mt-5 h-0.5 w-full overflow-hidden rounded-full bg-primary-foreground/12"
                     >
-                      <div
-                        className={`h-full rounded-full bg-gold transition-all duration-500 ease-out ${
-                          isActive ? "w-full" : "w-0 group-hover:w-1/2"
-                        }`}
-                      />
+                      <div className="h-full w-0 rounded-full bg-gold transition-all duration-500 ease-out group-hover:w-1/2" />
                     </div>
-                  </button>
+                  </div>
                 </li>
               );
             })}

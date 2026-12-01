@@ -30,6 +30,36 @@ const FIELD_LABELS: Record<string, string> = {
   preferredDate: "Preferred Service Date",
 };
 
+const SUBMISSION_LOG_KEY = "majestic_estimate_submissions_v1";
+const SUBMISSION_WINDOW_MS = 15 * 60 * 1000;
+const MAX_CLIENT_SUBMISSIONS = 2;
+
+function getRecentSubmissions(): number[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(SUBMISSION_LOG_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const cutoff = Date.now() - SUBMISSION_WINDOW_MS;
+    return parsed.filter((t): t is number => typeof t === "number" && t > cutoff);
+  } catch {
+    return [];
+  }
+}
+
+function recordSubmission(): number {
+  const next = [...getRecentSubmissions(), Date.now()];
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(SUBMISSION_LOG_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore restricted storage errors.
+    }
+  }
+  return next.length;
+}
+
 export function EstimateForm({ defaultService = "" }: { defaultService?: string }) {
   const [searchParams] = useSearchParams();
   const queryService = searchParams.get("service") ?? "";
@@ -51,6 +81,9 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [recentSubmissionCount, setRecentSubmissionCount] = useState(
+    () => getRecentSubmissions().length,
+  );
   const started = useRef(false);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -188,6 +221,13 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       return;
     }
 
+    if (getRecentSubmissions().length >= MAX_CLIENT_SUBMISSIONS) {
+      setServerError(
+        "You've recently submitted multiple estimate requests. Please text us directly for any updates.",
+      );
+      return;
+    }
+
     const totalPhotoBytes = photos.reduce((sum, p) => sum + p.file.size, 0);
     if (totalPhotoBytes > MAX_TOTAL_UPLOAD_BYTES) {
       setPhotoError(
@@ -226,6 +266,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       track("estimate_request", { service: serviceSummary });
       photosRef.current.forEach((p) => URL.revokeObjectURL(p.url));
       setPhotos([]);
+      setRecentSubmissionCount(recordSubmission());
       setDone(true);
     } catch {
       setServerError("Network error while sending your request. Please try again or text us.");
@@ -234,7 +275,18 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
     }
   }
 
+  function resetForAnotherRequest() {
+    setSelectedServices(initialService ? [initialService] : []);
+    setMarketingConsent(false);
+    setPhotoConsent(false);
+    setErrors({});
+    setPhotoError("");
+    setServerError("");
+    setDone(false);
+  }
+
   if (done) {
+    const canSendAnother = recentSubmissionCount < MAX_CLIENT_SUBMISSIONS;
     return (
       <div
         ref={successRef}
@@ -250,15 +302,23 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
           Thank you for your request! Our team will contact you to confirm your service details and
           availability.
         </p>
+        {!canSendAnother && (
+          <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
+            Need to add details or make a quick change? Please text us directly for the fastest
+            reply.
+          </p>
+        )}
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <SmsButton location="form_success" />
-          <button
-            type="button"
-            onClick={() => setDone(false)}
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
-          >
-            Send another request
-          </button>
+          {canSendAnother && (
+            <button
+              type="button"
+              onClick={resetForAnotherRequest}
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
+            >
+              Send another request
+            </button>
+          )}
         </div>
       </div>
     );

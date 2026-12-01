@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
-import { getCanonicalUrl } from "@/lib/seo";
+import type { Crumb } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
-
-export type Crumb = { label: string; to?: string };
 
 export function Breadcrumbs({
   items,
@@ -49,18 +47,4 @@ export function Breadcrumbs({
       </ol>
     </nav>
   );
-}
-
-export function breadcrumbLd(items: Crumb[], path: string) {
-  const all = [{ label: "Home", to: "/" }, ...items];
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: all.map((c, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: c.label,
-      item: getCanonicalUrl(c.to ?? path),
-    })),
-  };
 }

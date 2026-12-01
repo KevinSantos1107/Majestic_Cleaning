@@ -28,8 +28,10 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/heif",
 ]);
 
-const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQUESTS = 8;
+const RATE_SHORT_WINDOW_MS = 2 * 60_000;
+const RATE_SHORT_MAX_REQUESTS = 3;
+const RATE_LONG_WINDOW_MS = 60 * 60_000;
+const RATE_LONG_MAX_REQUESTS = 5;
 const rateBuckets = new Map();
 
 export function escapeHtml(str) {
@@ -183,18 +185,42 @@ function checkRateLimit(ip) {
   const now = Date.now();
   if (rateBuckets.size > 500) {
     for (const [key, bucket] of rateBuckets) {
-      if (now - bucket.start > RATE_WINDOW_MS) {
+      if (now - bucket.longStart > RATE_LONG_WINDOW_MS) {
         rateBuckets.delete(key);
       }
     }
   }
-  const entry = rateBuckets.get(ip);
-  if (!entry || now - entry.start > RATE_WINDOW_MS) {
-    rateBuckets.set(ip, { start: now, count: 1 });
-    return true;
+  let entry = rateBuckets.get(ip);
+  if (!entry) {
+    entry = { shortStart: now, shortCount: 0, longStart: now, longCount: 0 };
+    rateBuckets.set(ip, entry);
   }
-  entry.count += 1;
-  return entry.count <= RATE_MAX_REQUESTS;
+  if (now - entry.shortStart > RATE_SHORT_WINDOW_MS) {
+    entry.shortStart = now;
+    entry.shortCount = 0;
+  }
+  if (now - entry.longStart > RATE_LONG_WINDOW_MS) {
+    entry.longStart = now;
+    entry.longCount = 0;
+  }
+  entry.shortCount += 1;
+  entry.longCount += 1;
+
+  if (entry.shortCount > RATE_SHORT_MAX_REQUESTS) {
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((RATE_SHORT_WINDOW_MS - (now - entry.shortStart)) / 1000),
+    );
+    return { allowed: false, retryAfterSec };
+  }
+  if (entry.longCount > RATE_LONG_MAX_REQUESTS) {
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((RATE_LONG_WINDOW_MS - (now - entry.longStart)) / 1000),
+    );
+    return { allowed: false, retryAfterSec };
+  }
+  return { allowed: true, retryAfterSec: 0 };
 }
 
 export function parseMultipartRequest(req) {
@@ -334,10 +360,13 @@ export function createEstimateHandler({ sendEmail } = {}) {
       String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown")
         .split(",")[0]
         .trim() || "unknown";
-    if (!checkRateLimit(ip)) {
-      return res
-        .status(429)
-        .json({ ok: false, error: "Too many requests. Please try again in a minute or text us." });
+    const rate = checkRateLimit(ip);
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfterSec));
+      return res.status(429).json({
+        ok: false,
+        error: "Too many estimate requests. Please wait a couple of minutes or text us directly.",
+      });
     }
 
     const apiKey = process.env.RESEND_API_KEY;

@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
-import { consumeSsrHead, type SeoConfig } from "@/lib/seo";
+import { consumeSsrHead, type SeoConfig } from "@/lib/seo-utils";
 import { App } from "./App";
 
 export function render(url: string): { html: string; head: SeoConfig | null } {

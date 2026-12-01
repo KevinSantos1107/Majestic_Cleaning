@@ -18,6 +18,7 @@ export type Service = {
   beforeAlt?: string;
   afterAlt?: string;
   beforeAfterIntro?: string;
+  gallery?: { src: string; alt: string }[];
   ctaTitle?: string;
   faqs: FaqItem[];
   related: string[];

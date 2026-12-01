@@ -2,7 +2,7 @@ import { company } from "@/data/company";
 import { openCookiePreferences } from "@/lib/consent";
 import { SeoHead } from "@/lib/seo";
 import { smsHref, onSmsClick } from "@/lib/sms";
-import { breadcrumbLd } from "@/components/site/Breadcrumbs";
+import { breadcrumbLd } from "@/lib/structured-data";
 import { PageHero } from "@/components/site/PageHero";
 import { Section } from "@/components/site/Section";
 

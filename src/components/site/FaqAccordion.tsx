@@ -36,15 +36,3 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
     </Accordion>
   );
 }
-
-export const faqLd = (items: FaqItem[]) => ({
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: items
-    .filter((f) => !f.pending)
-    .map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-});

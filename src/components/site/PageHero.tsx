@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
+import type { Crumb } from "@/lib/structured-data";
+import { Breadcrumbs } from "./Breadcrumbs";
 import { ResponsiveImage } from "./ResponsiveImage";
 
 export function PageHero({
