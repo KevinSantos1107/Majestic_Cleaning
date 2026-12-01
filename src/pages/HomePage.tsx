@@ -1,5 +1,13 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, MapPin, Shield, Sparkles, Wrench } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  MapPin,
+  Shield,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
 import hero from "@/assets/hero-living-room.jpg";
 import { company } from "@/data/company";
 import { faqs } from "@/data/faq";
@@ -68,7 +76,7 @@ export function HomePage() {
 
       <section
         id="hero-section"
-        className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary"
+        className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary max-md:min-h-[max(calc(100svh-4.5rem),36.5rem)]"
       >
         <div
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(191,169,114,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(27,45,79,0.9),transparent_60%)]"
@@ -80,43 +88,69 @@ export function HomePage() {
           width={1600}
           height={1008}
           fetchPriority="high"
-          className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-40 md:opacity-10"
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-40 max-md:bottom-auto max-md:h-[66%] max-md:object-[62%_32%] max-md:opacity-95 max-md:[mask-image:linear-gradient(180deg,black_0%,black_38%,transparent_95%)] md:opacity-10"
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-b from-primary/85 via-primary/70 to-primary/95 md:hidden"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(16,29,53,0.16)_0%,rgba(16,29,53,0.28)_26%,rgba(16,29,53,0.66)_48%,rgba(16,29,53,0.92)_68%,rgba(16,29,53,0.98)_100%)] md:hidden"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_40%_at_78%_14%,rgba(191,169,114,0.20),transparent_65%),radial-gradient(ellipse_80%_32%_at_50%_76%,rgba(191,169,114,0.09),transparent_70%)] md:hidden"
           aria-hidden
         />
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-10 sm:px-6 md:py-10 lg:py-12">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-10 max-md:items-end max-md:pt-[clamp(4.5rem,18svh,12rem)] max-md:pb-3 sm:px-6 md:py-10 lg:py-12">
           <div className="grid w-full items-center gap-7 md:grid-cols-12 md:gap-8 lg:gap-12">
-            <div className="md:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold backdrop-blur-xs sm:text-xs">
+            <div className="max-md:min-w-0 md:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold backdrop-blur-xs max-md:border-gold/45 max-md:bg-primary/65 max-md:px-3 max-md:py-1 max-md:text-[0.65rem] max-md:backdrop-blur-md sm:text-xs">
                 <span className="size-1.5 rounded-full bg-gold" aria-hidden />
                 {company.slogan}
               </div>
 
-              <h1 className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]">
+              <h1 className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground max-md:mt-[clamp(0.75rem,2svh,1.25rem)] max-md:text-[2rem] max-md:leading-[1.1] sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]">
                 Carpet, Upholstery &amp; House Cleaning in{" "}
-                <span className="font-normal italic text-gold">Atlanta, GA</span>
+                <span className="font-normal italic text-gold max-md:text-[#E5CF95] max-md:drop-shadow-[0_1px_12px_rgba(191,169,114,0.28)]">
+                  Atlanta, GA
+                </span>
               </h1>
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85 sm:mt-5 lg:text-[1.0625rem]">
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85 max-md:mt-[clamp(0.625rem,1.6svh,1rem)] max-md:text-[0.9375rem] max-md:leading-[1.55] sm:mt-5 lg:text-[1.0625rem]">
                 For six years, Majestic Cleaning Services has kept Atlanta homes and businesses
                 spotless.
                 <span className="hidden md:inline"> {company.expansionText}</span>
               </p>
 
-              <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="mt-7 flex flex-col gap-3 max-md:mt-[clamp(1rem,2.6svh,1.625rem)] max-md:gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
                 <SmsButton
                   location="hero"
-                  className="rounded-full px-7 py-3.5 text-sm shadow-soft sm:text-base"
+                  className="rounded-full px-7 py-3.5 text-sm shadow-soft max-md:min-h-12 max-md:w-full max-md:text-[0.9375rem] max-md:shadow-[0_10px_28px_-6px_rgba(191,169,114,0.45)] sm:text-base"
                 />
                 <Link
                   to="/services"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-foreground/35 bg-navy-soft/50 px-6 py-3.5 text-sm font-semibold text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold/60 hover:bg-primary-foreground/10 sm:text-base"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-foreground/35 bg-navy-soft/50 px-6 py-3.5 text-sm font-semibold text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold/60 hover:bg-primary-foreground/10 max-md:min-h-11 max-md:w-full max-md:border-primary-foreground/20 max-md:bg-transparent max-md:py-2.5 max-md:font-medium max-md:text-primary-foreground/85 max-md:backdrop-blur-none sm:text-base"
                 >
                   Explore Services <ArrowRight className="size-4" aria-hidden />
                 </Link>
+              </div>
+
+              <div className="mt-4 flex max-w-full items-center justify-center rounded-full border border-gold/25 bg-navy-soft/55 px-3 py-2 text-center text-[0.6875rem] font-medium tracking-[0.01em] text-primary-foreground/90 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)] backdrop-blur-md max-md:mt-[clamp(0.875rem,2.2svh,1.375rem)] max-[390px]:px-2.5 max-[390px]:text-[0.625rem] md:hidden">
+                <p className="inline-flex max-w-full items-center gap-1.5 truncate whitespace-nowrap max-[390px]:gap-1">
+                  <CheckCircle2
+                    className="size-3.5 shrink-0 text-gold max-[390px]:size-3"
+                    aria-hidden
+                  />
+                  <span>
+                    6+ Years in Atlanta{" "}
+                    <span className="mx-1 text-gold/70 max-[390px]:mx-0.5" aria-hidden>
+                      ·
+                    </span>{" "}
+                    Homes &amp; Offices{" "}
+                    <span className="mx-1 text-gold/70 max-[390px]:mx-0.5" aria-hidden>
+                      ·
+                    </span>{" "}
+                    Free SMS
+                  </span>
+                </p>
               </div>
 
               <div className="mt-6 hidden flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-primary-foreground/75 md:flex lg:mt-7">
@@ -172,6 +206,20 @@ export function HomePage() {
           </div>
         </div>
 
+        <div className="relative flex justify-center pb-3 pt-1 md:hidden">
+          <a
+            href="#now-offering"
+            aria-label="Scroll to explore services"
+            className="inline-flex flex-col items-center gap-0.5 text-[0.625rem] font-medium uppercase tracking-[0.2em] text-primary-foreground/55 transition-colors hover:text-gold"
+          >
+            <span>Scroll to explore</span>
+            <ChevronDown
+              className="size-3.5 text-gold/80 animate-bounce motion-reduce:animate-none"
+              aria-hidden
+            />
+          </a>
+        </div>
+
         <div className="relative hidden border-t border-primary-foreground/10 bg-primary/80 md:block">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 text-[0.7rem] font-medium tracking-wide text-primary-foreground/70 sm:px-6 sm:text-xs">
             <span>Greater Atlanta, GA · Text-First Concierge</span>
@@ -182,7 +230,10 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="border-b border-border bg-secondary py-10 sm:py-12">
+      <section
+        id="now-offering"
+        className="border-b border-border bg-secondary py-10 max-md:scroll-mt-18 max-md:py-12 sm:py-12"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal variant="scale-in">
             <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-card p-6 shadow-soft sm:p-8 lg:p-10">

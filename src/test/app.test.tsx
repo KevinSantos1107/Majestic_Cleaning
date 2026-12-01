@@ -87,19 +87,28 @@ describe("Majestic Cleaning Services App", () => {
     expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(0);
   });
 
-  it("hides mobile bottom bar at top and reveals it on scroll", () => {
+  it("hides floating SMS controls at top and reveals them on scroll", () => {
     Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
     const { container } = renderRoute("/");
     const mobileBar = container.querySelector(".fixed.inset-x-0.bottom-0");
+    const desktopFloating = container.querySelector(
+      'a[aria-label="Text Us — Free Estimate"].fixed',
+    );
     expect(mobileBar).toHaveAttribute("aria-hidden", "true");
+    expect(desktopFloating).toHaveAttribute("aria-hidden", "true");
+    expect(desktopFloating).toHaveAttribute("tabindex", "-1");
 
     Object.defineProperty(window, "scrollY", { value: 250, writable: true, configurable: true });
     fireEvent.scroll(window);
     expect(mobileBar).toHaveAttribute("aria-hidden", "false");
+    expect(desktopFloating).toHaveAttribute("aria-hidden", "false");
+    expect(desktopFloating).toHaveAttribute("tabindex", "0");
 
     Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
     fireEvent.scroll(window);
     expect(mobileBar).toHaveAttribute("aria-hidden", "true");
+    expect(desktopFloating).toHaveAttribute("aria-hidden", "true");
+    expect(desktopFloating).toHaveAttribute("tabindex", "-1");
   });
 });
 
