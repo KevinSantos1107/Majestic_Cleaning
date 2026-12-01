@@ -31,7 +31,7 @@ describe("Majestic Cleaning Services App", () => {
   it("renders the Home page with H1, 7 services, SMS-only links, and no Lovable text", () => {
     const { container } = renderRoute("/");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      /Professional Carpet, Upholstery & House Cleaning in Atlanta, GA/i,
+      /Carpet, Upholstery & House Cleaning in Atlanta, GA/i,
     );
     expect(container.textContent).not.toMatch(/lovable/i);
     expect(container.querySelectorAll('a[href^="tel:"]').length).toBe(0);

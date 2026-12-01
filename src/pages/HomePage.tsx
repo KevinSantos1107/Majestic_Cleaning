@@ -12,7 +12,7 @@ import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
 import { Reveal, type RevealVariant } from "@/components/site/Reveal";
 import { ReviewsList } from "@/components/site/Reviews";
-import { Eyebrow, Heading, Section } from "@/components/site/Section";
+import { Heading, Section } from "@/components/site/Section";
 import { ServiceCards } from "@/components/site/ServiceCards";
 import { SmsButton } from "@/components/site/SmsButton";
 
@@ -70,73 +70,109 @@ export function HomePage() {
         id="hero-section"
         className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary"
       >
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(191,169,114,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(27,45,79,0.9),transparent_60%)]"
+          aria-hidden
+        />
         <img
           src={hero}
           alt=""
           width={1600}
           height={1008}
           fetchPriority="high"
-          className="absolute inset-0 size-full object-cover object-center opacity-50 sm:opacity-55"
-        />
-        <div
-          className="absolute inset-0 bg-linear-to-r from-primary/95 via-primary/80 to-primary/45 sm:from-primary sm:via-primary/80 sm:to-primary/25"
-          aria-hidden
-        />
-        <div
-          className="absolute inset-0 bg-linear-to-t from-primary/90 via-transparent to-primary/20"
-          aria-hidden
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-15 lg:opacity-10"
         />
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
-          <div className="max-w-3xl">
-            <Eyebrow light>{company.slogan}</Eyebrow>
-            <h1 className="mt-4 text-3xl font-semibold leading-[1.08] text-primary-foreground sm:mt-5 sm:text-5xl lg:text-[3.5rem] xl:text-6xl">
-              Professional Carpet, Upholstery &amp; House Cleaning in Atlanta, GA
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-primary-foreground/90 sm:mt-6 sm:text-lg">
-              For six years, Majestic Cleaning Services has kept Atlanta homes and businesses
-              spotless. {company.expansionText}
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
-              <SmsButton location="hero" className="px-7 py-3.5 text-base sm:py-4" />
-              <Link
-                to="/services"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-primary-foreground/45 bg-primary/40 px-7 py-3.5 text-base font-semibold text-primary-foreground backdrop-blur-xs transition-colors hover:bg-primary-foreground/15 sm:py-4"
-              >
-                Explore Our Services <ArrowRight className="size-4" aria-hidden />
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center px-2 py-2 text-sm font-medium text-gold underline-offset-4 hover:underline sm:ml-2"
-              >
-                Or use estimate form
-              </Link>
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 py-7 sm:px-6 sm:py-10 lg:py-12">
+          <div className="grid w-full items-center gap-7 md:grid-cols-12 md:gap-8 lg:gap-12">
+            <div className="md:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-gold backdrop-blur-xs sm:text-xs">
+                <span className="size-1.5 rounded-full bg-gold" aria-hidden />
+                {company.slogan}
+              </div>
+
+              <h1 className="mt-4 font-serif text-[2rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground sm:mt-5 sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]">
+                Carpet, Upholstery &amp; House Cleaning in{" "}
+                <span className="font-normal italic text-gold">Atlanta, GA</span>
+              </h1>
+
+              <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-primary-foreground/85 sm:mt-5 sm:text-base lg:text-[1.0625rem]">
+                For six years, Majestic Cleaning Services has kept Atlanta homes and businesses
+                spotless. {company.expansionText}
+              </p>
+
+              <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+                <SmsButton
+                  location="hero"
+                  className="rounded-full px-7 py-3.5 text-sm shadow-soft sm:text-base"
+                />
+                <Link
+                  to="/services"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-foreground/35 bg-navy-soft/50 px-6 py-3.5 text-sm font-semibold text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold/60 hover:bg-primary-foreground/10 sm:text-base"
+                >
+                  Explore Services <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-primary-foreground/75 sm:mt-7">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-gold" aria-hidden />6 Years Experience
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-gold" aria-hidden />
+                  Residential &amp; Commercial
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-gold" aria-hidden />
+                  Free SMS Estimates
+                </span>
+              </div>
+            </div>
+
+            <div className="md:col-span-5">
+              <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-navy-soft shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)]">
+                <div className="aspect-[16/10] sm:aspect-[16/9] md:aspect-[4/5] lg:aspect-[5/6] max-h-[460px] w-full">
+                  <img
+                    src={hero}
+                    alt="Clean, bright modern Atlanta living room cared for by Majestic Cleaning Services"
+                    width={1600}
+                    height={1008}
+                    fetchPriority="high"
+                    className="size-full object-cover object-center"
+                  />
+                </div>
+                <div
+                  className="pointer-events-none absolute inset-0 bg-linear-to-t from-primary/85 via-primary/15 to-transparent"
+                  aria-hidden
+                />
+                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-xl border border-primary-foreground/15 bg-primary/85 p-3 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:p-3.5">
+                  <div className="min-w-0">
+                    <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-gold">
+                      Now Offering
+                    </p>
+                    <p className="truncate font-serif text-sm font-medium text-primary-foreground sm:text-base">
+                      Carpet &amp; Upholstery Cleaning
+                    </p>
+                  </div>
+                  <Link
+                    to="/services/carpet-cleaning"
+                    aria-label="Explore Carpet Cleaning"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold text-primary transition-transform hover:scale-105"
+                  >
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="relative border-t border-primary-foreground/15 bg-primary/60 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3.5 text-xs font-medium text-primary-foreground/85 sm:px-6 sm:text-sm">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
-              <span className="inline-flex items-center gap-2">
-                <span className="size-1.5 rounded-full bg-gold" aria-hidden />6 Years Experience
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="size-1.5 rounded-full bg-gold" aria-hidden />
-                Atlanta, GA
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="size-1.5 rounded-full bg-gold" aria-hidden />
-                Residential &amp; Commercial
-              </span>
-              <span className="hidden items-center gap-2 sm:inline-flex">
-                <span className="size-1.5 rounded-full bg-gold" aria-hidden />
-                Free SMS Estimates
-              </span>
-            </div>
-            <span className="hidden text-xs uppercase tracking-[0.2em] text-gold md:inline">
-              Scroll to explore
-            </span>
+        <div className="relative border-t border-primary-foreground/10 bg-primary/80">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 text-[0.7rem] font-medium tracking-wide text-primary-foreground/70 sm:px-6 sm:text-xs">
+            <span>Greater Atlanta, GA · Text-First Concierge</span>
+            <Link to="/contact" className="font-semibold text-gold hover:underline">
+              Prefer the online form? Request estimate →
+            </Link>
           </div>
         </div>
       </section>
