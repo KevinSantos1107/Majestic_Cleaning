@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { CrownMotif } from "./CrownMotif";
 
 export function Section({
   children,
@@ -24,15 +25,27 @@ export function Section({
   );
 }
 
-export function Eyebrow({ children, light }: { children: ReactNode; light?: boolean | undefined }) {
+export function Eyebrow({
+  children,
+  light,
+  motif = "line",
+  className,
+}: {
+  children: ReactNode;
+  light?: boolean | undefined;
+  motif?: "line" | "crown" | "plain" | undefined;
+  className?: string | undefined;
+}) {
   return (
     <p
       className={cn(
-        "flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em]",
+        "flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.25em]",
         light ? "text-gold" : "text-gold-deep",
+        className,
       )}
     >
-      <span className="h-px w-8 bg-gold" aria-hidden />
+      {motif === "crown" && <CrownMotif className="size-4 text-gold" />}
+      {motif === "line" && <span className="h-px w-8 bg-gold" aria-hidden />}
       {children}
     </p>
   );
@@ -40,12 +53,14 @@ export function Eyebrow({ children, light }: { children: ReactNode; light?: bool
 
 export function Heading({
   eyebrow,
+  eyebrowMotif,
   title,
   intro,
   light,
   center,
 }: {
   eyebrow?: string;
+  eyebrowMotif?: "line" | "crown" | "plain" | undefined;
   title: string;
   intro?: string;
   light?: boolean | undefined;
@@ -55,7 +70,11 @@ export function Heading({
     <div
       className={cn("max-w-2xl", center && "mx-auto text-center [&>p:first-child]:justify-center")}
     >
-      {eyebrow && <Eyebrow light={light}>{eyebrow}</Eyebrow>}
+      {eyebrow && (
+        <Eyebrow light={light} motif={eyebrowMotif}>
+          {eyebrow}
+        </Eyebrow>
+      )}
       <h2
         className={cn(
           "mt-4 text-3xl font-semibold sm:text-4xl",

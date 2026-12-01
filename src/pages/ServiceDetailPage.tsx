@@ -44,15 +44,18 @@ export function ServiceDetailPage() {
 
       <PageHero
         crumbs={crumbs}
-        eyebrow={s.isNew ? "Now Offering" : "Our services"}
+        eyebrow="Our services"
         title={s.h1}
         intro={s.intro}
         bgImage={s.image}
       >
-        <SmsButton location={`service_${s.slug}`} />
+        <SmsButton
+          location={`service_${s.slug}`}
+          className="rounded-full px-6 py-3 shadow-soft max-md:min-h-12 max-md:w-full"
+        />
         <Link
           to={`/contact?service=${encodeURIComponent(s.slug)}`}
-          className="inline-flex items-center rounded-md border border-primary-foreground/40 px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+          className="inline-flex items-center justify-center rounded-full border border-primary-foreground/35 bg-transparent px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:border-gold/60 hover:bg-primary-foreground/10 max-md:min-h-11 max-md:w-full max-md:border-primary-foreground/25 max-md:font-medium max-md:text-primary-foreground/90"
         >
           Request Estimate Form
         </Link>
@@ -86,11 +89,11 @@ export function ServiceDetailPage() {
       )}
 
       <Section>
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
           <Reveal variant="slide-left">
             <div className="h-full rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
               <Heading eyebrow="What's included" title={`Your ${s.name} visit`} />
-              <ul className="mt-8 space-y-4">
+              <ul className="mt-7 space-y-4">
                 {s.included.map((i) => (
                   <li key={i} className="flex gap-3 text-ink">
                     <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-gold-deep">
@@ -104,18 +107,15 @@ export function ServiceDetailPage() {
           </Reveal>
 
           <Reveal variant="slide-right">
-            <div className="h-full rounded-2xl border border-border bg-secondary/70 p-6 sm:p-8">
-              <Heading eyebrow="Benefits" title="Why it's worth it" />
-              <ul className="mt-8 grid gap-4">
+            <div className="border-l-2 border-gold pl-5 sm:pl-7">
+              <Heading eyebrow="Benefits" eyebrowMotif="plain" title="Why it's worth it" />
+              <ul className="mt-7 divide-y divide-border border-y border-border">
                 {s.benefits.map((b, idx) => (
-                  <li
-                    key={b}
-                    className="flex items-center gap-4 rounded-xl border border-border bg-card p-5 font-semibold text-primary shadow-xs"
-                  >
-                    <span className="font-serif text-sm font-semibold text-gold-deep">
-                      0{idx + 1}
+                  <li key={b} className="flex items-baseline gap-4 py-4 sm:py-5">
+                    <span className="font-serif text-lg italic text-gold-deep">0{idx + 1}</span>
+                    <span className="font-serif text-lg font-medium text-primary sm:text-xl">
+                      {b}
                     </span>
-                    <span>{b}</span>
                   </li>
                 ))}
               </ul>
@@ -129,6 +129,7 @@ export function ServiceDetailPage() {
           <Reveal variant="slide-left" className="lg:col-span-5">
             <Heading
               eyebrow="Before & After"
+              eyebrowMotif="plain"
               title="Results you can see"
               intro={`Real ${s.name.toLowerCase()} photos from Majestic jobs will be added here.`}
             />
@@ -148,6 +149,7 @@ export function ServiceDetailPage() {
         <Reveal variant="fade-up">
           <Heading
             eyebrow="Gallery"
+            eyebrowMotif="plain"
             title={`${s.name} Photo Gallery`}
             intro="Real before and after photos from completed Majestic projects will be featured here soon."
           />
@@ -173,7 +175,7 @@ export function ServiceDetailPage() {
 
       <Section tone="off">
         <Reveal variant="fade-up" className="mx-auto max-w-3xl">
-          <Heading eyebrow="FAQ" title={`${s.name} questions`} />
+          <Heading eyebrow="FAQ" eyebrowMotif="plain" title={`${s.name} questions`} />
           <div className="mt-8">
             <FaqAccordion items={s.faqs} />
           </div>
@@ -182,7 +184,7 @@ export function ServiceDetailPage() {
 
       <Section>
         <Reveal variant="fade-up">
-          <Heading eyebrow="Related services" title="You might also need" />
+          <Heading eyebrow="Related services" eyebrowMotif="plain" title="You might also need" />
         </Reveal>
         <div className="mt-10">
           <ServiceCards items={related} />

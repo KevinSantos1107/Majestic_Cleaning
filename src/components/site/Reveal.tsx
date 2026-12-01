@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 export type RevealVariant = "fade-up" | "slide-left" | "slide-right" | "scale-in" | "fade";
 
 const hiddenTransform: Record<RevealVariant, string> = {
-  "fade-up": "opacity-0 translate-y-6",
-  "slide-left": "opacity-0 -translate-x-8",
-  "slide-right": "opacity-0 translate-x-8",
-  "scale-in": "opacity-0 scale-[0.96] translate-y-3",
+  "fade-up": "opacity-0 translate-y-3",
+  "slide-left": "opacity-0 translate-y-3",
+  "slide-right": "opacity-0 translate-y-3",
+  "scale-in": "opacity-0 translate-y-2",
   fade: "opacity-0",
 };
 
@@ -70,7 +70,7 @@ export function Reveal({
       ref={ref}
       style={delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn(
-        "transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        "transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",
         state === "hidden"
           ? hiddenTransform[variant]
           : "opacity-100 translate-x-0 translate-y-0 scale-100",

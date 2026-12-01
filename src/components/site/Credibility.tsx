@@ -1,65 +1,71 @@
 import { Award, CalendarCheck, Gem, ShieldCheck, Wrench } from "lucide-react";
 import { company } from "@/data/company";
 import { cn } from "@/lib/utils";
-import { Reveal, type RevealVariant } from "./Reveal";
+import { CrownMotif } from "./CrownMotif";
+import { Reveal } from "./Reveal";
 
 const icons = [CalendarCheck, ShieldCheck, Wrench, Gem, Award];
-const variants: RevealVariant[] = ["slide-left", "fade-up", "scale-in", "fade-up", "slide-right"];
 
 export function Credibility({ light }: { light?: boolean }) {
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-      {company.credibility.map((c, i) => {
-        const Icon = icons[i] ?? Award;
-        const isLastOnTablet = i === company.credibility.length - 1;
-        return (
-          <li key={c} className={cn(isLastOnTablet && "sm:col-span-2 lg:col-span-1")}>
-            <Reveal variant={variants[i] ?? "fade-up"} delay={i * 75} className="h-full">
-              <div
-                className={cn(
-                  "group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border p-5 transition duration-300 hover:-translate-y-0.5 sm:p-6",
-                  light
-                    ? "border-primary-foreground/15 bg-navy-soft/50"
-                    : "border-border bg-card shadow-xs hover:border-gold/70 hover:shadow-soft",
-                )}
-              >
-                <span
-                  className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-gold/80 via-gold to-transparent"
-                  aria-hidden
-                />
-                <div className="flex items-center justify-between gap-2">
+    <Reveal variant="fade-up">
+      <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+        <div
+          className={cn(
+            "relative flex flex-col justify-between overflow-hidden rounded-2xl p-7 sm:p-8 lg:col-span-4",
+            light
+              ? "border border-gold/30 bg-navy-soft/80 text-primary-foreground"
+              : "bg-primary text-primary-foreground shadow-soft",
+          )}
+        >
+          <CrownMotif className="pointer-events-none absolute -bottom-4 -right-4 size-32 text-gold/10" />
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-gold">
+              <CrownMotif className="size-4" />
+              Our Foundation
+            </span>
+            <p className="mt-4 font-serif text-5xl font-medium leading-none text-gold sm:text-6xl">
+              {company.yearsExperience}+ Years
+            </p>
+            <p className="mt-2 font-serif text-xl text-primary-foreground">
+              Serving Greater Atlanta
+            </p>
+          </div>
+          <p className="relative mt-6 border-t border-primary-foreground/15 pt-4 text-sm leading-relaxed text-primary-foreground/80">
+            Consistent residential and commercial care built on reliability, detail, and direct SMS
+            communication.
+          </p>
+        </div>
+
+        <ul className="grid gap-3.5 sm:grid-cols-2 lg:col-span-8">
+          {company.credibility.map((c, i) => {
+            const Icon = icons[i] ?? Award;
+            const isLast = i === company.credibility.length - 1;
+            return (
+              <li key={c} className={cn(isLast && "sm:col-span-2")}>
+                <div
+                  className={cn(
+                    "flex h-full items-center gap-4 rounded-xl border px-5 py-4 transition-colors duration-200",
+                    light
+                      ? "border-primary-foreground/15 bg-navy-soft/50 text-primary-foreground hover:border-gold/50"
+                      : "border-border bg-secondary/50 text-primary hover:border-gold/70 hover:bg-card",
+                  )}
+                >
                   <span
                     className={cn(
-                      "flex size-10 items-center justify-center rounded-full border",
-                      light
-                        ? "border-gold/40 bg-primary/50 text-gold"
-                        : "border-gold/50 bg-secondary text-gold-deep",
+                      "flex size-10 shrink-0 items-center justify-center rounded-lg",
+                      light ? "bg-primary/60 text-gold" : "bg-card text-gold-deep shadow-xs",
                     )}
                   >
                     <Icon className="size-4.5" aria-hidden />
                   </span>
-                  <span
-                    className={cn(
-                      "font-serif text-xs font-semibold tracking-widest",
-                      light ? "text-gold/70" : "text-gold-deep/70",
-                    )}
-                  >
-                    0{i + 1}
-                  </span>
+                  <p className="text-sm font-semibold leading-snug sm:text-[0.95rem]">{c}</p>
                 </div>
-                <p
-                  className={cn(
-                    "mt-5 text-sm font-semibold leading-snug sm:text-[0.95rem]",
-                    light ? "text-primary-foreground" : "text-primary",
-                  )}
-                >
-                  {c}
-                </p>
-              </div>
-            </Reveal>
-          </li>
-        );
-      })}
-    </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Reveal>
   );
 }

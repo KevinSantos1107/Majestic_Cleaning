@@ -18,7 +18,7 @@ import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { Credibility } from "@/components/site/Credibility";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
-import { Reveal, type RevealVariant } from "@/components/site/Reveal";
+import { Reveal } from "@/components/site/Reveal";
 import { ReviewsList } from "@/components/site/Reviews";
 import { Heading, Section } from "@/components/site/Section";
 import { ServiceCards } from "@/components/site/ServiceCards";
@@ -29,25 +29,21 @@ const why = [
     t: "Six years of experience",
     d: "An established company with six years of professional cleaning in the Greater Atlanta area.",
     icon: Shield,
-    variant: "slide-left" as RevealVariant,
   },
   {
     t: "Professional-grade equipment",
     d: "The right tools for each job, from everyday cleaning to carpets and upholstery.",
     icon: Wrench,
-    variant: "fade-up" as RevealVariant,
   },
   {
     t: "Attention to detail",
     d: "We focus on the corners, edges and finishes that make a space feel truly clean.",
     icon: Sparkles,
-    variant: "scale-in" as RevealVariant,
   },
   {
     t: "Reliable & personalized",
     d: "Service shaped around your home or business, with clear communication by text.",
     icon: CheckCircle2,
-    variant: "slide-right" as RevealVariant,
   },
 ];
 
@@ -76,7 +72,7 @@ export function HomePage() {
 
       <section
         id="hero-section"
-        className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary max-md:min-h-[max(calc(100svh-4.5rem),36.5rem)]"
+        className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary max-md:min-h-[max(calc(100svh-4.5rem),36.5rem)] md:max-lg:min-h-[min(calc(100svh-4.5rem),44rem)]"
       >
         <div
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(216,191,143,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(27,45,79,0.9),transparent_60%)]"
@@ -210,7 +206,7 @@ export function HomePage() {
           <a
             href="#now-offering"
             aria-label="Scroll to explore services"
-            className="inline-flex flex-col items-center gap-0.5 text-[0.625rem] font-medium uppercase tracking-[0.2em] text-primary-foreground/55 transition-colors hover:text-gold"
+            className="inline-flex min-h-10 flex-col items-center justify-center gap-0.5 px-3 text-[0.625rem] font-medium uppercase tracking-[0.2em] text-primary-foreground/70 transition-colors hover:text-gold"
           >
             <span>Scroll to explore</span>
             <ChevronDown
@@ -232,37 +228,33 @@ export function HomePage() {
 
       <section
         id="now-offering"
-        className="border-b border-border bg-secondary py-10 max-md:scroll-mt-18 max-md:py-12 sm:py-12"
+        className="border-b border-border bg-secondary py-10 max-md:scroll-mt-18 max-md:py-12 sm:py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <Reveal variant="scale-in">
-            <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-card p-6 shadow-soft sm:p-8 lg:p-10">
-              <span className="absolute inset-y-0 left-0 w-1.5 bg-gold" aria-hidden />
-              <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
-                <div className="pl-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold/15 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.2em] text-gold-deep">
-                    <Sparkles className="size-3.5" aria-hidden />
-                    Now Offering
-                  </span>
-                  <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">
-                    {company.expansionTitle}
-                  </h2>
-                  <p className="mt-2 max-w-2xl text-ink">{company.expansionText}</p>
-                </div>
-                <div className="flex flex-col gap-3 sm:flex-row lg:flex-nowrap">
-                  <Link
-                    to="/services/carpet-cleaning"
-                    className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
-                  >
-                    Carpet Cleaning <ArrowRight className="size-4" aria-hidden />
-                  </Link>
-                  <Link
-                    to="/services/upholstery-cleaning"
-                    className="inline-flex items-center justify-center gap-2 rounded-md border border-primary px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
-                  >
-                    Upholstery Cleaning <ArrowRight className="size-4" aria-hidden />
-                  </Link>
-                </div>
+          <Reveal variant="fade-up">
+            <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">
+                  New Services
+                </p>
+                <h2 className="mt-2.5 text-2xl font-semibold sm:text-3xl">
+                  {company.expansionTitle}
+                </h2>
+                <p className="mt-2.5 max-w-2xl text-ink">{company.expansionText}</p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row lg:flex-nowrap">
+                <Link
+                  to="/services/carpet-cleaning"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
+                >
+                  Carpet Cleaning <ArrowRight className="size-4" aria-hidden />
+                </Link>
+                <Link
+                  to="/services/upholstery-cleaning"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-background"
+                >
+                  Upholstery Cleaning <ArrowRight className="size-4" aria-hidden />
+                </Link>
               </div>
             </div>
           </Reveal>
@@ -270,14 +262,6 @@ export function HomePage() {
       </section>
 
       <Section>
-        <Reveal variant="fade-up" className="mb-8 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-deep">
-            Our Foundation
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">
-            Built on Six Years of Trust in Atlanta
-          </h2>
-        </Reveal>
         <Credibility />
       </Section>
 
@@ -304,6 +288,7 @@ export function HomePage() {
           <Reveal variant="slide-left" className="lg:col-span-5">
             <Heading
               eyebrow="Before & After"
+              eyebrowMotif="plain"
               title="See the Difference"
               intro="Drag the slider to compare how thorough care transforms a room. We'll be sharing photos from real Majestic jobs here soon."
             />
@@ -311,7 +296,7 @@ export function HomePage() {
               <SmsButton location="before_after" />
               <Link
                 to="/our-work"
-                className="inline-flex items-center gap-2 rounded-md border border-primary px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
               >
                 Explore Our Work <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -323,46 +308,48 @@ export function HomePage() {
         </div>
       </Section>
 
-      <Section tone="navy" className="relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(216,191,143,0.14),transparent_55%)]"
-          aria-hidden
-        />
-        <div className="relative">
-          <Reveal variant="fade-up">
+      <Section tone="navy">
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          <Reveal variant="fade-up" className="lg:col-span-5">
             <Heading
               light
-              eyebrow="Why choose us"
+              eyebrow="Our standard"
+              eyebrowMotif="crown"
               title="Why Choose Majestic?"
               intro="Thoughtful, dependable cleaning standards shaped around your home or workplace."
             />
+            <div className="mt-7">
+              <SmsButton location="why_choose" />
+            </div>
+            <div className="mt-8 grid grid-cols-2 gap-6 border-t border-primary-foreground/15 pt-6">
+              <div>
+                <p className="font-serif text-lg font-medium text-gold">Text-First</p>
+                <p className="mt-1 text-xs leading-relaxed text-primary-foreground/75">
+                  Send details or photos by SMS for a fast estimate.
+                </p>
+              </div>
+              <div>
+                <p className="font-serif text-lg font-medium text-gold">Atlanta Local</p>
+                <p className="mt-1 text-xs leading-relaxed text-primary-foreground/75">
+                  Homes, carpets, upholstery, and commercial spaces.
+                </p>
+              </div>
+            </div>
           </Reveal>
-          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {why.map((w, idx) => {
+
+          <ul className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+            {why.map((w) => {
               const Icon = w.icon;
               return (
-                <li key={w.t}>
-                  <Reveal variant={w.variant} delay={idx * 80} className="h-full">
-                    <div className="flex h-full flex-col justify-between rounded-xl border border-primary-foreground/15 bg-navy-soft/60 p-6 backdrop-blur-xs transition duration-300 hover:border-gold/60 sm:p-7">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="flex size-10 items-center justify-center rounded-full border border-gold/50 bg-primary/50 text-gold">
-                            <Icon className="size-4.5" aria-hidden />
-                          </span>
-                          <span className="font-serif text-xs font-semibold tracking-widest text-gold/75">
-                            0{idx + 1}
-                          </span>
-                        </div>
-                        <h3 className="mt-5 text-xl font-semibold text-primary-foreground">
-                          {w.t}
-                        </h3>
-                        <p className="mt-3 text-sm leading-relaxed text-primary-foreground/80">
-                          {w.d}
-                        </p>
-                      </div>
-                      <span className="mt-6 block h-px w-10 bg-gold/50" aria-hidden />
-                    </div>
-                  </Reveal>
+                <li
+                  key={w.t}
+                  className="rounded-xl border border-primary-foreground/12 bg-navy-soft/55 p-6 transition-colors duration-200 hover:border-gold/50 sm:p-7"
+                >
+                  <Icon className="size-5 text-gold" aria-hidden />
+                  <h3 className="mt-4 text-lg font-semibold text-primary-foreground sm:text-xl">
+                    {w.t}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-primary-foreground/80">{w.d}</p>
                 </li>
               );
             })}
@@ -371,71 +358,66 @@ export function HomePage() {
       </Section>
 
       <Section tone="off">
-        <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-          <Reveal variant="slide-left" className="lg:col-span-5">
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-soft sm:p-8">
-              <div>
-                <Heading
-                  eyebrow="Our work"
-                  title="A Gallery of Real Results"
-                  intro="Our photo gallery of completed jobs, organized by service, is coming soon."
-                />
-                <div className="mt-6 grid grid-cols-2 gap-2.5">
-                  {services.slice(0, 4).map((s) => (
-                    <div
-                      key={s.slug}
-                      className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border"
-                    >
-                      <img
-                        src={s.image}
-                        alt=""
-                        loading="lazy"
-                        width={400}
-                        height={300}
-                        className="size-full object-cover"
-                      />
-                      <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-primary/85 to-transparent px-2.5 py-1.5 text-[0.7rem] font-medium text-primary-foreground">
-                        {s.name}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-2.5 text-[0.7rem] text-muted-foreground">
-                  Illustrative service previews — client project photos coming soon.
-                </p>
-              </div>
-              <div className="mt-6">
-                <Link
-                  to="/our-work"
-                  className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
+        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
+          <Reveal variant="fade-up" className="lg:col-span-6">
+            <Heading
+              eyebrow="Our work"
+              eyebrowMotif="plain"
+              title="A Gallery of Real Results"
+              intro="Our photo gallery of completed jobs, organized by service, is coming soon."
+            />
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              {services.slice(0, 4).map((s) => (
+                <div
+                  key={s.slug}
+                  className="relative aspect-[16/10] overflow-hidden rounded-lg sm:aspect-[4/3]"
                 >
-                  Visit Our Work <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              </div>
+                  <img
+                    src={s.image}
+                    alt=""
+                    loading="lazy"
+                    width={400}
+                    height={300}
+                    className="size-full object-cover"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-primary/90 via-primary/55 to-transparent px-3 pb-2 pt-5 text-xs font-medium text-primary-foreground">
+                    {s.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6">
+              <Link
+                to="/our-work"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
+              >
+                Visit Our Work <ArrowRight className="size-4" aria-hidden />
+              </Link>
             </div>
           </Reveal>
 
-          <Reveal variant="slide-right" className="lg:col-span-7">
-            <div className="flex h-full flex-col justify-between">
-              <Heading
-                eyebrow="Reviews"
-                title="What Our Customers Say"
-                intro="Verified feedback from Atlanta homeowners and businesses."
-              />
-              <div className="mt-6 flex-1">
-                <ReviewsList />
-              </div>
+          <Reveal variant="fade-up" className="lg:col-span-6">
+            <Heading
+              eyebrow="Reviews"
+              eyebrowMotif="plain"
+              title="What Our Customers Say"
+              intro="Verified feedback from Atlanta homeowners and businesses."
+            />
+            <div className="mt-6">
+              <ReviewsList />
             </div>
           </Reveal>
         </div>
       </Section>
 
       <Section>
-        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal variant="slide-left" className="lg:col-span-5">
-            <div className="rounded-2xl border border-border bg-secondary/70 p-6 sm:p-8">
+        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
+          <Reveal variant="fade-up" className="lg:col-span-5">
+            <div className="rounded-2xl border border-gold/25 bg-primary p-6 text-primary-foreground shadow-soft sm:p-8">
               <Heading
+                light
                 eyebrow="Areas we serve"
+                eyebrowMotif="plain"
                 title="Proudly Serving Atlanta"
                 intro="Based in Atlanta, GA. Text us your ZIP code to confirm service availability in your neighborhood."
               />
@@ -443,17 +425,17 @@ export function HomePage() {
                 {activeAreas().map((a) => (
                   <li
                     key={a.slug}
-                    className="inline-flex items-center gap-2 rounded-full border border-gold bg-card px-4 py-2 text-sm font-semibold text-primary shadow-xs"
+                    className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-navy-soft/80 px-4 py-2 text-sm font-semibold text-primary-foreground"
                   >
-                    <MapPin className="size-4 text-gold-deep" aria-hidden />
+                    <MapPin className="size-4 text-gold" aria-hidden />
                     {a.name}
                   </li>
                 ))}
               </ul>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-8">
                 <Link
                   to="/areas-we-serve"
-                  className="inline-flex items-center gap-2 rounded-md border border-primary bg-card px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-gold/90"
                 >
                   All service areas <ArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -461,8 +443,8 @@ export function HomePage() {
             </div>
           </Reveal>
 
-          <Reveal variant="slide-right" className="lg:col-span-7">
-            <Heading eyebrow="FAQ" title="Common Questions" />
+          <Reveal variant="fade-up" className="lg:col-span-7">
+            <Heading eyebrow="FAQ" eyebrowMotif="plain" title="Common Questions" />
             <div className="mt-6">
               <FaqAccordion items={faqs.slice(4, 8)} />
             </div>

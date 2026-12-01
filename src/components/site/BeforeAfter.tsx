@@ -17,8 +17,8 @@ export function BeforeAfter({
 }) {
   const [pos, setPos] = useState(50);
   return (
-    <figure className="rounded-2xl border border-border bg-card p-2.5 shadow-soft sm:p-3">
-      <div className="relative aspect-[3/2] w-full select-none overflow-hidden rounded-xl border border-border/60">
+    <figure>
+      <div className="relative aspect-[3/2] w-full select-none overflow-hidden rounded-xl border border-border/70">
         <img
           src={afterSrc}
           alt={`${label} — after`}
@@ -61,7 +61,7 @@ export function BeforeAfter({
           value={pos}
           onChange={(e) => setPos(Number(e.target.value))}
           aria-label="Drag to compare before and after"
-          className="absolute inset-0 size-full cursor-ew-resize opacity-0"
+          className="absolute inset-0 size-full touch-pan-y cursor-ew-resize opacity-0"
         />
       </div>
 
@@ -71,7 +71,22 @@ export function BeforeAfter({
             ? "Illustrative sample images — not photos of Majestic's work. Real photos coming soon."
             : `${label} comparison`}
         </span>
-        <span className="font-medium text-gold-deep">Drag slider or use arrow keys</span>
+        <div className="flex items-center gap-1.5" role="group" aria-label="Comparison presets">
+          {[
+            { label: "Before", value: 100 },
+            { label: "Split", value: 50 },
+            { label: "After", value: 0 },
+          ].map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => setPos(preset.value)}
+              className="min-h-8 rounded-full border border-border bg-secondary/70 px-3 py-1 text-[0.7rem] font-semibold text-primary transition-colors hover:border-gold hover:bg-secondary"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </figcaption>
     </figure>
   );

@@ -81,6 +81,27 @@ describe("Majestic Cleaning Services App", () => {
     expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(1);
   });
 
+  it("marks page siblings inert while CookieBanner preferences dialog is open", () => {
+    const { container } = renderRoute("/");
+    const main = container.querySelector("main");
+    expect(main).not.toHaveAttribute("inert");
+
+    fireEvent.click(screen.getByRole("button", { name: /Manage cookie preferences/i }));
+    expect(main).toHaveAttribute("inert");
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(main).not.toHaveAttribute("inert");
+  });
+
+  it("renders a focusable error summary with field links on multi-field EstimateForm errors", () => {
+    renderRoute("/contact");
+    fireEvent.submit(screen.getByRole("form", { name: /Request your free estimate/i }));
+    const summary = screen.getByRole("alert");
+    expect(summary).toHaveAttribute("tabindex", "-1");
+    expect(summary).toHaveTextContent(/Please fix/i);
+    expect(screen.getByRole("link", { name: /Full Name/i })).toHaveAttribute("href", "#fullName");
+  });
+
   it("saves essential-only consent without enabling analytics", () => {
     saveConsent({ analytics: false, marketing: false });
     track("estimate_request", { service: "Carpet Cleaning" });

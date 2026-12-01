@@ -16,6 +16,15 @@ const field =
   "mt-1.5 block w-full rounded-md border border-input bg-background px-3.5 py-3 text-base text-primary placeholder:text-muted-foreground focus-visible:border-gold-deep focus-visible:outline-2 focus-visible:outline-gold/40";
 const labelCls = "text-sm font-semibold text-primary";
 
+const FIELD_LABELS: Record<string, string> = {
+  fullName: "Full Name",
+  phone: "Phone Number",
+  email: "Email Address",
+  zip: "ZIP Code",
+  service: "Service Needed",
+  preferredDate: "Preferred Date",
+};
+
 export function EstimateForm({ defaultService = "" }: { defaultService?: string }) {
   const [searchParams] = useSearchParams();
   const queryService = searchParams.get("service") ?? "";
@@ -32,6 +41,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const started = useRef(false);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!defaultService && matchedQueryService) {
@@ -93,7 +103,12 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         if (!errs[k]) errs[k] = issue.message;
       }
       setErrors(errs);
-      form.querySelector<HTMLElement>(`[name="${Object.keys(errs)[0] ?? ""}"]`)?.focus();
+      const keys = Object.keys(errs);
+      if (keys.length > 1) {
+        requestAnimationFrame(() => errorSummaryRef.current?.focus());
+      } else {
+        form.querySelector<HTMLElement>(`[name="${keys[0] ?? ""}"]`)?.focus();
+      }
       return;
     }
 
@@ -143,6 +158,8 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
   const aria = (k: string) =>
     errors[k] ? { "aria-invalid": true, "aria-describedby": `${k}-err` } : {};
 
+  const errorEntries = Object.entries(errors);
+
   return (
     <form
       noValidate
@@ -156,6 +173,35 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
       className="grid gap-5 rounded-lg border border-border bg-card p-6 sm:grid-cols-2 sm:p-8"
       aria-label="Request your free estimate"
     >
+      {errorEntries.length > 1 && (
+        <div
+          ref={errorSummaryRef}
+          role="alert"
+          tabIndex={-1}
+          aria-labelledby="estimate-error-summary-title"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm outline-none sm:col-span-2"
+        >
+          <p id="estimate-error-summary-title" className="font-semibold text-destructive">
+            Please fix {errorEntries.length} fields before submitting:
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {errorEntries.map(([k, msg]) => (
+              <li key={k}>
+                <a
+                  href={`#${k}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById(k)?.focus();
+                  }}
+                  className="font-medium text-primary underline underline-offset-2 hover:text-destructive"
+                >
+                  {FIELD_LABELS[k] ?? k}: {msg}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="absolute -left-[9999px]" aria-hidden>
         <label>
           Website
@@ -306,7 +352,11 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
             }}
           />
         </label>
-        {photoError && <p className="mt-1 text-sm text-destructive">{photoError}</p>}
+        {photoError && (
+          <p role="alert" className="mt-1 text-sm text-destructive">
+            {photoError}
+          </p>
+        )}
         {photos.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-3">
             {photos.map((p, i) => (
@@ -320,9 +370,9 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
                   type="button"
                   onClick={() => setPhotos(photos.filter((x) => x !== p))}
                   aria-label={`Remove photo ${i + 1}`}
-                  className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                  className="absolute -right-2 -top-2 flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs"
                 >
-                  <X className="size-3.5" />
+                  <X className="size-4" aria-hidden />
                 </button>
               </li>
             ))}
@@ -340,7 +390,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft disabled:opacity-70"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft disabled:opacity-70"
         >
           {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
           Request Your Free Estimate

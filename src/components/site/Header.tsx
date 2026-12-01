@@ -117,7 +117,7 @@ export function Header() {
                 aria-expanded={servicesOpen}
                 aria-controls="desktop-services-menu"
                 onClick={() => setServicesOpen((v) => !v)}
-                className="rounded-full py-1.5 pl-0.5 pr-2.5 text-ink/75 transition-colors hover:text-primary"
+                className="inline-flex min-h-8 min-w-7 items-center justify-center rounded-full px-1.5 py-1.5 text-ink/75 transition-colors hover:text-primary"
               >
                 <ChevronDown
                   className={cn(

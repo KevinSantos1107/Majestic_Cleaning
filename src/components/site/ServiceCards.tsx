@@ -2,18 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { services, type Service } from "@/data/services";
 import { cn } from "@/lib/utils";
-import { Reveal, type RevealVariant } from "./Reveal";
+import { Reveal } from "./Reveal";
 import { ServiceIcon } from "./ServiceIcon";
-
-const cardVariants: RevealVariant[] = [
-  "slide-left",
-  "slide-right",
-  "fade-up",
-  "scale-in",
-  "fade-up",
-  "slide-left",
-  "slide-right",
-];
 
 function getGridSpan(total: number, index: number): string {
   if (total !== 7) return "";
@@ -31,15 +21,11 @@ export function ServiceCards({ items = services }: { items?: Service[] }) {
     >
       {items.map((s, idx) => (
         <li key={s.slug} className={getGridSpan(items.length, idx)}>
-          <Reveal
-            variant={cardVariants[idx % cardVariants.length] ?? "fade-up"}
-            delay={(idx % 3) * 85}
-            className="h-full"
-          >
+          <Reveal variant="fade-up" delay={(idx % 3) * 60} className="h-full">
             <Link
               to={`/services/${s.slug}`}
               className={cn(
-                "group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-primary/15 bg-primary p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-gold sm:p-7",
+                "group relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-primary/15 bg-primary p-6 shadow-soft transition-colors duration-300 hover:border-gold sm:p-7",
                 isFullSet && idx <= 1
                   ? "min-h-[300px] sm:min-h-[340px]"
                   : "min-h-[270px] sm:min-h-[310px]",

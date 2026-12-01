@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cookie, SlidersHorizontal, X } from "lucide-react";
 import { CONSENT_EVENTS, getConsent, saveConsent } from "@/lib/consent";
@@ -8,6 +8,8 @@ export function CookieBanner() {
   const [customizing, setCustomizing] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const existing = getConsent();
@@ -29,6 +31,40 @@ export function CookieBanner() {
     window.addEventListener(CONSENT_EVENTS.OPEN, onOpen);
     return () => window.removeEventListener(CONSENT_EVENTS.OPEN, onOpen);
   }, []);
+
+  useEffect(() => {
+    if (!visible || !customizing) return;
+
+    const dialogEl = dialogRef.current;
+    if (!dialogEl) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const siblings = Array.from(dialogEl.parentElement?.children ?? []).filter(
+      (el): el is HTMLElement => el !== dialogEl && el instanceof HTMLElement,
+    );
+    const previouslyInert = siblings.map((el) => el.hasAttribute("inert"));
+    siblings.forEach((el) => el.setAttribute("inert", ""));
+
+    dialogEl.focus();
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setCustomizing(false);
+        if (getConsent()) setVisible(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      siblings.forEach((el, idx) => {
+        if (!previouslyInert[idx]) el.removeAttribute("inert");
+      });
+      previousFocusRef.current?.focus();
+    };
+  }, [visible, customizing]);
 
   if (!visible) return null;
 
@@ -52,10 +88,12 @@ export function CookieBanner() {
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={customizing ? -1 : undefined}
       role="dialog"
       aria-modal={customizing ? "true" : "false"}
       aria-labelledby="cookie-banner-title"
-      className="fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[22.5rem] md:w-[24rem]"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 outline-none sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[22.5rem] md:w-[24rem]"
     >
       <div className="rounded-xl border border-border/90 bg-background/96 p-3.5 shadow-[0_14px_34px_-14px_rgba(16,29,53,0.28)] backdrop-blur-md sm:p-4">
         <div className="flex items-start justify-between gap-2.5">
@@ -89,9 +127,9 @@ export function CookieBanner() {
                 setCustomizing(false);
               }}
               aria-label="Close cookie preferences"
-              className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-primary"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary"
             >
-              <X className="size-3.5" />
+              <X className="size-4" aria-hidden />
             </button>
           )}
         </div>
@@ -127,18 +165,18 @@ export function CookieBanner() {
           </div>
         )}
 
-        <div className="mt-3 flex items-center gap-1.5">
+        <div className="mt-3 flex items-center gap-2">
           <button
             type="button"
             onClick={acceptAll}
-            className="flex-1 rounded-lg bg-gold px-3 py-1.5 text-[0.72rem] font-semibold text-primary transition-colors hover:bg-gold/90 sm:text-xs"
+            className="min-h-11 flex-1 rounded-full bg-gold px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-gold/90"
           >
             Accept All
           </button>
           <button
             type="button"
             onClick={essentialOnly}
-            className="flex-1 rounded-lg border border-border px-2.5 py-1.5 text-[0.72rem] font-semibold text-primary transition-colors hover:bg-secondary sm:text-xs"
+            className="min-h-11 flex-1 rounded-full border border-border px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-secondary"
           >
             Essential
           </button>
@@ -148,15 +186,15 @@ export function CookieBanner() {
               onClick={() => setCustomizing(true)}
               aria-label="Manage cookie preferences"
               title="Manage preferences"
-              className="inline-flex items-center justify-center rounded-lg border border-border px-2.5 py-1.5 text-[0.72rem] font-medium text-ink transition-colors hover:bg-secondary hover:text-primary sm:text-xs"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-secondary hover:text-primary"
             >
-              <SlidersHorizontal className="size-3.5" aria-hidden />
+              <SlidersHorizontal className="size-4" aria-hidden />
             </button>
           ) : (
             <button
               type="button"
               onClick={savePreferences}
-              className="rounded-lg bg-primary px-3 py-1.5 text-[0.72rem] font-semibold text-primary-foreground transition-colors hover:bg-navy-soft sm:text-xs"
+              className="min-h-11 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
             >
               Save
             </button>

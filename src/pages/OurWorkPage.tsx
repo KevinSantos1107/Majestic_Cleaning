@@ -40,8 +40,9 @@ export function OurWorkPage() {
           <Reveal variant="slide-left" className="lg:col-span-5">
             <Heading
               eyebrow="Example Slider"
+              eyebrowMotif="plain"
               title="Before & After"
-              intro="Drag the slider or use the keyboard arrow keys to compare."
+              intro="Drag the slider, tap the preset buttons, or use the keyboard arrow keys to compare."
             />
           </Reveal>
           <Reveal variant="slide-right" className="lg:col-span-7">
@@ -53,7 +54,7 @@ export function OurWorkPage() {
           <Reveal variant="fade-up">
             <h2 className="text-2xl font-semibold sm:text-3xl">Browse by Service Category</h2>
             <div
-              className="mt-5 flex flex-wrap gap-2"
+              className="mt-5 flex flex-wrap gap-2.5"
               role="tablist"
               aria-label="Filter gallery by service"
             >
@@ -63,7 +64,7 @@ export function OurWorkPage() {
                 aria-selected={filter === "all"}
                 onClick={() => setFilter("all")}
                 className={cn(
-                  "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                  "min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors",
                   filter === "all"
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card text-ink hover:border-gold",
@@ -79,7 +80,7 @@ export function OurWorkPage() {
                   aria-selected={filter === s.slug}
                   onClick={() => setFilter(s.slug)}
                   className={cn(
-                    "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                    "min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors",
                     filter === s.slug
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-ink hover:border-gold",
