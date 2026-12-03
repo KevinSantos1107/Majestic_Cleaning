@@ -13,7 +13,7 @@ import {
 import hero from "@/assets/hero-living-room.jpg";
 import { company } from "@/data/company";
 import { faqs } from "@/data/faq";
-import { activeAreas } from "@/data/service-areas";
+import { activeAreas, featuredAreas } from "@/data/service-areas";
 import { services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
 import { getCanonicalUrl } from "@/lib/seo-utils";
@@ -149,7 +149,7 @@ export function HomePage() {
               addressRegion: company.region,
               addressCountry: "US",
             },
-            areaServed: activeAreas().map((a) => a.name),
+            areaServed: activeAreas().map((a) => `${a.name}, GA`),
             makesOffer: services.map((s) => ({
               "@type": "Offer",
               itemOffered: { "@type": "Service", name: s.name },
@@ -616,25 +616,29 @@ export function HomePage() {
                 eyebrow="Areas we serve"
                 eyebrowMotif="plain"
                 title="Proudly Serving Atlanta"
-                intro="Based in Atlanta, GA. Text us your ZIP code to confirm service availability in your neighborhood."
+                intro="Serving Atlanta and 30+ surrounding communities across North, Northwest, Northeast, Central & South Atlanta."
               />
-              <ul className="mt-6 flex flex-wrap gap-2.5">
-                {activeAreas().map((a) => (
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {featuredAreas().map((a) => (
                   <li
                     key={a.slug}
-                    className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-navy-soft/80 px-4 py-2 text-sm font-semibold text-primary-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-navy-soft/80 px-3.5 py-1.5 text-sm font-semibold text-primary-foreground"
                   >
-                    <MapPin className="size-4 text-gold" aria-hidden />
+                    <MapPin className="size-3.5 shrink-0 text-gold" aria-hidden />
                     {a.name}
                   </li>
                 ))}
+                <li className="inline-flex items-center rounded-full border border-primary-foreground/20 bg-primary/40 px-3.5 py-1.5 text-xs font-medium text-gold">
+                  +{Math.max(0, activeAreas().length - featuredAreas().length)} surrounding cities
+                </li>
               </ul>
               <div className="mt-8">
                 <Link
                   to="/areas-we-serve"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-gold/90"
                 >
-                  All service areas <ArrowRight className="size-4" aria-hidden />
+                  All {activeAreas().length} service areas{" "}
+                  <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>
             </div>

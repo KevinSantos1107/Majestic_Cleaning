@@ -50,10 +50,13 @@ describe("Majestic Cleaning Services App", () => {
     }
   });
 
-  it("renders About Us with the official story and Privacy Policy without Lovable", () => {
+  it("renders About Us with the official story, illustrative team photo, and Privacy Policy without Lovable", () => {
     const { container: aboutContainer } = renderRoute("/about-us");
     expect(aboutContainer.textContent).toContain("A Legacy of Care, A Commitment to Excellence");
     expect(aboutContainer.textContent).not.toMatch(/lovable/i);
+    expect(
+      screen.getByRole("img", { name: /Majestic Cleaning Services professionals/i }),
+    ).toBeInTheDocument();
 
     const { container: privacyContainer } = renderRoute("/privacy-policy");
     expect(privacyContainer.textContent).toContain(
@@ -367,6 +370,25 @@ describe("Majestic Cleaning Services App", () => {
     const firstTab = within(tablist).getByRole("tab", { name: /Carpet/i });
     fireEvent.keyDown(firstTab, { key: "ArrowRight" });
     expect(screen.getByText("02/07")).toBeInTheDocument();
+  });
+
+  it("renders regional service areas across 5 regions on Areas We Serve and flagship summary on Home", () => {
+    renderRoute("/");
+    expect(screen.getByRole("link", { name: /All 36 service areas/i })).toHaveAttribute(
+      "href",
+      "/areas-we-serve",
+    );
+    expect(screen.getByText(/\+30 surrounding cities/i)).toBeInTheDocument();
+
+    const { container: areasContainer } = renderRoute("/areas-we-serve");
+    expect(areasContainer.textContent).toContain("North Atlanta");
+    expect(areasContainer.textContent).toContain("Northwest Atlanta");
+    expect(areasContainer.textContent).toContain("Northeast Atlanta");
+    expect(areasContainer.textContent).toContain("Central & East Atlanta");
+    expect(areasContainer.textContent).toContain("South & West Atlanta");
+    expect(areasContainer.textContent).toContain("Alpharetta");
+    expect(areasContainer.textContent).toContain("Peachtree City");
+    expect(areasContainer.textContent).toContain("30 driving miles");
   });
 });
 

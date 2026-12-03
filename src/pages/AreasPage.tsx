@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { MapPin } from "lucide-react";
-import { activeAreas } from "@/data/service-areas";
+import { activeAreas, SERVICE_AREAS_STATEMENT, serviceRegions } from "@/data/service-areas";
 import { SeoHead } from "@/lib/seo";
 import { breadcrumbLd } from "@/lib/structured-data";
 import { useTactileTap } from "@/lib/use-tactile-tap";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
-import { Section } from "@/components/site/Section";
+import { Heading, Section } from "@/components/site/Section";
 import { SmsButton } from "@/components/site/SmsButton";
 
 const TRAVEL_FEES = [
@@ -20,44 +20,97 @@ const TRAVEL_FEES = [
 
 export function AreasPage() {
   const crumbs = [{ label: "Areas We Serve" }];
-  const areas = activeAreas();
+  const totalCities = activeAreas().length;
   const { triggerTap, isTapped } = useTactileTap();
+
   return (
     <>
       <SeoHead
         title="Areas We Serve | Majestic Cleaning Services Atlanta"
-        description="Majestic Cleaning Services proudly serves Atlanta, GA and surrounding communities. View our standard service area and extended service area travel fee policy."
+        description={`Majestic Cleaning Services proudly serves ${totalCities} cities across Greater Atlanta and surrounding communities. View all regions and our 30-mile travel fee policy.`}
         path="/areas-we-serve"
         schemas={[breadcrumbLd(crumbs, "/areas-we-serve")]}
       />
       <PageHero
         crumbs={crumbs}
-        eyebrow="Local service"
+        eyebrow="Greater Atlanta Coverage"
         title="Areas We Serve"
-        intro="Proudly serving Atlanta and surrounding communities. Extended service areas are available upon request. Contact us to confirm service availability and travel fees for your ZIP code."
+        intro={SERVICE_AREAS_STATEMENT}
       >
         <SmsButton location="areas_hero" />
       </PageHero>
+
       <Section>
-        <ul
-          className={
-            areas.length === 1 ? "grid max-w-md gap-4" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          }
-        >
-          {areas.map((a, idx) => {
-            const tapped = isTapped(`area-${a.slug}`);
+        <Reveal variant="fade-up">
+          <Heading
+            eyebrow={`${totalCities} Communities · 5 Regions`}
+            eyebrowMotif="plain"
+            title="Cities & Communities We Serve"
+            intro="Select your region below or text us your ZIP code to confirm scheduling availability for your home or business."
+          />
+        </Reveal>
+
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+          {serviceRegions.map((region, idx) => {
+            const activeCities = region.areas.filter((a) => a.active);
+            const tapped = isTapped(`region-${region.id}`);
+            const isSecondRowDesktop = idx >= 3;
+            const isLastOddTablet = idx === serviceRegions.length - 1;
+
             return (
-              <li key={a.slug}>
-                <Reveal variant={idx % 2 === 0 ? "slide-left" : "slide-right"}>
+              <li
+                key={region.id}
+                className={cn(
+                  "min-w-0",
+                  isSecondRowDesktop ? "lg:col-span-3" : "lg:col-span-2",
+                  isLastOddTablet && "sm:col-span-2 lg:col-span-3",
+                )}
+              >
+                <Reveal
+                  variant={idx % 2 === 0 ? "slide-left" : "slide-right"}
+                  delay={(idx % 3) * 60}
+                  className="h-full"
+                >
                   <div
-                    onClick={() => triggerTap(`area-${a.slug}`)}
+                    onClick={() => triggerTap(`region-${region.id}`)}
                     className={cn(
-                      "flex touch-manipulation items-center gap-3.5 rounded-r-lg border-l-2 border-gold px-5 py-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-secondary active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
-                      tapped ? "-translate-y-0.5 bg-secondary shadow-xs" : "bg-secondary/60",
+                      "flex h-full touch-manipulation flex-col rounded-2xl border bg-card p-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-gold hover:shadow-soft active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-6",
+                      tapped
+                        ? "-translate-y-0.5 border-gold shadow-soft"
+                        : "border-border/90 shadow-xs",
                     )}
                   >
-                    <MapPin className="size-5 shrink-0 text-gold-deep" aria-hidden />
-                    <span className="font-serif text-xl font-semibold text-primary">{a.name}</span>
+                    <div className="flex items-start justify-between gap-3 border-b border-border/70 pb-3.5">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-gold/30 bg-secondary text-gold-deep">
+                          <MapPin className="size-4" aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="font-serif text-xl font-semibold text-primary">
+                            {region.name}
+                          </h3>
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {activeCities.length} communities served
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <ul className="mt-4 flex flex-wrap gap-2">
+                      {activeCities.map((city) => (
+                        <li
+                          key={city.slug}
+                          className={cn(
+                            "rounded-full border px-3 py-1 text-xs font-medium sm:text-[0.8125rem]",
+                            city.featured
+                              ? "border-gold/55 bg-secondary font-semibold text-primary"
+                              : "border-border/80 bg-secondary/45 text-ink",
+                          )}
+                        >
+                          {city.name}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </Reveal>
               </li>
@@ -83,9 +136,8 @@ export function AreasPage() {
                 Extended Service Area Policy
               </h2>
               <p className="leading-relaxed text-ink">
-                Majestic Cleaning Services serves Atlanta, Georgia, and surrounding communities.
-                Appointments outside our standard service area may be available upon request. Travel
-                fees are based on one-way driving distance from our designated service base.
+                {SERVICE_AREAS_STATEMENT} Travel fees are calculated using one-way driving distance
+                from our designated service base.
               </p>
             </div>
 
