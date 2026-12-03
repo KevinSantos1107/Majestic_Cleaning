@@ -2,9 +2,12 @@ import { Star } from "lucide-react";
 import { reviews } from "@/data/reviews";
 import { socialLinks } from "@/data/social-links";
 import { track } from "@/lib/analytics";
+import { useTactileTap } from "@/lib/use-tactile-tap";
+import { cn } from "@/lib/utils";
 import { SmsButton } from "./SmsButton";
 
 export function ReviewsList() {
+  const { triggerTap, isTapped } = useTactileTap();
   if (reviews.length === 0) {
     return (
       <div className="border-l-2 border-gold pl-5 py-1 sm:pl-7">
@@ -35,34 +38,41 @@ export function ReviewsList() {
   return (
     <div>
       <ul className="grid gap-5 md:grid-cols-3">
-        {reviews.map((r) => (
-          <li
-            key={r.name + r.text.slice(0, 10)}
-            className="flex flex-col justify-between rounded-xl border border-border bg-card p-6 shadow-xs transition hover:border-gold/70 hover:shadow-soft"
-          >
-            <div>
-              <div
-                className="flex gap-0.5 text-gold-deep"
-                aria-label={`${r.rating} out of 5 stars`}
-              >
-                {Array.from({ length: r.rating }, (_, i) => (
-                  <Star key={i} className="size-4 fill-gold text-gold-deep" aria-hidden />
-                ))}
+        {reviews.map((r, idx) => {
+          const tapped = isTapped(`review-${idx}`);
+          return (
+            <li
+              key={r.name + r.text.slice(0, 10)}
+              onClick={() => triggerTap(`review-${idx}`)}
+              className={cn(
+                "flex touch-manipulation flex-col justify-between rounded-xl border bg-card p-6 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
+                tapped ? "-translate-y-0.5 border-gold shadow-soft" : "border-border shadow-xs",
+              )}
+            >
+              <div>
+                <div
+                  className="flex gap-0.5 text-gold-deep"
+                  aria-label={`${r.rating} out of 5 stars`}
+                >
+                  {Array.from({ length: r.rating }, (_, i) => (
+                    <Star key={i} className="size-4 fill-gold text-gold-deep" aria-hidden />
+                  ))}
+                </div>
+                <blockquote className="mt-4 leading-relaxed text-ink">
+                  &ldquo;{r.text}&rdquo;
+                </blockquote>
               </div>
-              <blockquote className="mt-4 leading-relaxed text-ink">
-                &ldquo;{r.text}&rdquo;
-              </blockquote>
-            </div>
-            <p className="mt-5 border-t border-border pt-4 text-sm font-semibold text-primary">
-              {r.name}
-              <span className="font-normal text-muted-foreground">
-                {" "}
-                · {r.source}
-                {r.date ? ` · ${r.date}` : ""}
-              </span>
-            </p>
-          </li>
-        ))}
+              <p className="mt-5 border-t border-border pt-4 text-sm font-semibold text-primary">
+                {r.name}
+                <span className="font-normal text-muted-foreground">
+                  {" "}
+                  · {r.source}
+                  {r.date ? ` · ${r.date}` : ""}
+                </span>
+              </p>
+            </li>
+          );
+        })}
       </ul>
       <div className="mt-8 flex flex-wrap gap-3">
         {socialLinks.googleBusinessUrl && (

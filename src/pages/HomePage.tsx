@@ -17,10 +17,12 @@ import { activeAreas } from "@/data/service-areas";
 import { services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
 import { getCanonicalUrl } from "@/lib/seo-utils";
-import { BeforeAfter } from "@/components/site/BeforeAfter";
+import { useTactileTap } from "@/lib/use-tactile-tap";
+import { cn } from "@/lib/utils";
 import { Credibility } from "@/components/site/Credibility";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
+import { HomeBeforeAfter } from "@/components/site/HomeBeforeAfter";
 import { Reveal } from "@/components/site/Reveal";
 import { ResponsiveImage } from "@/components/site/ResponsiveImage";
 import { ReviewsList } from "@/components/site/Reviews";
@@ -55,6 +57,7 @@ const why = [
 export function HomePage() {
   const heroSectionRef = useRef<HTMLElement>(null);
   const heroBgRef = useRef<HTMLImageElement>(null);
+  const { triggerTap, isTapped } = useTactileTap();
 
   useEffect(() => {
     const heroEl = heroSectionRef.current;
@@ -421,26 +424,26 @@ export function HomePage() {
       </Section>
 
       <Section>
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal variant="slide-left" className="lg:col-span-5">
+        <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+          <Reveal variant="slide-left" className="min-w-0 lg:col-span-5">
             <Heading
               eyebrow="Before & After"
               eyebrowMotif="plain"
               title="See the Difference"
               intro="Drag the slider to compare how thorough care transforms a room. We'll be sharing photos from real Majestic jobs here soon."
             />
-            <div className="mt-8 flex flex-wrap gap-3">
-              <SmsButton location="before_after" />
+            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+              <SmsButton location="before_after" className="w-full sm:w-auto" />
               <Link
                 to="/our-work"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:w-auto"
               >
                 Explore Our Work <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
           </Reveal>
-          <Reveal variant="slide-right" className="lg:col-span-7">
-            <BeforeAfter />
+          <Reveal variant="slide-right" className="min-w-0 lg:col-span-7">
+            <HomeBeforeAfter />
           </Reveal>
         </div>
       </Section>
@@ -451,7 +454,7 @@ export function HomePage() {
           id="why-choose-majestic"
           className="grid scroll-mt-24 items-start gap-10 lg:grid-cols-12 lg:gap-14"
         >
-          <Reveal variant="fade-up" className="lg:col-span-5">
+          <Reveal variant="fade-up" className="min-w-0 lg:col-span-5">
             <Heading
               light
               eyebrow="Our standard"
@@ -478,20 +481,41 @@ export function HomePage() {
             </div>
           </Reveal>
 
-          <ul className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+          <ul className="grid min-w-0 gap-5 sm:grid-cols-2 lg:col-span-7">
             {why.map((w, idx) => {
               const Icon = w.icon;
+              const tapped = isTapped(idx);
               return (
                 <li key={w.t}>
-                  <div className="group flex h-full w-full flex-col justify-between rounded-xl border border-primary-foreground/12 bg-navy-soft/55 p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
+                  <div
+                    onClick={() => triggerTap(idx)}
+                    className={cn(
+                      "group flex h-full w-full touch-manipulation flex-col justify-between rounded-xl border p-6 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-gold/60 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-7",
+                      tapped
+                        ? "-translate-y-1 border-gold bg-navy-soft/90 shadow-[0_14px_34px_-16px_rgba(216,191,143,0.34)]"
+                        : "border-primary-foreground/12 bg-navy-soft/55",
+                    )}
+                  >
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="flex size-10 items-center justify-center rounded-lg border border-gold/30 bg-primary/60 text-gold transition-all duration-300 group-hover:scale-105 group-hover:border-gold/60">
+                        <span
+                          className={cn(
+                            "flex size-10 items-center justify-center rounded-lg border transition-all duration-300",
+                            tapped
+                              ? "scale-110 -rotate-6 border-gold bg-gold text-primary"
+                              : "border-gold/30 bg-primary/60 text-gold group-hover:scale-105 group-hover:border-gold/60 group-hover:bg-gold group-hover:text-primary",
+                          )}
+                        >
                           <Icon className="size-5" aria-hidden />
                         </span>
                         <span
                           aria-hidden
-                          className="text-[0.68rem] font-semibold tabular-nums tracking-widest text-primary-foreground/35"
+                          className={cn(
+                            "text-[0.68rem] font-semibold tabular-nums tracking-widest transition-colors",
+                            tapped
+                              ? "text-gold"
+                              : "text-primary-foreground/35 group-hover:text-gold",
+                          )}
                         >
                           0{idx + 1}
                         </span>
@@ -507,7 +531,12 @@ export function HomePage() {
                       aria-hidden
                       className="mt-5 h-0.5 w-full overflow-hidden rounded-full bg-primary-foreground/12"
                     >
-                      <div className="h-full w-0 rounded-full bg-gold transition-all duration-500 ease-out group-hover:w-1/2" />
+                      <div
+                        className={cn(
+                          "h-full rounded-full bg-gold transition-all duration-500 ease-out",
+                          tapped ? "w-full" : "w-0 group-hover:w-1/2",
+                        )}
+                      />
                     </div>
                   </div>
                 </li>
@@ -519,7 +548,7 @@ export function HomePage() {
 
       <Section tone="off">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
-          <Reveal variant="fade-up" className="lg:col-span-6">
+          <Reveal variant="fade-up" className="min-w-0 lg:col-span-6">
             <Heading
               eyebrow="Our work"
               eyebrowMotif="plain"
@@ -564,7 +593,7 @@ export function HomePage() {
             </div>
           </Reveal>
 
-          <Reveal variant="fade-up" className="lg:col-span-6">
+          <Reveal variant="fade-up" className="min-w-0 lg:col-span-6">
             <Heading
               eyebrow="Reviews"
               eyebrowMotif="plain"
@@ -580,7 +609,7 @@ export function HomePage() {
 
       <Section>
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
-          <Reveal variant="fade-up" className="lg:col-span-5">
+          <Reveal variant="fade-up" className="min-w-0 lg:col-span-5">
             <div className="majestic-animated-gradient rounded-2xl border border-gold/25 p-6 text-primary-foreground shadow-soft sm:p-8">
               <Heading
                 light
@@ -611,7 +640,7 @@ export function HomePage() {
             </div>
           </Reveal>
 
-          <Reveal variant="fade-up" className="lg:col-span-7">
+          <Reveal variant="fade-up" className="min-w-0 lg:col-span-7">
             <Heading eyebrow="FAQ" eyebrowMotif="plain" title="Common Questions" />
             <div className="mt-6">
               <FaqAccordion items={faqs.slice(0, 4)} />

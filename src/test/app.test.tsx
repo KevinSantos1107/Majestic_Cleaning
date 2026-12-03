@@ -74,12 +74,17 @@ describe("Majestic Cleaning Services App", () => {
     }
   });
 
-  it("shows CookieBanner until consent is chosen and gates analytics tracking", () => {
+  it("hides CookieBanner on initial hero landing, reveals it on scroll, and gates analytics tracking", () => {
+    Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
     renderRoute("/");
-    expect(screen.getByText(/Cookies & Privacy/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Cookies & Privacy/i)).not.toBeInTheDocument();
 
     track("sms_click", { location: "hero" });
     expect((window as unknown as { dataLayer?: unknown[] }).dataLayer).toHaveLength(0);
+
+    Object.defineProperty(window, "scrollY", { value: 220, writable: true, configurable: true });
+    fireEvent.scroll(window);
+    expect(screen.getByText(/Cookies & Privacy/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Accept All/i }));
     expect(screen.queryByText(/Cookies & Privacy/i)).not.toBeInTheDocument();
@@ -99,6 +104,7 @@ describe("Majestic Cleaning Services App", () => {
   });
 
   it("marks page siblings inert while CookieBanner preferences dialog is open", () => {
+    Object.defineProperty(window, "scrollY", { value: 220, writable: true, configurable: true });
     const { container } = renderRoute("/");
     const main = container.querySelector("main");
     expect(main).not.toHaveAttribute("inert");
@@ -108,6 +114,34 @@ describe("Majestic Cleaning Services App", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(main).not.toHaveAttribute("inert");
+  });
+
+  it("lets visitors switch between all 7 service Before & After comparisons on Home without preset buttons", () => {
+    renderRoute("/");
+    const tablist = screen.getByRole("tablist", { name: /Select service before and after/i });
+    const tabs = within(tablist).getAllByRole("tab");
+    expect(tabs).toHaveLength(services.length);
+    expect(screen.queryByRole("group", { name: /Comparison presets/i })).not.toBeInTheDocument();
+
+    expect(screen.getByText("01/07")).toBeInTheDocument();
+    fireEvent.click(within(tablist).getByRole("tab", { name: /Upholstery/i }));
+    expect(screen.getByText("02/07")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View service/i })).toHaveAttribute(
+      "href",
+      "/services/upholstery-cleaning",
+    );
+  });
+
+  it("filters Our Work gallery via the compact ServicePillBar", () => {
+    renderRoute("/our-work");
+    const main = within(screen.getByRole("main"));
+    const tablist = main.getByRole("tablist", { name: /Filter gallery by service/i });
+    expect(within(tablist).getAllByRole("tab")).toHaveLength(services.length + 1);
+    fireEvent.click(within(tablist).getByRole("tab", { name: /Deep/i }));
+    expect(main.getByRole("heading", { level: 3, name: /Deep Cleaning/i })).toBeInTheDocument();
+    expect(
+      main.queryByRole("heading", { level: 3, name: /Commercial Cleaning/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders a focusable error summary with field links on multi-field EstimateForm errors", () => {

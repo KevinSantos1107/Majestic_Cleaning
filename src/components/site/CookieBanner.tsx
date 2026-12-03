@@ -1,24 +1,38 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Cookie, SlidersHorizontal, X } from "lucide-react";
 import { CONSENT_EVENTS, getConsent, saveConsent } from "@/lib/consent";
+
+const SCROLL_REVEAL_THRESHOLD = 120;
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
   const [customizing, setCustomizing] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const { pathname } = useLocation();
+  const initialPathRef = useRef(pathname);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const existing = getConsent();
-    if (!existing) {
-      setVisible(true);
-    } else {
+    if (existing) {
       setAnalytics(existing.analytics);
       setMarketing(existing.marketing);
     }
+
+    const revealIfUnconsented = () => {
+      if (!getConsent()) {
+        setVisible(true);
+      }
+    };
+
+    const onScroll = () => {
+      if (window.scrollY > SCROLL_REVEAL_THRESHOLD) {
+        revealIfUnconsented();
+      }
+    };
 
     const onOpen = () => {
       const current = getConsent();
@@ -28,9 +42,23 @@ export function CookieBanner() {
       setVisible(true);
     };
 
+    if (!existing && window.scrollY > SCROLL_REVEAL_THRESHOLD) {
+      setVisible(true);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener(CONSENT_EVENTS.OPEN, onOpen);
-    return () => window.removeEventListener(CONSENT_EVENTS.OPEN, onOpen);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener(CONSENT_EVENTS.OPEN, onOpen);
+    };
   }, []);
+
+  useEffect(() => {
+    if (pathname !== initialPathRef.current && !getConsent()) {
+      setVisible(true);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (!visible || !customizing) return;
@@ -93,7 +121,7 @@ export function CookieBanner() {
       role="dialog"
       aria-modal={customizing ? "true" : "false"}
       aria-labelledby="cookie-banner-title"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 outline-none sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[22.5rem] md:w-[24rem]"
+      className="animate-page-enter fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 outline-none sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[22.5rem] md:w-[24rem]"
     >
       <div className="rounded-xl border border-border/90 bg-background/96 p-3.5 shadow-[0_14px_34px_-14px_rgba(16,29,53,0.28)] backdrop-blur-md sm:p-4">
         <div className="flex items-start justify-between gap-2.5">

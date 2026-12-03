@@ -1,6 +1,8 @@
 import { company } from "@/data/company";
 import { SeoHead } from "@/lib/seo";
 import { breadcrumbLd } from "@/lib/structured-data";
+import { useTactileTap } from "@/lib/use-tactile-tap";
+import { cn } from "@/lib/utils";
 import { Credibility } from "@/components/site/Credibility";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
@@ -10,6 +12,7 @@ import { SmsButton } from "@/components/site/SmsButton";
 
 export function AboutPage() {
   const crumbs = [{ label: "About Us" }];
+  const { triggerTap, isTapped } = useTactileTap();
   return (
     <>
       <SeoHead
@@ -56,7 +59,15 @@ export function AboutPage() {
           </Reveal>
 
           <Reveal variant="slide-right" className="lg:col-span-4">
-            <aside className="rounded-2xl border border-gold/40 bg-secondary p-6 shadow-xs sm:p-8">
+            <aside
+              onClick={() => triggerTap("about-years")}
+              className={cn(
+                "touch-manipulation rounded-2xl border bg-secondary p-6 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-gold hover:shadow-soft active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-8",
+                isTapped("about-years")
+                  ? "-translate-y-0.5 border-gold shadow-soft"
+                  : "border-gold/40 shadow-xs",
+              )}
+            >
               <p className="font-serif text-5xl font-semibold text-primary">6</p>
               <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-gold-deep">
                 Years in Greater Atlanta

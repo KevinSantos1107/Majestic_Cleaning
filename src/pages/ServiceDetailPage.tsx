@@ -4,6 +4,8 @@ import { company } from "@/data/company";
 import { getService, services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
 import { breadcrumbLd, faqLd } from "@/lib/structured-data";
+import { useTactileTap } from "@/lib/use-tactile-tap";
+import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
@@ -17,6 +19,7 @@ import { NotFoundPage } from "./NotFoundPage";
 export function ServiceDetailPage() {
   const { slug = "" } = useParams();
   const s = getService(slug);
+  const { triggerTap, isTapped } = useTactileTap();
   if (!s) return <NotFoundPage />;
 
   const path = `/services/${s.slug}`;
@@ -109,8 +112,16 @@ export function ServiceDetailPage() {
 
       <Section>
         <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-          <Reveal variant="slide-left">
-            <div className="h-full rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
+          <Reveal variant="slide-left" className="min-w-0">
+            <div
+              onClick={() => triggerTap("included")}
+              className={cn(
+                "h-full touch-manipulation rounded-2xl border bg-card p-6 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-8",
+                isTapped("included")
+                  ? "-translate-y-0.5 border-gold shadow-soft"
+                  : "border-border shadow-xs",
+              )}
+            >
               <Heading eyebrow="What's included" title={`Your ${s.name} visit`} />
               <ul className="mt-7 space-y-4">
                 {s.included.map((i) => (
@@ -130,18 +141,28 @@ export function ServiceDetailPage() {
             </div>
           </Reveal>
 
-          <Reveal variant="slide-right">
+          <Reveal variant="slide-right" className="min-w-0">
             <div className="border-l-2 border-gold pl-5 sm:pl-7">
               <Heading eyebrow="Benefits" eyebrowMotif="plain" title="Why it's worth it" />
               <ul className="mt-7 divide-y divide-border border-y border-border">
-                {s.benefits.map((b, idx) => (
-                  <li key={b} className="flex items-baseline gap-4 py-4 sm:py-5">
-                    <span className="font-serif text-lg italic text-gold-deep">0{idx + 1}</span>
-                    <span className="font-serif text-lg font-medium text-primary sm:text-xl">
-                      {b}
-                    </span>
-                  </li>
-                ))}
+                {s.benefits.map((b, idx) => {
+                  const tapped = isTapped(`benefit-${idx}`);
+                  return (
+                    <li
+                      key={b}
+                      onClick={() => triggerTap(`benefit-${idx}`)}
+                      className={cn(
+                        "flex touch-manipulation items-baseline gap-4 rounded-r-lg px-2 py-4 transition-all duration-300 hover:bg-secondary/60 active:scale-[0.99] motion-reduce:transition-none sm:py-5",
+                        tapped && "translate-x-1 bg-secondary/70",
+                      )}
+                    >
+                      <span className="font-serif text-lg italic text-gold-deep">0{idx + 1}</span>
+                      <span className="font-serif text-lg font-medium text-primary sm:text-xl">
+                        {b}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </Reveal>
@@ -150,7 +171,7 @@ export function ServiceDetailPage() {
 
       <Section tone="off">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal variant="slide-left" className="lg:col-span-5">
+          <Reveal variant="slide-left" className="min-w-0 lg:col-span-5">
             <Heading
               eyebrow="Before & After"
               eyebrowMotif="plain"
@@ -166,8 +187,15 @@ export function ServiceDetailPage() {
               variant="navy"
             />
           </Reveal>
-          <Reveal variant="slide-right" className="lg:col-span-7">
-            <BeforeAfter label={s.name} beforeAlt={s.beforeAlt} afterAlt={s.afterAlt} />
+          <Reveal variant="slide-right" className="min-w-0 lg:col-span-7">
+            <BeforeAfter
+              label={s.name}
+              beforeSrc={s.beforeImage}
+              afterSrc={s.afterImage}
+              beforeAlt={s.beforeAlt}
+              afterAlt={s.afterAlt}
+              sample={!s.beforeImage || !s.afterImage}
+            />
           </Reveal>
         </div>
       </Section>

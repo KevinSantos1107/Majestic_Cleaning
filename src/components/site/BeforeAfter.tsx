@@ -1,30 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import before from "@/assets/sample-carpet-before.jpg";
 import after from "@/assets/sample-carpet-after.jpg";
 
 /** Uses illustrative sample images until the client sends real job photos. */
 export function BeforeAfter({
-  beforeSrc = before,
-  afterSrc = after,
+  beforeSrc,
+  afterSrc,
   label = "Carpet cleaning",
   beforeAlt,
   afterAlt,
   sample = true,
 }: {
-  beforeSrc?: string;
-  afterSrc?: string;
+  beforeSrc?: string | undefined;
+  afterSrc?: string | undefined;
   label?: string;
   beforeAlt?: string | undefined;
   afterAlt?: string | undefined;
   sample?: boolean;
 }) {
   const [pos, setPos] = useState(50);
+
+  useEffect(() => {
+    setPos(50);
+  }, [beforeSrc, afterSrc, label]);
+
+  const resolvedBefore = beforeSrc ?? before;
+  const resolvedAfter = afterSrc ?? after;
+
   return (
-    <figure>
+    <figure className="w-full min-w-0">
       <div className="relative aspect-[3/2] w-full select-none overflow-hidden rounded-xl border border-border/70">
         <img
-          src={afterSrc}
+          src={resolvedAfter}
           alt={afterAlt ?? `${label} — after`}
           width={1200}
           height={800}
@@ -33,7 +41,7 @@ export function BeforeAfter({
         />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           <img
-            src={beforeSrc}
+            src={resolvedBefore}
             alt={beforeAlt ?? `${label} — before`}
             width={1200}
             height={800}
@@ -69,28 +77,10 @@ export function BeforeAfter({
         />
       </div>
 
-      <figcaption className="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 pt-3 text-xs text-muted-foreground">
-        <span>
-          {sample
-            ? "Illustrative sample images — not photos of Majestic's work. Real photos coming soon."
-            : `${label} comparison`}
-        </span>
-        <div className="flex items-center gap-1.5" role="group" aria-label="Comparison presets">
-          {[
-            { label: "Before", value: 100 },
-            { label: "Split", value: 50 },
-            { label: "After", value: 0 },
-          ].map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              onClick={() => setPos(preset.value)}
-              className="min-h-8 rounded-full border border-border bg-secondary/70 px-3 py-1 text-[0.7rem] font-semibold text-primary transition-colors hover:border-gold hover:bg-secondary"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
+      <figcaption className="px-2 pb-1 pt-3 text-xs text-muted-foreground">
+        {sample
+          ? "Illustrative sample images — not photos of Majestic's work. Real photos coming soon."
+          : `${label} comparison`}
       </figcaption>
     </figure>
   );

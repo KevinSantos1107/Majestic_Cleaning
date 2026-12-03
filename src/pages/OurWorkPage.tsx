@@ -1,15 +1,23 @@
 import { useState } from "react";
 import { ImageIcon } from "lucide-react";
 import { Link } from "react-router-dom";
-import { services } from "@/data/services";
+import { SERVICE_SHORT_LABELS, services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { breadcrumbLd } from "@/lib/structured-data";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
 import { Heading, PendingNote, Section } from "@/components/site/Section";
+import { ServicePillBar } from "@/components/site/ServicePillBar";
+
+const FILTER_ITEMS = [
+  { id: "all", label: "All Services" },
+  ...services.map((s) => ({
+    id: s.slug,
+    label: SERVICE_SHORT_LABELS[s.slug] ?? s.name,
+  })),
+];
 
 export function OurWorkPage() {
   const [filter, setFilter] = useState<string>("all");
@@ -38,59 +46,29 @@ export function OurWorkPage() {
         </PendingNote>
 
         <div className="mt-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal variant="slide-left" className="lg:col-span-5">
+          <Reveal variant="slide-left" className="min-w-0 lg:col-span-5">
             <Heading
               eyebrow="Example Slider"
               eyebrowMotif="plain"
               title="Before & After"
-              intro="Drag the slider, tap the preset buttons, or use the keyboard arrow keys to compare."
+              intro="Drag the slider or use the keyboard arrow keys to compare."
             />
           </Reveal>
-          <Reveal variant="slide-right" className="lg:col-span-7">
+          <Reveal variant="slide-right" className="min-w-0 lg:col-span-7">
             <BeforeAfter />
           </Reveal>
         </div>
 
         <div className="mt-16 border-t border-border pt-12">
-          <Reveal variant="fade-up">
+          <Reveal variant="fade-up" className="min-w-0">
             <h2 className="text-2xl font-semibold sm:text-3xl">Browse by Service Category</h2>
-            <div
-              className="mt-5 flex flex-wrap gap-2.5"
-              role="tablist"
-              aria-label="Filter gallery by service"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === "all"}
-                onClick={() => setFilter("all")}
-                className={cn(
-                  "min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors",
-                  filter === "all"
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-ink hover:border-gold",
-                )}
-              >
-                All Services
-              </button>
-              {services.map((s) => (
-                <button
-                  key={s.slug}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === s.slug}
-                  onClick={() => setFilter(s.slug)}
-                  className={cn(
-                    "min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors",
-                    filter === s.slug
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card text-ink hover:border-gold",
-                  )}
-                >
-                  {s.name}
-                </button>
-              ))}
-            </div>
+            <ServicePillBar
+              items={FILTER_ITEMS}
+              activeId={filter}
+              onSelect={setFilter}
+              ariaLabel="Filter gallery by service"
+              className="mt-5 max-w-full lg:w-fit"
+            />
           </Reveal>
 
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

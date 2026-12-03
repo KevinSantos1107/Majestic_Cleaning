@@ -84,6 +84,7 @@
     -webkit-font-smoothing: antialiased;
     cursor: default;
     caret-color: transparent;
+    touch-action: manipulation;
   }
 
   input,

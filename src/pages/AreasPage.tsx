@@ -3,6 +3,8 @@ import { MapPin } from "lucide-react";
 import { activeAreas } from "@/data/service-areas";
 import { SeoHead } from "@/lib/seo";
 import { breadcrumbLd } from "@/lib/structured-data";
+import { useTactileTap } from "@/lib/use-tactile-tap";
+import { cn } from "@/lib/utils";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
@@ -19,6 +21,7 @@ const TRAVEL_FEES = [
 export function AreasPage() {
   const crumbs = [{ label: "Areas We Serve" }];
   const areas = activeAreas();
+  const { triggerTap, isTapped } = useTactileTap();
   return (
     <>
       <SeoHead
@@ -41,20 +44,37 @@ export function AreasPage() {
             areas.length === 1 ? "grid max-w-md gap-4" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
           }
         >
-          {areas.map((a, idx) => (
-            <li key={a.slug}>
-              <Reveal variant={idx % 2 === 0 ? "slide-left" : "slide-right"}>
-                <div className="flex touch-manipulation items-center gap-3.5 rounded-r-lg border-l-2 border-gold bg-secondary/60 px-5 py-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-secondary active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100">
-                  <MapPin className="size-5 shrink-0 text-gold-deep" aria-hidden />
-                  <span className="font-serif text-xl font-semibold text-primary">{a.name}</span>
-                </div>
-              </Reveal>
-            </li>
-          ))}
+          {areas.map((a, idx) => {
+            const tapped = isTapped(`area-${a.slug}`);
+            return (
+              <li key={a.slug}>
+                <Reveal variant={idx % 2 === 0 ? "slide-left" : "slide-right"}>
+                  <div
+                    onClick={() => triggerTap(`area-${a.slug}`)}
+                    className={cn(
+                      "flex touch-manipulation items-center gap-3.5 rounded-r-lg border-l-2 border-gold px-5 py-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-secondary active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
+                      tapped ? "-translate-y-0.5 bg-secondary shadow-xs" : "bg-secondary/60",
+                    )}
+                  >
+                    <MapPin className="size-5 shrink-0 text-gold-deep" aria-hidden />
+                    <span className="font-serif text-xl font-semibold text-primary">{a.name}</span>
+                  </div>
+                </Reveal>
+              </li>
+            );
+          })}
         </ul>
 
         <Reveal variant="fade-up" className="mt-12 max-w-3xl">
-          <div className="space-y-5 rounded-xl border border-border bg-secondary/40 p-6 sm:p-8">
+          <div
+            onClick={() => triggerTap("policy")}
+            className={cn(
+              "space-y-5 rounded-xl border p-6 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] touch-manipulation hover:border-gold/70 active:scale-[0.995] motion-reduce:transition-none sm:p-8",
+              isTapped("policy")
+                ? "border-gold bg-secondary/70 shadow-xs"
+                : "border-border bg-secondary/40",
+            )}
+          >
             <div className="space-y-2">
               <p className="text-xs font-semibold tracking-widest text-gold-deep uppercase">
                 Serving Greater Atlanta &amp; Beyond

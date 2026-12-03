@@ -17,6 +17,8 @@ export type Service = {
   benefits: string[];
   beforeAlt?: string;
   afterAlt?: string;
+  beforeImage?: string;
+  afterImage?: string;
   beforeAfterIntro?: string;
   gallery?: { src: string; alt: string }[];
   ctaTitle?: string;
@@ -405,5 +407,15 @@ export const services: Service[] = [
     provisional: false,
   },
 ];
+
+export const SERVICE_SHORT_LABELS: Record<string, string> = {
+  "carpet-cleaning": "Carpet",
+  "upholstery-cleaning": "Upholstery",
+  "regular-house-cleaning": "House",
+  "deep-cleaning": "Deep",
+  "move-in-move-out-cleaning": "Move-In / Out",
+  "post-construction-cleaning": "Post-Construction",
+  "commercial-cleaning": "Commercial",
+};
 
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
