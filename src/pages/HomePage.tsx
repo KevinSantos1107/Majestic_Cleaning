@@ -162,7 +162,7 @@ export function HomePage() {
       <section
         ref={heroSectionRef}
         id="hero-section"
-        className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary max-md:min-h-[max(calc(100svh-4.5rem),36.5rem)] md:max-lg:min-h-[min(calc(100svh-4.5rem),44rem)]"
+        className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between overflow-hidden bg-primary"
       >
         <div
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(216,191,143,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(27,45,79,0.9),transparent_60%)]"
@@ -186,20 +186,20 @@ export function HomePage() {
           aria-hidden
         />
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-10 max-md:items-end max-md:pt-[clamp(4.5rem,18svh,12rem)] max-md:pb-3 sm:px-6 md:py-10 lg:py-12">
-          <div className="grid w-full items-center gap-7 md:grid-cols-12 md:gap-8 lg:gap-12">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 py-8 max-md:items-end max-md:pt-[clamp(2.25rem,9svh,7.5rem)] max-md:pb-2 sm:px-6 md:py-8 lg:py-10">
+          <div className="grid w-full items-center gap-6 md:grid-cols-12 md:gap-8 lg:gap-12">
             <div className="max-md:min-w-0 md:col-span-7">
               <div
                 data-hero-stagger
-                className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold backdrop-blur-xs max-md:border-gold/45 max-md:bg-primary/65 max-md:px-3 max-md:py-1 max-md:text-[0.65rem] max-md:backdrop-blur-md sm:text-xs"
+                className="inline-flex max-w-full items-center gap-2 rounded-full border border-gold/40 bg-navy-soft/80 px-3.5 py-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold backdrop-blur-xs max-md:border-gold/45 max-md:bg-primary/65 max-md:px-2.5 max-md:py-1 max-md:text-[0.6rem] max-md:tracking-[0.14em] max-md:backdrop-blur-md sm:text-xs"
               >
-                <span className="size-1.5 rounded-full bg-gold" aria-hidden />
-                {company.slogan}
+                <span className="size-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
+                <span className="truncate">{company.slogan}</span>
               </div>
 
               <h1
                 data-hero-stagger
-                className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground max-md:mt-[clamp(0.75rem,2svh,1.25rem)] max-md:text-[2rem] max-md:leading-[1.1] sm:text-5xl lg:text-[3.25rem] xl:text-[3.7rem]"
+                className="mt-5 font-serif text-[2.1rem] font-medium leading-[1.12] tracking-[-0.02em] text-primary-foreground max-md:mt-[clamp(0.45rem,1.5svh,1.25rem)] max-md:text-[clamp(1.55rem,4.3svh,2.2rem)] max-md:leading-[1.1] sm:text-5xl md:text-[clamp(2.2rem,4.6svh,3rem)] lg:text-[clamp(2.75rem,5.2svh,3.4rem)] xl:text-[3.7rem]"
               >
                 Professional Carpet, Upholstery &amp; Home Cleaning in{" "}
                 <span className="font-normal italic text-gold max-md:drop-shadow-[0_1px_12px_rgba(216,191,143,0.28)]">
@@ -209,7 +209,7 @@ export function HomePage() {
 
               <p
                 data-hero-stagger
-                className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85 max-md:mt-[clamp(0.625rem,1.6svh,1rem)] max-md:text-[0.9375rem] max-md:leading-[1.55] sm:mt-5 lg:text-[1.0625rem]"
+                className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85 max-md:mt-[clamp(0.4rem,1.2svh,1rem)] max-md:text-[clamp(0.8125rem,2.1svh,0.95rem)] max-md:leading-[1.45] sm:mt-5 lg:text-[1.0625rem]"
               >
                 Six years of trusted professional cleaning. Now offering even more. Experience
                 reliable, detail-oriented cleaning for homes and businesses throughout Greater
@@ -218,21 +218,21 @@ export function HomePage() {
 
               <div
                 data-hero-stagger
-                className="mt-7 flex flex-col gap-3 max-md:mt-[clamp(1rem,2.6svh,1.625rem)] max-md:gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center"
+                className="mt-7 flex flex-col gap-3 max-md:mt-[clamp(0.65rem,2svh,1.5rem)] max-md:gap-2 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center"
               >
                 <SmsButton
                   location="hero"
-                  className="rounded-full px-7 py-3.5 text-sm shadow-soft transition-transform duration-200 hover:-translate-y-0.5 max-md:min-h-12 max-md:w-full max-md:text-[0.9375rem] max-md:shadow-[0_10px_28px_-6px_rgba(216,191,143,0.45)] sm:text-base"
+                  className="rounded-full px-7 py-3.5 text-sm shadow-soft transition-transform duration-200 hover:-translate-y-0.5 max-md:min-h-11 max-md:w-full max-md:py-2.5 max-md:text-[0.9rem] max-md:shadow-[0_10px_28px_-6px_rgba(216,191,143,0.45)] sm:text-base"
                 />
                 <Link
                   to="/services"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-foreground/35 bg-navy-soft/50 px-6 py-3.5 text-sm font-semibold text-primary-foreground backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:bg-primary-foreground/10 max-md:min-h-11 max-md:w-full max-md:border-primary-foreground/20 max-md:bg-transparent max-md:py-2.5 max-md:font-medium max-md:text-primary-foreground/85 max-md:backdrop-blur-none sm:text-base"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-foreground/35 bg-navy-soft/50 px-6 py-3.5 text-sm font-semibold text-primary-foreground backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:bg-primary-foreground/10 max-md:min-h-10 max-md:w-full max-md:border-primary-foreground/20 max-md:bg-transparent max-md:py-2 max-md:font-medium max-md:text-primary-foreground/85 max-md:backdrop-blur-none sm:text-base"
                 >
                   Explore Services <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>
 
-              <div className="mt-4 flex max-w-full items-center justify-center rounded-full border border-gold/25 bg-navy-soft/55 px-3 py-2 text-center text-[0.6875rem] font-medium tracking-[0.01em] text-primary-foreground/90 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)] backdrop-blur-md max-md:mt-[clamp(0.875rem,2.2svh,1.375rem)] max-[390px]:px-2.5 max-[390px]:text-[0.625rem] md:hidden">
+              <div className="mt-4 flex max-w-full items-center justify-center rounded-full border border-gold/25 bg-navy-soft/55 px-3 py-1.5 text-center text-[0.6875rem] font-medium tracking-[0.01em] text-primary-foreground/90 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)] backdrop-blur-md max-md:mt-[clamp(0.5rem,1.5svh,1.25rem)] max-[390px]:px-2.5 max-[390px]:text-[0.625rem] md:hidden">
                 <p className="inline-flex max-w-full items-center gap-1.5 truncate whitespace-nowrap max-[390px]:gap-1">
                   <CheckCircle2
                     className="size-3.5 shrink-0 text-gold max-[390px]:size-3"
@@ -280,7 +280,7 @@ export function HomePage() {
                 aria-label="Explore Carpet & Upholstery Cleaning"
                 className="group relative block overflow-hidden rounded-2xl border border-gold/40 bg-navy-soft shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)]"
               >
-                <div className="aspect-[4/5] lg:aspect-[5/6] max-h-[460px] w-full overflow-hidden">
+                <div className="aspect-[4/5] max-h-[min(460px,56svh)] w-full overflow-hidden lg:aspect-[5/6]">
                   <img
                     data-hero-showcase-img
                     src={hero}
@@ -327,11 +327,11 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="relative flex justify-center pb-3 pt-1 md:hidden">
+        <div className="relative flex justify-center pb-2.5 pt-1 md:hidden">
           <a
             href="#now-offering"
             aria-label="Scroll to explore services"
-            className="inline-flex min-h-10 flex-col items-center justify-center gap-0.5 px-3 text-[0.625rem] font-medium uppercase tracking-[0.2em] text-primary-foreground/70 transition-colors hover:text-gold"
+            className="inline-flex min-h-9 flex-col items-center justify-center gap-0.5 px-3 text-[0.625rem] font-medium uppercase tracking-[0.2em] text-primary-foreground/70 transition-colors hover:text-gold"
           >
             <span>Scroll to explore</span>
             <ChevronDown
