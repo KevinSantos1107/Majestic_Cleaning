@@ -168,7 +168,7 @@ export function ServicePillBar({
               }}
               onKeyDown={(e) => onTabKeyDown(e, idx)}
               className={cn(
-                "min-h-8 shrink-0 snap-start rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-200 sm:min-h-9 sm:px-3.5",
+                "min-h-8 shrink-0 snap-start rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-offset-[-2px] sm:min-h-9 sm:px-3.5",
                 isSelected
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-ink/85 hover:bg-background/70 hover:text-primary",

@@ -310,7 +310,7 @@ export function HomePage() {
                       <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-gold">
                         Now Offering · 2026
                       </p>
-                      <p className="truncate font-serif text-sm font-medium text-primary-foreground sm:text-base">
+                      <p className="font-serif text-sm font-medium leading-snug text-primary-foreground sm:text-base">
                         Carpet &amp; Upholstery Cleaning
                       </p>
                     </div>
@@ -373,7 +373,7 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal variant="fade-up">
             <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">
                   New Services
                 </p>
@@ -407,14 +407,14 @@ export function HomePage() {
 
       <Section tone="off">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <Reveal variant="slide-left">
+          <Reveal variant="slide-left" className="min-w-0">
             <Heading
               eyebrow="What we do"
               title="Our Cleaning Services"
               intro={`${services.length} specialized services for homes and businesses across Atlanta — each delivered with the same care.`}
             />
           </Reveal>
-          <Reveal variant="slide-right">
+          <Reveal variant="slide-right" className="shrink-0">
             <SmsButton location="services_section" variant="navy" />
           </Reveal>
         </div>
@@ -465,7 +465,7 @@ export function HomePage() {
             <div className="mt-7">
               <SmsButton location="why_choose" />
             </div>
-            <div className="mt-8 grid grid-cols-2 gap-6 border-t border-primary-foreground/15 pt-6">
+            <div className="mt-8 grid grid-cols-2 gap-4 border-t border-primary-foreground/15 pt-6 sm:gap-6">
               <div>
                 <p className="font-serif text-lg font-medium text-gold">Text-First</p>
                 <p className="mt-1 text-xs leading-relaxed text-primary-foreground/75">
@@ -610,7 +610,7 @@ export function HomePage() {
       <Section>
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
           <Reveal variant="fade-up" className="min-w-0 lg:col-span-5">
-            <div className="majestic-animated-gradient rounded-2xl border border-gold/25 p-6 text-primary-foreground shadow-soft sm:p-8">
+            <div className="majestic-animated-gradient rounded-2xl border border-gold/25 p-5 text-primary-foreground shadow-soft sm:p-8">
               <Heading
                 light
                 eyebrow="Areas we serve"
