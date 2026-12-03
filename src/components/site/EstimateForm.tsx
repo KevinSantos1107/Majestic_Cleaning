@@ -345,7 +345,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
           track("form_start");
         }
       }}
-      className="grid gap-5 rounded-lg border border-border bg-card p-6 sm:grid-cols-2 sm:p-8"
+      className="relative grid gap-5 overflow-hidden rounded-lg border border-border bg-card p-4 sm:grid-cols-2 sm:p-8"
       aria-label="Request your free estimate"
     >
       {errorEntries.length > 1 && (
@@ -388,7 +388,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         </label>
       </div>
 
-      <div>
+      <div className="min-w-0">
         <label htmlFor="fullName" className={labelCls}>
           Full Name *
         </label>
@@ -403,7 +403,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         {err("fullName")}
       </div>
 
-      <div>
+      <div className="min-w-0">
         <label htmlFor="phone" className={labelCls}>
           Phone Number *
         </label>
@@ -420,7 +420,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         {err("phone")}
       </div>
 
-      <div>
+      <div className="min-w-0">
         <label htmlFor="email" className={labelCls}>
           Email Address <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
@@ -435,7 +435,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         {err("email")}
       </div>
 
-      <div>
+      <div className="min-w-0">
         <label htmlFor="zip" className={labelCls}>
           ZIP Code *
         </label>
@@ -453,7 +453,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
 
       <fieldset
         id="service"
-        className="sm:col-span-2"
+        className="min-w-0 sm:col-span-2"
         aria-invalid={Boolean(errors["service"])}
         aria-describedby={errors["service"] ? "service-err" : undefined}
       >
@@ -501,7 +501,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         {err("service")}
       </fieldset>
 
-      <div>
+      <div className="min-w-0">
         <label htmlFor="rooms" className={labelCls}>
           Number of Rooms or Areas{" "}
           <span className="font-normal text-muted-foreground">(optional)</span>
@@ -514,7 +514,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         />
       </div>
 
-      <div>
+      <div className="min-w-0">
         <label htmlFor="preferredDate" className={labelCls}>
           Preferred Service Date{" "}
           <span className="font-normal text-muted-foreground">(optional)</span>
@@ -530,7 +530,7 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         {err("preferredDate")}
       </div>
 
-      <div className="sm:col-span-2">
+      <div className="min-w-0 sm:col-span-2">
         <label htmlFor="details" className={labelCls}>
           Additional Information{" "}
           <span className="font-normal text-muted-foreground">(optional)</span>
@@ -636,17 +636,15 @@ export function EstimateForm({ defaultService = "" }: { defaultService?: string 
         </p>
       )}
 
-      <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
+      <div className="sm:col-span-2">
         <button
           type="submit"
           disabled={submitting || compressingPhotos}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft disabled:opacity-70"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft disabled:opacity-70 sm:w-auto"
         >
           {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
           Request My Free Estimate
         </button>
-        <span className="text-sm text-muted-foreground">or</span>
-        <SmsButton location="form" />
       </div>
 
       <p className="text-xs text-muted-foreground sm:col-span-2">

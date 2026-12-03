@@ -1,4 +1,4 @@
-import { MessageSquareText } from "lucide-react";
+import { Camera, Clock, MessageSquareText } from "lucide-react";
 import { company } from "@/data/company";
 import { SeoHead } from "@/lib/seo";
 import { smsHref, onSmsClick } from "@/lib/sms";
@@ -14,7 +14,7 @@ export function ContactPage() {
   const crumbs = [{ label: "Contact" }];
   const { triggerTap, isTapped } = useTactileTap();
   const cardMotion =
-    "rounded-xl border bg-card p-6 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] touch-manipulation hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+    "rounded-xl border bg-card transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] touch-manipulation hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
   return (
     <>
       <SeoHead
@@ -30,64 +30,75 @@ export function ContactPage() {
         intro="Tell us about your cleaning needs and we will contact you with a personalized estimate."
       />
       <Section tone="off">
-        <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-          <Reveal variant="slide-left" className="min-w-0">
-            <aside className="space-y-6">
+        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          <Reveal variant="fade-up" className="min-w-0 lg:col-span-8">
+            <EstimateForm />
+          </Reveal>
+
+          <Reveal
+            variant="fade-up"
+            delay={60}
+            className="min-w-0 lg:col-span-4 lg:sticky lg:top-24"
+          >
+            <aside aria-label="Direct text and estimate notes" className="space-y-4">
               <div
                 onClick={() => triggerTap("text")}
                 className={cn(
                   cardMotion,
+                  "p-5",
                   isTapped("text")
                     ? "-translate-y-0.5 border-gold shadow-soft"
                     : "border-border shadow-xs",
                 )}
               >
-                <MessageSquareText className="size-6 text-gold-deep" aria-hidden />
-                <h2 className="mt-3 text-xl font-semibold">Text us</h2>
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-deep">
+                  <MessageSquareText className="size-4 shrink-0" aria-hidden />
+                  <span>Prefer to text?</span>
+                </div>
+                <h2 className="mt-2 text-lg font-semibold text-primary">Text us directly</h2>
                 <a
                   href={smsHref()}
                   onClick={onSmsClick("contact_aside")}
-                  className="mt-2 block text-lg font-semibold text-primary underline-offset-4 hover:underline"
+                  className="mt-1.5 inline-block text-base font-semibold text-primary underline decoration-gold/70 underline-offset-4 transition-colors hover:text-gold-deep"
                 >
                   {company.smsDisplay}
                 </a>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                   Text messages only — we do not accept phone calls on this number.
                 </p>
               </div>
+
               <div
-                onClick={() => triggerTap("tip")}
+                onClick={() => triggerTap("notes")}
                 className={cn(
                   cardMotion,
-                  "text-sm leading-relaxed text-ink",
-                  isTapped("tip")
+                  "divide-y divide-border/70 bg-background/85 px-5 py-1",
+                  isTapped("notes")
                     ? "-translate-y-0.5 border-gold shadow-soft"
-                    : "border-border shadow-xs",
+                    : "border-border/80 shadow-xs",
                 )}
               >
-                <p className="font-semibold text-primary">Helpful tip</p>
-                <p className="mt-1">
-                  Attaching photos of your rooms, carpet, or upholstery helps us prepare a faster,
-                  more accurate estimate.
-                </p>
-              </div>
-              <div
-                onClick={() => triggerTap("sameday")}
-                className={cn(
-                  cardMotion,
-                  "text-sm leading-relaxed text-ink",
-                  isTapped("sameday")
-                    ? "-translate-y-0.5 border-gold shadow-soft"
-                    : "border-border shadow-xs",
-                )}
-              >
-                <p className="font-semibold text-primary">Same-Day Availability</p>
-                <p className="mt-1">Same-day appointments may be available upon request.</p>
+                <div className="flex items-start gap-3 py-4">
+                  <Camera className="mt-0.5 size-4 shrink-0 text-gold-deep" aria-hidden />
+                  <div className="min-w-0 text-xs leading-relaxed text-ink">
+                    <p className="font-semibold text-primary">Helpful tip</p>
+                    <p className="mt-0.5 text-muted-foreground">
+                      Attaching photos of your rooms, carpet, or upholstery helps us prepare a
+                      faster, more accurate estimate.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 py-4">
+                  <Clock className="mt-0.5 size-4 shrink-0 text-gold-deep" aria-hidden />
+                  <div className="min-w-0 text-xs leading-relaxed text-ink">
+                    <p className="font-semibold text-primary">Same-Day Availability</p>
+                    <p className="mt-0.5 text-muted-foreground">
+                      Same-day appointments may be available upon request.
+                    </p>
+                  </div>
+                </div>
               </div>
             </aside>
-          </Reveal>
-          <Reveal variant="slide-right" className="min-w-0">
-            <EstimateForm />
           </Reveal>
         </div>
       </Section>

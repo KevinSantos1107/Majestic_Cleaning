@@ -349,6 +349,25 @@ describe("Majestic Cleaning Services App", () => {
       HTMLElement.prototype.scrollIntoView = origScrollIntoView;
     }
   });
+
+  it("renders EstimateForm before direct text and tip notes on Contact page", () => {
+    renderRoute("/contact");
+    const form = screen.getByRole("form", { name: /Request your free estimate/i });
+    const aside = screen.getByRole("complementary", { name: /Direct text and estimate notes/i });
+    expect(Boolean(form.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(
+      true,
+    );
+    expect(within(aside).getByText(/Helpful tip/i)).toBeInTheDocument();
+    expect(within(aside).getByText(/Same-Day Availability/i)).toBeInTheDocument();
+  });
+
+  it("supports keyboard ArrowRight navigation in ServicePillBar", () => {
+    renderRoute("/");
+    const tablist = screen.getByRole("tablist", { name: /Select service before and after/i });
+    const firstTab = within(tablist).getByRole("tab", { name: /Carpet/i });
+    fireEvent.keyDown(firstTab, { key: "ArrowRight" });
+    expect(screen.getByText("02/07")).toBeInTheDocument();
+  });
 });
 
 describe("/api/estimate serverless handler", () => {

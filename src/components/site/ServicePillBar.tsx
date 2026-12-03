@@ -34,6 +34,7 @@ export function ServicePillBar({
   const [overflowEdges, setOverflowEdges] = useState({ left: false, right: false });
   const listRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const scrollRafRef = useRef<number | null>(null);
   const dragState = useRef<{
     pointerId: number | null;
     startX: number;
@@ -62,16 +63,44 @@ export function ServicePillBar({
     return () => {
       window.removeEventListener("resize", updateEdges);
       observer?.disconnect();
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
     };
   }, [updateEdges, items.length]);
+
+  const centerTab = useCallback((id: string) => {
+    const container = listRef.current;
+    const el = tabRefs.current[id];
+    if (!container || !el) return;
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    if (cRect.width === 0 || eRect.width === 0) return;
+
+    const elCenterInContent = container.scrollLeft + (eRect.left - cRect.left) + eRect.width / 2;
+    const targetLeft = elCenterInContent - container.clientWidth / 2;
+    const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+    const clampedLeft = Math.max(0, Math.min(targetLeft, maxScroll));
+    if (Math.abs(container.scrollLeft - clampedLeft) < 1) return;
+
+    if (typeof container.scrollTo === "function") {
+      container.scrollTo({ left: clampedLeft, behavior: "smooth" });
+    } else {
+      container.scrollLeft = clampedLeft;
+    }
+  }, []);
 
   function selectTab(id: string, focusTab = false) {
     onSelect(id);
     const el = tabRefs.current[id];
-    if (focusTab) el?.focus();
-    if (el && typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    if (focusTab) el?.focus({ preventScroll: true });
+    if (scrollRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollRafRef.current);
     }
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      centerTab(id);
+    });
   }
 
   function onTabKeyDown(e: KeyboardEvent<HTMLButtonElement>, idx: number) {
@@ -146,7 +175,7 @@ export function ServicePillBar({
         onPointerLeave={endDrag}
         style={maskImage ? { maskImage, WebkitMaskImage: maskImage } : undefined}
         className={cn(
-          "flex w-full min-w-0 flex-nowrap snap-x items-center gap-1.5 overflow-x-auto rounded-full select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "flex w-full min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
@@ -162,13 +191,14 @@ export function ServicePillBar({
               role="tab"
               aria-selected={isSelected}
               tabIndex={isSelected ? 0 : -1}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 if (dragState.current.moved) return;
                 selectTab(item.id);
               }}
               onKeyDown={(e) => onTabKeyDown(e, idx)}
               className={cn(
-                "min-h-8 shrink-0 snap-start rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-offset-[-2px] sm:min-h-9 sm:px-3.5",
+                "min-h-8 shrink-0 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-offset-[-2px] sm:min-h-9 sm:px-3.5",
                 isSelected
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-ink/85 hover:bg-background/70 hover:text-primary",
