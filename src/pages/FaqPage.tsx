@@ -29,7 +29,7 @@ export function FaqPage() {
       />
       <Section>
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          <Reveal variant="fade-up" className="lg:sticky lg:top-24 lg:col-span-5">
+          <Reveal variant="fade-up" className="min-w-0 lg:sticky lg:top-24 lg:col-span-5">
             <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-primary bg-[radial-gradient(circle_at_12%_14%,rgba(216,191,143,0.22),transparent_55%),radial-gradient(circle_at_88%_86%,rgba(43,72,122,0.72),transparent_60%)] p-7 text-primary-foreground shadow-soft sm:p-9">
               <div
                 aria-hidden

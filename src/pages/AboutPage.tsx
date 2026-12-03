@@ -37,7 +37,7 @@ export function AboutPage() {
       />
       <Section>
         <div className="grid items-start gap-10 lg:grid-cols-12">
-          <Reveal variant="slide-left" className="lg:col-span-8">
+          <Reveal variant="slide-left" className="min-w-0 lg:col-span-8">
             <Eyebrow>Our Story</Eyebrow>
             <h2 className="mt-4 text-3xl font-semibold sm:text-4xl">
               A Legacy of Care, A Commitment to Excellence
@@ -58,7 +58,7 @@ export function AboutPage() {
             </div>
           </Reveal>
 
-          <Reveal variant="slide-right" className="lg:col-span-4">
+          <Reveal variant="slide-right" className="min-w-0 lg:col-span-4">
             <aside
               onClick={() => triggerTap("about-years")}
               className={cn(

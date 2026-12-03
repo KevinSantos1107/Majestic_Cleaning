@@ -17,10 +17,10 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-primary-foreground/14 bg-primary pb-24 text-primary-foreground md:pb-0">
+    <footer className="overflow-x-clip border-t border-primary-foreground/14 bg-primary pb-24 text-primary-foreground md:pb-0">
       {/* Editorial Top Strip */}
       <div className="border-b border-primary-foreground/12">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-primary-foreground/65 sm:px-6 sm:text-xs">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-primary-foreground/65 sm:px-6 sm:text-xs">
           <span>
             GREATER <span className="text-gold">ATLANTA</span>, GA
           </span>
@@ -45,13 +45,13 @@ export function Footer() {
 
       {/* Main Architectural Footer Frame */}
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="grid gap-10 rounded-2xl border border-primary-foreground/15 bg-navy-soft/35 p-6 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
+        <div className="grid gap-8 rounded-2xl border border-primary-foreground/15 bg-navy-soft/35 p-4 sm:gap-10 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
           {/* Brand & Contact Card */}
-          <div className="flex flex-col justify-between rounded-xl border border-primary-foreground/14 bg-primary/80 p-6 lg:col-span-4">
+          <div className="flex min-w-0 flex-col justify-between rounded-xl border border-primary-foreground/14 bg-primary/80 p-5 sm:p-6 lg:col-span-4">
             <div>
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <Logo light />
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-navy-soft/80 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-gold">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/30 bg-navy-soft/80 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-gold">
                   <span className="size-1.5 rounded-full bg-gold" aria-hidden />
                   Available
                 </span>
@@ -72,11 +72,11 @@ export function Footer() {
               <a
                 href={smsHref()}
                 onClick={onSmsClick("footer")}
-                className="flex items-center justify-between gap-3 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold/90"
+                className="flex min-w-0 items-center justify-between gap-2 rounded-full bg-gold px-3.5 py-2.5 text-xs font-semibold text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold/90 sm:gap-3 sm:px-4 sm:text-sm"
               >
-                <span className="inline-flex items-center gap-2">
-                  <MessageSquare className="size-4" aria-hidden />
-                  <span>Text: {company.smsDisplay}</span>
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  <MessageSquare className="size-4 shrink-0" aria-hidden />
+                  <span className="truncate">Text: {company.smsDisplay}</span>
                 </span>
                 <ArrowUpRight className="size-4 shrink-0" aria-hidden />
               </a>
@@ -99,7 +99,7 @@ export function Footer() {
           </div>
 
           {/* Navigation Columns */}
-          <div className="grid gap-8 sm:grid-cols-3 lg:col-span-8 lg:py-2">
+          <div className="grid min-w-0 gap-8 sm:grid-cols-3 lg:col-span-8 lg:py-2">
             <div>
               <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-gold">
                 Company

@@ -31,7 +31,7 @@ export function ContactPage() {
       />
       <Section tone="off">
         <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-          <Reveal variant="slide-left">
+          <Reveal variant="slide-left" className="min-w-0">
             <aside className="space-y-6">
               <div
                 onClick={() => triggerTap("text")}
@@ -86,7 +86,7 @@ export function ContactPage() {
               </div>
             </aside>
           </Reveal>
-          <Reveal variant="slide-right">
+          <Reveal variant="slide-right" className="min-w-0">
             <EstimateForm />
           </Reveal>
         </div>

@@ -90,7 +90,7 @@ export function Credibility({ light }: { light?: boolean }) {
         <div className="grid items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
           <div
             className={cn(
-              "majestic-animated-gradient relative flex flex-col justify-between overflow-hidden rounded-xl p-7 sm:p-8 lg:col-span-4",
+              "majestic-animated-gradient relative flex min-w-0 flex-col justify-between overflow-hidden rounded-xl p-6 sm:p-8 lg:col-span-4",
               light
                 ? "border border-gold/30 text-primary-foreground"
                 : "text-primary-foreground shadow-soft",
@@ -133,7 +133,7 @@ export function Credibility({ light }: { light?: boolean }) {
             </p>
           </div>
 
-          <ul className="grid gap-3.5 sm:grid-cols-2 lg:col-span-8">
+          <ul className="grid min-w-0 gap-3.5 sm:grid-cols-2 lg:col-span-8">
             {company.credibility.map((c, i) => {
               const Icon = icons[i] ?? Award;
               const isLast = i === company.credibility.length - 1;
