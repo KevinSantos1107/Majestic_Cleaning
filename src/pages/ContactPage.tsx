@@ -31,16 +31,22 @@ export function ContactPage() {
       />
       <Section tone="off">
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          <Reveal variant="fade-up" className="min-w-0 lg:col-span-8">
+          <Reveal
+            variant="fade-up"
+            className="mx-auto w-full max-w-2xl min-w-0 lg:col-span-8 lg:max-w-none"
+          >
             <EstimateForm />
           </Reveal>
 
           <Reveal
             variant="fade-up"
             delay={60}
-            className="min-w-0 lg:col-span-4 lg:sticky lg:top-24"
+            className="mx-auto w-full max-w-2xl min-w-0 lg:sticky lg:top-24 lg:col-span-4 lg:max-w-none"
           >
-            <aside aria-label="Direct text and estimate notes" className="space-y-4">
+            <aside
+              aria-label="Direct text and estimate notes"
+              className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:block lg:space-y-4"
+            >
               <div
                 onClick={() => triggerTap("text")}
                 className={cn(

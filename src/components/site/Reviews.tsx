@@ -36,8 +36,8 @@ export function ReviewsList() {
     );
   }
   return (
-    <div>
-      <ul className="grid gap-5 md:grid-cols-3">
+    <div className="@container">
+      <ul className="grid gap-5 @lg:grid-cols-2 @2xl:grid-cols-3">
         {reviews.map((r, idx) => {
           const tapped = isTapped(`review-${idx}`);
           return (

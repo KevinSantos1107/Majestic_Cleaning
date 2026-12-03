@@ -47,7 +47,10 @@ export function AboutPage() {
       />
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-          <Reveal variant="slide-left" className="min-w-0 lg:col-span-6">
+          <Reveal
+            variant="slide-left"
+            className="order-2 mx-auto w-full max-w-2xl min-w-0 lg:order-none lg:col-span-6 lg:max-w-none"
+          >
             <Eyebrow>Our Story</Eyebrow>
             <h2 className="mt-4 text-3xl font-semibold sm:text-4xl lg:text-[2.6rem] lg:leading-[1.12]">
               A Legacy of Care, A Commitment to Excellence
@@ -87,7 +90,7 @@ export function AboutPage() {
             </ul>
           </Reveal>
 
-          <Reveal variant="slide-right" className="min-w-0 lg:col-span-6">
+          <Reveal variant="slide-right" className="order-1 min-w-0 lg:order-none lg:col-span-6">
             <figure className="mx-auto w-full max-w-xl min-w-0 lg:max-w-none">
               <div
                 onClick={() => triggerTap("about-team")}

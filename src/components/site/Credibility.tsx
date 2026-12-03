@@ -81,7 +81,7 @@ export function Credibility({ light }: { light?: boolean }) {
       <div
         ref={panelRef}
         className={cn(
-          "rounded-2xl border p-4 sm:p-6",
+          "rounded-2xl border p-3.5 sm:p-6",
           light
             ? "border-primary-foreground/18 bg-navy-soft/35"
             : "border-border/90 bg-card shadow-[0_18px_45px_-28px_rgba(16,29,53,0.16)]",
@@ -90,7 +90,7 @@ export function Credibility({ light }: { light?: boolean }) {
         <div className="grid items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
           <div
             className={cn(
-              "majestic-animated-gradient relative flex min-w-0 flex-col justify-between overflow-hidden rounded-xl p-6 sm:p-8 lg:col-span-4",
+              "majestic-animated-gradient relative flex min-w-0 flex-col justify-between overflow-hidden rounded-xl p-6 sm:p-8 md:flex-row md:items-center md:gap-8 lg:col-span-4 lg:flex-col lg:items-stretch lg:gap-0",
               light
                 ? "border border-gold/30 text-primary-foreground"
                 : "text-primary-foreground shadow-soft",
@@ -105,7 +105,7 @@ export function Credibility({ light }: { light?: boolean }) {
             </div>
             <div
               aria-hidden
-              className="pointer-events-none absolute bottom-16 right-5 hidden size-11 items-center justify-center rounded-xl border border-primary-foreground/15 bg-white/6 backdrop-blur-md sm:flex"
+              className="pointer-events-none absolute bottom-16 right-5 hidden size-11 items-center justify-center rounded-xl border border-primary-foreground/15 bg-white/6 backdrop-blur-md xl:flex"
             >
               <div className="grid grid-cols-2 gap-1.5">
                 <span className="size-1.5 rounded-full bg-gold/80" />
@@ -115,19 +115,19 @@ export function Credibility({ light }: { light?: boolean }) {
               </div>
             </div>
 
-            <div className="relative pr-14">
+            <div className="relative pr-12 sm:pr-14 md:pr-0 lg:pr-14">
               <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-gold">
                 <CrownMotif className="size-4" />
                 Our Foundation
               </span>
-              <p className="mt-4 font-serif text-5xl font-medium leading-none tabular-nums text-gold sm:text-6xl">
+              <p className="mt-4 font-serif text-4xl font-medium leading-none tabular-nums text-gold sm:text-5xl xl:text-[3.5rem]">
                 {yearsDisplay}+ Years
               </p>
               <p className="mt-2 font-serif text-xl text-primary-foreground">
                 Serving Greater Atlanta
               </p>
             </div>
-            <p className="relative mt-6 border-t border-primary-foreground/15 pt-4 text-sm leading-relaxed text-primary-foreground/80">
+            <p className="relative mt-6 border-t border-primary-foreground/15 pt-4 text-sm leading-relaxed text-primary-foreground/80 md:mt-0 md:max-w-xs md:border-t-0 md:border-l md:pl-6 md:pt-0 md:pr-14 lg:mt-6 lg:max-w-none lg:border-t lg:border-l-0 lg:pl-0 lg:pr-0 lg:pt-4">
               Consistent residential and commercial care built on reliability, detail, and direct
               SMS communication.
             </p>

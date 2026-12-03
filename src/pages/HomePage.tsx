@@ -372,7 +372,7 @@ export function HomePage() {
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal variant="fade-up">
-            <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
+            <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8 lg:gap-12">
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">
                   New Services
@@ -382,7 +382,7 @@ export function HomePage() {
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-ink">{company.expansionText}</p>
               </div>
-              <div className="flex flex-col gap-3 sm:flex-row lg:flex-nowrap">
+              <div className="flex flex-col gap-3 sm:flex-row md:flex-col md:items-stretch lg:flex-row lg:flex-nowrap">
                 <Link
                   to="/services/carpet-cleaning"
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
@@ -424,25 +424,25 @@ export function HomePage() {
       </Section>
 
       <Section>
-        <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal variant="slide-left" className="min-w-0 lg:col-span-5">
+        <div className="grid items-center gap-8 sm:gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
+          <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
             <Heading
               eyebrow="Before & After"
               eyebrowMotif="plain"
               title="See the Difference"
               intro="Drag the slider to compare how thorough care transforms a room. We'll be sharing photos from real Majestic jobs here soon."
             />
-            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
-              <SmsButton location="before_after" className="w-full sm:w-auto" />
+            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap md:flex-col lg:flex-row">
+              <SmsButton location="before_after" className="w-full sm:w-auto md:w-full lg:w-auto" />
               <Link
                 to="/our-work"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:w-auto"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-secondary sm:w-auto md:w-full lg:w-auto"
               >
                 Explore Our Work <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
           </Reveal>
-          <Reveal variant="slide-right" className="min-w-0 lg:col-span-7">
+          <Reveal variant="slide-right" className="min-w-0 md:col-span-7">
             <HomeBeforeAfter />
           </Reveal>
         </div>
@@ -454,7 +454,7 @@ export function HomePage() {
           id="why-choose-majestic"
           className="grid scroll-mt-24 items-start gap-10 lg:grid-cols-12 lg:gap-14"
         >
-          <Reveal variant="fade-up" className="min-w-0 lg:col-span-5">
+          <Reveal variant="fade-up" className="min-w-0 md:max-w-2xl lg:col-span-5 lg:max-w-none">
             <Heading
               light
               eyebrow="Our standard"
@@ -555,7 +555,7 @@ export function HomePage() {
               title="A Gallery of Real Results"
               intro="Our photo gallery of completed jobs, organized by service, is coming soon."
             />
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-2">
               {services.slice(0, 4).map((s) => (
                 <Link
                   key={s.slug}
@@ -608,8 +608,8 @@ export function HomePage() {
       </Section>
 
       <Section>
-        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
-          <Reveal variant="fade-up" className="min-w-0 lg:col-span-5">
+        <div className="grid items-start gap-10 md:grid-cols-12 md:gap-8 lg:gap-14">
+          <Reveal variant="fade-up" className="min-w-0 md:col-span-5">
             <div className="majestic-animated-gradient rounded-2xl border border-gold/25 p-5 text-primary-foreground shadow-soft sm:p-8">
               <Heading
                 light
@@ -644,7 +644,7 @@ export function HomePage() {
             </div>
           </Reveal>
 
-          <Reveal variant="fade-up" className="min-w-0 lg:col-span-7">
+          <Reveal variant="fade-up" className="min-w-0 md:col-span-7">
             <Heading eyebrow="FAQ" eyebrowMotif="plain" title="Common Questions" />
             <div className="mt-6">
               <FaqAccordion items={faqs.slice(0, 4)} />

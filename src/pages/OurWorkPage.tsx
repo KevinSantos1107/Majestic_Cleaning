@@ -45,8 +45,8 @@ export function OurWorkPage() {
           completed company work.
         </PendingNote>
 
-        <div className="mt-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal variant="slide-left" className="min-w-0 lg:col-span-5">
+        <div className="mt-10 grid items-center gap-8 md:grid-cols-12 md:gap-8 lg:gap-12">
+          <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
             <Heading
               eyebrow="Example Slider"
               eyebrowMotif="plain"
@@ -54,7 +54,7 @@ export function OurWorkPage() {
               intro="Drag the slider or use the keyboard arrow keys to compare."
             />
           </Reveal>
-          <Reveal variant="slide-right" className="min-w-0 lg:col-span-7">
+          <Reveal variant="slide-right" className="min-w-0 md:col-span-7">
             <BeforeAfter />
           </Reveal>
         </div>

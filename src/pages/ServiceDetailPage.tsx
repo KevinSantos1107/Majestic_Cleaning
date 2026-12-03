@@ -95,7 +95,7 @@ export function ServiceDetailPage() {
       {s.isNew && (
         <Section className="pb-0 sm:pb-0">
           <Reveal variant="scale-in">
-            <div className="relative overflow-hidden rounded-2xl border border-gold/60 bg-secondary p-6 sm:p-8">
+            <div className="relative overflow-hidden rounded-2xl border border-gold/60 bg-secondary p-5 sm:p-8">
               <span className="absolute inset-y-0 left-0 w-1.5 bg-gold" aria-hidden />
               <div className="pl-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-gold-deep">
@@ -111,12 +111,12 @@ export function ServiceDetailPage() {
       )}
 
       <Section>
-        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="grid items-start gap-10 md:grid-cols-2 md:gap-8 lg:gap-14">
           <Reveal variant="slide-left" className="min-w-0">
             <div
               onClick={() => triggerTap("included")}
               className={cn(
-                "h-full touch-manipulation rounded-2xl border bg-card p-6 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-8",
+                "h-full touch-manipulation rounded-2xl border bg-card p-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-8",
                 isTapped("included")
                   ? "-translate-y-0.5 border-gold shadow-soft"
                   : "border-border shadow-xs",
@@ -142,7 +142,7 @@ export function ServiceDetailPage() {
           </Reveal>
 
           <Reveal variant="slide-right" className="min-w-0">
-            <div className="border-l-2 border-gold pl-5 sm:pl-7">
+            <div className="border-l-2 border-gold pl-4 sm:pl-7">
               <Heading eyebrow="Benefits" eyebrowMotif="plain" title="Why it's worth it" />
               <ul className="mt-7 divide-y divide-border border-y border-border">
                 {s.benefits.map((b, idx) => {
@@ -170,8 +170,8 @@ export function ServiceDetailPage() {
       </Section>
 
       <Section tone="off">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <Reveal variant="slide-left" className="min-w-0 lg:col-span-5">
+        <div className="grid items-center gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
+          <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
             <Heading
               eyebrow="Before & After"
               eyebrowMotif="plain"
@@ -187,7 +187,7 @@ export function ServiceDetailPage() {
               variant="navy"
             />
           </Reveal>
-          <Reveal variant="slide-right" className="min-w-0 lg:col-span-7">
+          <Reveal variant="slide-right" className="min-w-0 md:col-span-7">
             <BeforeAfter
               label={s.name}
               beforeSrc={s.beforeImage}

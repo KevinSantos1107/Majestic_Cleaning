@@ -28,20 +28,21 @@ export function FaqPage() {
         intro="Can't find your answer? Send us a text — we're happy to help."
       />
       <Section>
-        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          <Reveal variant="fade-up" className="min-w-0 lg:sticky lg:top-24 lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-primary bg-[radial-gradient(circle_at_12%_14%,rgba(216,191,143,0.22),transparent_55%),radial-gradient(circle_at_88%_86%,rgba(43,72,122,0.72),transparent_60%)] p-7 text-primary-foreground shadow-soft sm:p-9">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute right-5 top-5 flex size-11 items-center justify-center rounded-xl border border-gold/25 bg-white/8 text-gold/80 backdrop-blur-md"
-              >
-                <CrownMotif className="size-4.5" />
+        <div className="grid items-start gap-8 md:grid-cols-12 md:gap-8 lg:gap-10">
+          <Reveal variant="fade-up" className="min-w-0 md:sticky md:top-24 md:col-span-5">
+            <div className="relative overflow-hidden rounded-2xl border border-gold/30 bg-primary bg-[radial-gradient(circle_at_12%_14%,rgba(216,191,143,0.22),transparent_55%),radial-gradient(circle_at_88%_86%,rgba(43,72,122,0.72),transparent_60%)] p-5 text-primary-foreground shadow-soft sm:p-6 xl:p-8">
+              <div className="flex items-start justify-between gap-3">
+                <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-gold/35 bg-primary/50 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-gold backdrop-blur-xs">
+                  <span className="size-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
+                  <span className="truncate">Still Have Questions?</span>
+                </span>
+                <div
+                  aria-hidden
+                  className="pointer-events-none hidden size-10 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-white/8 text-gold/80 backdrop-blur-md sm:flex md:hidden lg:flex xl:size-11"
+                >
+                  <CrownMotif className="size-4.5" />
+                </div>
               </div>
-
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-primary/50 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-gold backdrop-blur-xs">
-                <span className="size-1.5 rounded-full bg-gold" aria-hidden />
-                Still Have Questions?
-              </span>
 
               <h2 className="mt-5 font-serif text-3xl font-medium leading-[1.14] text-primary-foreground sm:text-4xl">
                 Ready for a Spotless Space?
@@ -78,7 +79,7 @@ export function FaqPage() {
             </div>
           </Reveal>
 
-          <Reveal variant="fade-up" delay={60} className="space-y-5 lg:col-span-7">
+          <Reveal variant="fade-up" delay={60} className="min-w-0 space-y-5 md:col-span-7">
             <FaqAccordion items={faqs} />
           </Reveal>
         </div>

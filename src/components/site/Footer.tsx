@@ -47,8 +47,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="grid gap-8 rounded-2xl border border-primary-foreground/15 bg-navy-soft/35 p-4 sm:gap-10 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
           {/* Brand & Contact Card */}
-          <div className="flex min-w-0 flex-col justify-between rounded-xl border border-primary-foreground/14 bg-primary/80 p-5 sm:p-6 lg:col-span-4">
-            <div>
+          <div className="flex min-w-0 flex-col justify-between rounded-xl border border-primary-foreground/14 bg-primary/80 p-5 sm:p-6 md:grid md:grid-cols-12 md:items-start md:gap-6 lg:col-span-4 lg:flex lg:flex-col lg:justify-between lg:gap-0">
+            <div className="min-w-0 md:col-span-6 lg:w-full">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <Logo light />
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/30 bg-navy-soft/80 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-gold">
@@ -65,7 +65,7 @@ export function Footer() {
               </p>
             </div>
 
-            <div className="mt-6 space-y-3 border-t border-primary-foreground/12 pt-5">
+            <div className="mt-6 min-w-0 space-y-3 border-t border-primary-foreground/12 pt-5 md:col-span-6 md:mt-0 md:border-t-0 md:border-l md:pl-6 md:pt-0 lg:mt-6 lg:w-full lg:border-t lg:border-l-0 lg:pl-0 lg:pt-5">
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-primary-foreground/60">
                 Contact
               </p>
