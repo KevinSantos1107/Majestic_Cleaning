@@ -84,11 +84,9 @@ export function ServiceDetailPage() {
       )}
 
       {s.provisional && (
+        /* CLIENTE: confirmar descrição oficial do serviço e mudar provisional para false em src/data/services.ts */
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
-          <PendingNote>
-            Provisional content — pending official service description and operational process
-            details from Majestic Cleaning Services.
-          </PendingNote>
+          <PendingNote>alterar com informações do cliente</PendingNote>
         </div>
       )}
 
@@ -172,14 +170,12 @@ export function ServiceDetailPage() {
       <Section tone="off">
         <div className="grid items-center gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
           <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
+            {/* CLIENTE: adicionar beforeImage, afterImage e beforeAfterIntro reais em src/data/services.ts */}
             <Heading
               eyebrow="Before & After"
               eyebrowMotif="plain"
               title="Results you can see"
-              intro={
-                s.beforeAfterIntro ??
-                `Real ${s.name.toLowerCase()} photos from Majestic jobs will be added here.`
-              }
+              intro={s.beforeAfterIntro ?? "alterar com informações do cliente"}
             />
             <SmsButton
               location={`service_${s.slug}_before_after`}

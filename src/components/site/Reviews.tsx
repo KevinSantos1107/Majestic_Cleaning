@@ -10,13 +10,13 @@ export function ReviewsList() {
   const { triggerTap, isTapped } = useTactileTap();
   if (reviews.length === 0) {
     return (
+      /* CLIENTE: adicionar avaliações reais em src/data/reviews.ts e link do Google Business em src/data/social-links.ts */
       <div className="border-l-2 border-gold pl-5 py-1 sm:pl-7">
         <p className="font-serif text-xl font-medium text-primary sm:text-2xl">
-          Verified Customer Reviews Coming Soon
+          alterar com informações do cliente
         </p>
         <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-ink">
-          We only publish authentic, verifiable feedback from real Majestic Cleaning Services
-          customers across Greater Atlanta — never fabricated testimonials.
+          alterar com informações do cliente
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           {socialLinks.googleBusinessUrl && (

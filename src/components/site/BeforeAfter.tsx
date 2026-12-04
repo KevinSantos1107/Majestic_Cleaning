@@ -77,10 +77,9 @@ export function BeforeAfter({
         />
       </div>
 
+      {/* CLIENTE: substituir sample-carpet-before.jpg / sample-carpet-after.jpg por fotos reais antes/depois em src/data/services.ts */}
       <figcaption className="px-2 pb-1 pt-3 text-xs text-muted-foreground">
-        {sample
-          ? "Illustrative sample images — not photos of Majestic's work. Real photos coming soon."
-          : `${label} comparison`}
+        {sample ? "alterar com informações do cliente" : `${label} comparison`}
       </figcaption>
     </figure>
   );

@@ -50,13 +50,11 @@ describe("Majestic Cleaning Services App", () => {
     }
   });
 
-  it("renders About Us with the official story, illustrative team photo, and Privacy Policy without Lovable", () => {
+  it("renders About Us with the official story, editorial standard card, and Privacy Policy without Lovable", () => {
     const { container: aboutContainer } = renderRoute("/about-us");
     expect(aboutContainer.textContent).toContain("A Legacy of Care, A Commitment to Excellence");
+    expect(aboutContainer.textContent).toContain("Built on Trust, Detail & Consistency");
     expect(aboutContainer.textContent).not.toMatch(/lovable/i);
-    expect(
-      screen.getByRole("img", { name: /Majestic Cleaning Services professionals/i }),
-    ).toBeInTheDocument();
 
     const { container: privacyContainer } = renderRoute("/privacy-policy");
     expect(privacyContainer.textContent).toContain(

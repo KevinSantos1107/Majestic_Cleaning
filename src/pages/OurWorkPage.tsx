@@ -39,11 +39,8 @@ export function OurWorkPage() {
         intro="Before and after results from our cleaning jobs, organized by service."
       />
       <Section>
-        <PendingNote>
-          Our gallery of real job photos is currently being curated with Majestic Cleaning Services.
-          The interactive slider below uses illustrative sample images only — never represented as
-          completed company work.
-        </PendingNote>
+        {/* CLIENTE: remover PendingNote e adicionar fotos reais dos trabalhos concluídos */}
+        <PendingNote>alterar com informações do cliente</PendingNote>
 
         <div className="mt-10 grid items-center gap-8 md:grid-cols-12 md:gap-8 lg:gap-12">
           <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
@@ -87,8 +84,9 @@ export function OurWorkPage() {
                       aria-hidden
                     />
                     <h3 className="mt-3 text-lg font-semibold text-primary">{s.name}</h3>
+                    {/* CLIENTE: substituir por contagem/descrição das fotos reais de cada serviço */}
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Real client before &amp; after photos coming soon
+                      alterar com informações do cliente
                     </p>
                   </Link>
                 </Reveal>

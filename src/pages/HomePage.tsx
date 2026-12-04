@@ -426,11 +426,12 @@ export function HomePage() {
       <Section>
         <div className="grid items-center gap-8 sm:gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
           <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
+            {/* CLIENTE: atualizar intro de Before & After quando enviar fotos reais */}
             <Heading
               eyebrow="Before & After"
               eyebrowMotif="plain"
               title="See the Difference"
-              intro="Drag the slider to compare how thorough care transforms a room. We'll be sharing photos from real Majestic jobs here soon."
+              intro="alterar com informações do cliente"
             />
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap md:flex-col lg:flex-row">
               <SmsButton location="before_after" className="w-full sm:w-auto md:w-full lg:w-auto" />
@@ -549,11 +550,12 @@ export function HomePage() {
       <Section tone="off">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
           <Reveal variant="fade-up" className="min-w-0 lg:col-span-6">
+            {/* CLIENTE: atualizar intro da galeria quando enviar fotos reais dos trabalhos */}
             <Heading
               eyebrow="Our work"
               eyebrowMotif="plain"
               title="A Gallery of Real Results"
-              intro="Our photo gallery of completed jobs, organized by service, is coming soon."
+              intro="alterar com informações do cliente"
             />
             <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-2">
               {services.slice(0, 4).map((s) => (
