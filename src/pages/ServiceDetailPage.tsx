@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight, Expand, Sparkles, X } from "lucide-react";
 import { company } from "@/data/company";
@@ -30,6 +31,7 @@ export function ServiceDetailPage() {
   const s = getService(slug);
   const { triggerTap, isTapped } = useTactileTap();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   const gallery = s?.gallery ?? [];
   const galleryCount = gallery.length;
@@ -40,6 +42,17 @@ export function ServiceDetailPage() {
 
   useEffect(() => {
     if (lightboxIdx === null || galleryCount === 0) return;
+
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxIdx(null);
       else if (e.key === "ArrowRight") setLightboxIdx((prev) => ((prev ?? 0) + 1) % galleryCount);
@@ -47,7 +60,13 @@ export function ServiceDetailPage() {
         setLightboxIdx((prev) => ((prev ?? 0) - 1 + galleryCount) % galleryCount);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+    };
   }, [lightboxIdx, galleryCount]);
 
   if (!s) return <NotFoundPage />;
@@ -283,65 +302,90 @@ export function ServiceDetailPage() {
         </Section>
       )}
 
-      {activePhoto && lightboxIdx !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${s.name} photo ${lightboxIdx + 1} of ${galleryCount}`}
-          onClick={() => setLightboxIdx(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-primary/90 p-4 backdrop-blur-sm sm:p-6"
-        >
+      {activePhoto &&
+        lightboxIdx !== null &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[92svh] w-full max-w-3xl flex-col items-center"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${s.name} photo ${lightboxIdx + 1} of ${galleryCount}`}
+            onClick={() => setLightboxIdx(null)}
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartXRef.current === null || galleryCount <= 1) return;
+              const endX = e.changedTouches[0]?.clientX;
+              if (typeof endX !== "number") return;
+              const delta = endX - touchStartXRef.current;
+              touchStartXRef.current = null;
+              if (Math.abs(delta) > 45) {
+                setLightboxIdx((prev) =>
+                  delta < 0
+                    ? ((prev ?? 0) + 1) % galleryCount
+                    : ((prev ?? 0) - 1 + galleryCount) % galleryCount,
+                );
+              }
+            }}
+            className="fixed inset-0 z-[100] flex h-dvh w-screen touch-none items-center justify-center overflow-hidden overscroll-none bg-primary/92 p-3 backdrop-blur-sm sm:p-6"
           >
-            <button
-              type="button"
-              onClick={() => setLightboxIdx(null)}
-              aria-label="Close photo preview"
-              className="absolute -top-2 right-0 z-10 flex size-10 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/85 text-primary-foreground transition-colors hover:border-gold hover:text-gold sm:-right-2 sm:-top-3"
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-full w-full max-w-4xl flex-col items-center justify-center gap-2.5 sm:gap-3"
             >
-              <X className="size-5" aria-hidden />
-            </button>
+              <div className="flex w-full items-center justify-between gap-3 px-1">
+                <span className="rounded-full border border-primary-foreground/15 bg-primary/70 px-3 py-1 text-xs font-semibold tabular-nums text-gold">
+                  {lightboxIdx + 1} / {galleryCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx(null)}
+                  aria-label="Close photo preview"
+                  className="flex size-10 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/80 text-primary-foreground transition-colors hover:border-gold hover:text-gold"
+                >
+                  <X className="size-5" aria-hidden />
+                </button>
+              </div>
 
-            <div className="relative flex max-h-[78svh] w-full items-center justify-center overflow-hidden rounded-xl border border-gold/30 bg-primary/60">
-              <img
-                src={activePhoto.src}
-                alt={activePhoto.alt}
-                className="max-h-[78svh] w-auto max-w-full object-contain"
-              />
+              <div className="relative flex w-full items-center justify-center">
+                <img
+                  src={activePhoto.src}
+                  alt={activePhoto.alt}
+                  className="max-h-[calc(100dvh-9.5rem)] w-auto max-w-full select-none rounded-xl border border-gold/30 object-contain shadow-2xl"
+                />
 
-              {galleryCount > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIdx((lightboxIdx - 1 + galleryCount) % galleryCount)}
-                    aria-label="Previous photo"
-                    className="absolute left-2 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/75 text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold hover:text-gold sm:left-3"
-                  >
-                    <ChevronLeft className="size-5" aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIdx((lightboxIdx + 1) % galleryCount)}
-                    aria-label="Next photo"
-                    className="absolute right-2 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/75 text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold hover:text-gold sm:right-3"
-                  >
-                    <ChevronRight className="size-5" aria-hidden />
-                  </button>
-                </>
-              )}
+                {galleryCount > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIdx((lightboxIdx - 1 + galleryCount) % galleryCount)
+                      }
+                      aria-label="Previous photo"
+                      className="absolute left-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/80 text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold hover:text-gold sm:left-3 sm:size-11"
+                    >
+                      <ChevronLeft className="size-5" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIdx((lightboxIdx + 1) % galleryCount)}
+                      aria-label="Next photo"
+                      className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/80 text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold hover:text-gold sm:right-3 sm:size-11"
+                    >
+                      <ChevronRight className="size-5" aria-hidden />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <p className="max-w-2xl px-2 text-center text-xs leading-snug text-primary-foreground/90 sm:text-sm">
+                {activePhoto.alt}
+              </p>
             </div>
-
-            <div className="mt-3 flex w-full items-center justify-between gap-4 px-1 text-xs text-primary-foreground/85 sm:text-sm">
-              <p className="min-w-0 truncate">{activePhoto.alt}</p>
-              <span className="shrink-0 tabular-nums text-gold">
-                {lightboxIdx + 1} / {galleryCount}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
 
       <Section tone={hasBeforeAfter === hasGallery ? "off" : "white"}>
         <Reveal variant="fade-up" className="mx-auto max-w-3xl">
