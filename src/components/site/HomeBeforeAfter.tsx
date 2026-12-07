@@ -19,8 +19,6 @@ export function HomeBeforeAfter() {
   const active = services[activeIndex] ?? services[0];
   if (!active) return null;
 
-  const hasRealPhotos = Boolean(active.beforeImage && active.afterImage);
-
   return (
     <div className="w-full min-w-0 space-y-3">
       <ServicePillBar
@@ -36,7 +34,6 @@ export function HomeBeforeAfter() {
         afterSrc={active.afterImage}
         beforeAlt={active.beforeAlt}
         afterAlt={active.afterAlt}
-        sample={!hasRealPhotos}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-1 pt-2.5 text-xs">

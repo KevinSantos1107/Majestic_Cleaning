@@ -7,6 +7,7 @@ import { track } from "@/lib/analytics";
 import { openCookiePreferences } from "@/lib/consent";
 import { smsHref, onSmsClick } from "@/lib/sms";
 import { Logo } from "./Logo";
+import { FacebookIcon, GoogleIcon, InstagramIcon, SocialLinksRow } from "./SocialLinks";
 
 const fl =
   "inline-flex items-center gap-1 text-sm text-primary-foreground/82 transition-colors duration-200 hover:text-gold";
@@ -63,6 +64,13 @@ export function Footer() {
                 Six years of professional cleaning experience, now offering carpet and upholstery
                 cleaning. Proudly serving Greater Atlanta.
               </p>
+
+              <div className="mt-5">
+                <p className="mb-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-primary-foreground/60">
+                  Follow &amp; Review
+                </p>
+                <SocialLinksRow variant="navy" showLabels={false} includeGoogle />
+              </div>
             </div>
 
             <div className="mt-6 min-w-0 space-y-3 border-t border-primary-foreground/12 pt-5 md:col-span-6 md:mt-0 md:border-t-0 md:border-l md:pl-6 md:pt-0 lg:mt-6 lg:w-full lg:border-t lg:border-l-0 lg:pl-0 lg:pt-5">
@@ -111,12 +119,22 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/our-work" className={fl}>
+                    Our Work
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/reviews" className={fl}>
+                    Customer Reviews
+                  </Link>
+                </li>
+                <li>
                   <Link to="/contact" className={fl}>
                     Contact Us
                   </Link>
                 </li>
-                <li>
-                  {socialLinks.googleBusinessUrl ? (
+                {socialLinks.googleBusinessUrl && (
+                  <li>
                     <a
                       href={socialLinks.googleBusinessUrl}
                       target="_blank"
@@ -124,14 +142,12 @@ export function Footer() {
                       className={fl}
                       onClick={() => track("social_click", { network: "Google Reviews" })}
                     >
-                      Google Reviews
+                      <GoogleIcon className="size-3.5 text-gold" />
+                      <span>Google Reviews</span>
+                      <ArrowUpRight className="size-3 opacity-70" aria-hidden />
                     </a>
-                  ) : (
-                    <Link to="/reviews" className={fl}>
-                      Google Reviews
-                    </Link>
-                  )}
-                </li>
+                  </li>
+                )}
                 {socialLinks.facebookUrl && (
                   <li>
                     <a
@@ -141,7 +157,9 @@ export function Footer() {
                       className={fl}
                       onClick={() => track("social_click", { network: "Facebook" })}
                     >
-                      Facebook
+                      <FacebookIcon className="size-3.5 text-gold" />
+                      <span>Facebook</span>
+                      <ArrowUpRight className="size-3 opacity-70" aria-hidden />
                     </a>
                   </li>
                 )}
@@ -154,7 +172,9 @@ export function Footer() {
                       className={fl}
                       onClick={() => track("social_click", { network: "Instagram" })}
                     >
-                      Instagram
+                      <InstagramIcon className="size-3.5 text-gold" />
+                      <span>Instagram</span>
+                      <ArrowUpRight className="size-3 opacity-70" aria-hidden />
                     </a>
                   </li>
                 )}

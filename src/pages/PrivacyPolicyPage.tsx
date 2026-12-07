@@ -24,7 +24,7 @@ export function PrivacyPolicyPage() {
         intro="Effective as of the official launch of this website."
       />
       <Section>
-        <article className="mx-auto max-w-3xl space-y-6 leading-relaxed text-ink [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold">
+        <article className="mx-auto max-w-3xl space-y-6 break-words leading-relaxed text-ink [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold">
           <h2>1. Introduction</h2>
           <p>
             {company.name} respects your privacy. This Privacy Policy explains how we collect, use,

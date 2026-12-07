@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { ServiceIcon } from "./ServiceIcon";
 import { SmsButton } from "./SmsButton";
+import { SocialLinksRow } from "./SocialLinks";
 
 const nav = [
   { to: "/about-us", label: "About Us" },
@@ -17,7 +18,7 @@ const nav = [
 
 const pillLinkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "relative z-10 rounded-full px-3 py-1.5 text-[0.82rem] whitespace-nowrap transition-colors duration-200 xl:px-3.5 xl:text-sm",
+    "relative z-10 rounded-full px-2.5 py-1.5 text-[0.8rem] whitespace-nowrap transition-colors duration-200 xl:px-3.5 xl:text-sm",
     isActive ? "font-semibold text-primary" : "font-medium text-ink/85 hover:text-primary",
   );
 
@@ -179,7 +180,7 @@ export function Header() {
                 onFocus={() => setHoveredPath("/services")}
                 onBlur={() => setHoveredPath(null)}
                 className={cn(
-                  "py-1.5 pl-3 pr-1 text-[0.82rem] whitespace-nowrap transition-colors duration-200 xl:pl-3.5 xl:text-sm",
+                  "py-1.5 pl-2.5 pr-1 text-[0.8rem] whitespace-nowrap transition-colors duration-200 xl:pl-3.5 xl:text-sm",
                   (hoveredPath ? hoveredPath === "/services" : isServicesActive)
                     ? "font-semibold text-primary"
                     : "font-medium text-ink/85 hover:text-primary",
@@ -274,7 +275,7 @@ export function Header() {
         <div className="flex items-center gap-2">
           <SmsButton
             location="header"
-            className="hidden rounded-full px-5 py-2.5 text-xs shadow-xs sm:inline-flex xl:text-sm"
+            className="hidden rounded-full px-4 py-2.5 text-xs shadow-xs sm:inline-flex xl:px-5 xl:text-sm"
           />
           <button
             type="button"
@@ -347,6 +348,9 @@ export function Header() {
             >
               Request Estimate Form
             </Link>
+            <div className="pt-2">
+              <SocialLinksRow variant="light" showLabels includeGoogle className="justify-center" />
+            </div>
           </div>
         </nav>
       )}

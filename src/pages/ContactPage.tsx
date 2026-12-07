@@ -1,5 +1,7 @@
-import { Camera, Clock, MessageSquareText } from "lucide-react";
+import { ArrowUpRight, Camera, Clock, MessageSquareText, Star } from "lucide-react";
 import { company } from "@/data/company";
+import { socialLinks } from "@/data/social-links";
+import { track } from "@/lib/analytics";
 import { SeoHead } from "@/lib/seo";
 import { smsHref, onSmsClick } from "@/lib/sms";
 import { breadcrumbLd } from "@/lib/structured-data";
@@ -9,6 +11,7 @@ import { EstimateForm } from "@/components/site/EstimateForm";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
 import { Section } from "@/components/site/Section";
+import { SocialLinksRow } from "@/components/site/SocialLinks";
 
 export function ContactPage() {
   const crumbs = [{ label: "Contact" }];
@@ -103,6 +106,42 @@ export function ContactPage() {
                     </p>
                   </div>
                 </div>
+              </div>
+
+              <div
+                onClick={() => triggerTap("social")}
+                className={cn(
+                  cardMotion,
+                  "p-5 md:col-span-2 lg:col-span-1",
+                  isTapped("social")
+                    ? "-translate-y-0.5 border-gold shadow-soft"
+                    : "border-border shadow-xs",
+                )}
+              >
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-deep">
+                  <Star className="size-4 shrink-0 fill-gold text-gold-deep" aria-hidden />
+                  <span>Follow &amp; Reviews</span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  See recent cleaning results on Instagram and Facebook, or read our 5.0-star Google
+                  reviews.
+                </p>
+                <SocialLinksRow variant="light" showLabels includeGoogle className="mt-3.5" />
+                {socialLinks.googleReviewUrl && (
+                  <a
+                    href={socialLinks.googleReviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      track("social_click", { network: "Google Review Form" });
+                    }}
+                    className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-primary underline decoration-gold/70 underline-offset-4 transition-colors hover:text-gold-deep"
+                  >
+                    <span>Already a customer? Leave a Google review</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden />
+                  </a>
+                )}
               </div>
             </aside>
           </Reveal>

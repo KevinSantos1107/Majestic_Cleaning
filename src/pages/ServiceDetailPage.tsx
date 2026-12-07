@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, Sparkles } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Expand, Sparkles, X } from "lucide-react";
 import { company } from "@/data/company";
 import { getService, services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
@@ -10,23 +11,55 @@ import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
 import { PageHero } from "@/components/site/PageHero";
+import { ResponsiveImage } from "@/components/site/ResponsiveImage";
 import { Reveal } from "@/components/site/Reveal";
 import { Heading, PendingNote, Section } from "@/components/site/Section";
 import { ServiceCards } from "@/components/site/ServiceCards";
 import { SmsButton } from "@/components/site/SmsButton";
 import { NotFoundPage } from "./NotFoundPage";
 
+function getGalleryGridClass(count: number): string {
+  if (count <= 2) return "mt-6 grid max-w-xl grid-cols-2 gap-2.5 sm:gap-3";
+  if (count === 3) return "mt-6 grid max-w-3xl grid-cols-3 gap-2 sm:gap-3 md:grid-cols-3";
+  if (count === 4) return "mt-6 grid max-w-4xl grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3";
+  return "mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6";
+}
+
 export function ServiceDetailPage() {
   const { slug = "" } = useParams();
   const s = getService(slug);
   const { triggerTap, isTapped } = useTactileTap();
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  const gallery = s?.gallery ?? [];
+  const galleryCount = gallery.length;
+
+  useEffect(() => {
+    setLightboxIdx(null);
+  }, [slug]);
+
+  useEffect(() => {
+    if (lightboxIdx === null || galleryCount === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      else if (e.key === "ArrowRight") setLightboxIdx((prev) => ((prev ?? 0) + 1) % galleryCount);
+      else if (e.key === "ArrowLeft")
+        setLightboxIdx((prev) => ((prev ?? 0) - 1 + galleryCount) % galleryCount);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxIdx, galleryCount]);
+
   if (!s) return <NotFoundPage />;
 
   const path = `/services/${s.slug}`;
   const crumbs = [{ label: "Services", to: "/services" }, { label: s.name }];
   const related = services.filter((x) => s.related.includes(x.slug));
-  const gallery = s.gallery ?? [];
-  const hasGallery = gallery.length > 0;
+  const hasGallery = galleryCount > 0;
+  const hasBeforeAfter = Boolean(s.beforeImage && s.afterImage);
+  const galleryAspectClass = s.galleryAspect === "4/3" ? "aspect-[4/3]" : "aspect-[3/4]";
+  const galleryGridClass = getGalleryGridClass(galleryCount);
+  const activePhoto = lightboxIdx !== null ? gallery[lightboxIdx] : undefined;
 
   return (
     <>
@@ -167,67 +200,150 @@ export function ServiceDetailPage() {
         </div>
       </Section>
 
-      <Section tone="off">
-        <div className="grid items-center gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
-          <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
-            {/* CLIENTE: adicionar beforeImage, afterImage e beforeAfterIntro reais em src/data/services.ts */}
-            <Heading
-              eyebrow="Before & After"
-              eyebrowMotif="plain"
-              title="Results you can see"
-              intro={s.beforeAfterIntro ?? "alterar com informações do cliente"}
-            />
-            <SmsButton
-              location={`service_${s.slug}_before_after`}
-              className="mt-8"
-              variant="navy"
-            />
-          </Reveal>
-          <Reveal variant="slide-right" className="min-w-0 md:col-span-7">
-            <BeforeAfter
-              label={s.name}
-              beforeSrc={s.beforeImage}
-              afterSrc={s.afterImage}
-              beforeAlt={s.beforeAlt}
-              afterAlt={s.afterAlt}
-              sample={!s.beforeImage || !s.afterImage}
-            />
-          </Reveal>
-        </div>
-      </Section>
+      {hasBeforeAfter && (
+        <Section tone="off">
+          <div className="grid items-center gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
+            <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
+              <Heading
+                eyebrow="Before & After"
+                eyebrowMotif="plain"
+                title="Results you can see"
+                intro={
+                  s.beforeAfterIntro ??
+                  "Real before and after results from Majestic Cleaning Services."
+                }
+              />
+              <SmsButton
+                location={`service_${s.slug}_before_after`}
+                className="mt-8"
+                variant="navy"
+              />
+            </Reveal>
+            <Reveal variant="slide-right" className="min-w-0 md:col-span-7">
+              <BeforeAfter
+                label={s.name}
+                beforeSrc={s.beforeImage}
+                afterSrc={s.afterImage}
+                beforeAlt={s.beforeAlt}
+                afterAlt={s.afterAlt}
+              />
+            </Reveal>
+          </div>
+        </Section>
+      )}
 
       {hasGallery && (
-        <Section>
+        <Section tone={hasBeforeAfter ? "white" : "off"}>
           <Reveal variant="fade-up">
             <Heading
               eyebrow="Gallery"
               eyebrowMotif="plain"
               title={`${s.name} Photo Gallery`}
-              intro="Real before and after photos from completed Majestic projects."
+              intro="Tap any photo to enlarge. Real project photos from Majestic Cleaning Services in Greater Atlanta."
             />
           </Reveal>
-          <div className="mt-8 grid gap-5 sm:grid-cols-3">
+          <div className={galleryGridClass}>
             {gallery.map((photo, idx) => (
               <Reveal
                 key={photo.src}
-                variant={idx === 0 ? "slide-left" : idx === 1 ? "scale-in" : "slide-right"}
-                delay={idx * 80}
+                variant={idx % 3 === 0 ? "slide-left" : idx % 3 === 1 ? "scale-in" : "slide-right"}
+                delay={(idx % 4) * 50}
               >
-                <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-secondary">
-                  <img
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx(idx)}
+                  aria-label={`View photo ${idx + 1} of ${galleryCount}: ${photo.alt}`}
+                  className={cn(
+                    "group relative block w-full touch-manipulation overflow-hidden rounded-lg border border-border bg-secondary text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.98]",
+                    galleryAspectClass,
+                  )}
+                >
+                  <ResponsiveImage
                     src={photo.src}
                     alt={photo.alt}
                     loading="lazy"
-                    className="size-full object-cover"
+                    decoding="async"
+                    width={s.galleryAspect === "4/3" ? 1200 : 900}
+                    height={s.galleryAspect === "4/3" ? 900 : 1200}
+                    className={cn(
+                      "size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:group-hover:scale-100",
+                      photo.objectPosition ?? "object-center",
+                    )}
                   />
-                </div>
+                  <span
+                    aria-hidden
+                    className="absolute bottom-1.5 right-1.5 flex size-6 items-center justify-center rounded-full border border-primary-foreground/20 bg-primary/65 text-gold opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:bottom-2 sm:right-2 sm:size-7"
+                  >
+                    <Expand className="size-3" />
+                  </span>
+                </button>
               </Reveal>
             ))}
           </div>
         </Section>
       )}
 
-      <Section tone={hasGallery ? "off" : "white"}>
+      {activePhoto && lightboxIdx !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${s.name} photo ${lightboxIdx + 1} of ${galleryCount}`}
+          onClick={() => setLightboxIdx(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-primary/90 p-4 backdrop-blur-sm sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[92svh] w-full max-w-3xl flex-col items-center"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIdx(null)}
+              aria-label="Close photo preview"
+              className="absolute -top-2 right-0 z-10 flex size-10 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/85 text-primary-foreground transition-colors hover:border-gold hover:text-gold sm:-right-2 sm:-top-3"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+
+            <div className="relative flex max-h-[78svh] w-full items-center justify-center overflow-hidden rounded-xl border border-gold/30 bg-primary/60">
+              <img
+                src={activePhoto.src}
+                alt={activePhoto.alt}
+                className="max-h-[78svh] w-auto max-w-full object-contain"
+              />
+
+              {galleryCount > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx((lightboxIdx - 1 + galleryCount) % galleryCount)}
+                    aria-label="Previous photo"
+                    className="absolute left-2 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/75 text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold hover:text-gold sm:left-3"
+                  >
+                    <ChevronLeft className="size-5" aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx((lightboxIdx + 1) % galleryCount)}
+                    aria-label="Next photo"
+                    className="absolute right-2 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/75 text-primary-foreground backdrop-blur-xs transition-colors hover:border-gold hover:text-gold sm:right-3"
+                  >
+                    <ChevronRight className="size-5" aria-hidden />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="mt-3 flex w-full items-center justify-between gap-4 px-1 text-xs text-primary-foreground/85 sm:text-sm">
+              <p className="min-w-0 truncate">{activePhoto.alt}</p>
+              <span className="shrink-0 tabular-nums text-gold">
+                {lightboxIdx + 1} / {galleryCount}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Section tone={hasBeforeAfter === hasGallery ? "off" : "white"}>
         <Reveal variant="fade-up" className="mx-auto max-w-3xl">
           <Heading eyebrow="FAQ" eyebrowMotif="plain" title={`${s.name} questions`} />
           <div className="mt-8">
@@ -236,7 +352,7 @@ export function ServiceDetailPage() {
         </Reveal>
       </Section>
 
-      <Section tone={hasGallery ? "white" : "off"}>
+      <Section tone={hasBeforeAfter === hasGallery ? "white" : "off"}>
         <Reveal variant="fade-up">
           <Heading eyebrow="Related services" eyebrowMotif="plain" title="You might also need" />
         </Reveal>

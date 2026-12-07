@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { App } from "@/App";
 import { services } from "@/data/services";
+import { socialLinks } from "@/data/social-links";
 import { track, trackPageView } from "@/lib/analytics";
 import { saveConsent } from "@/lib/consent";
 import { getLocalTodayIso, isAllowedPhotoFile } from "@/lib/validation";
@@ -180,6 +181,51 @@ describe("Majestic Cleaning Services App", () => {
     expect(
       scope.getByRole("link", { name: /Majestic\.cleaning\.nadia@gmail\.com/i }),
     ).toBeVisible();
+    expect(
+      scope.getByRole("link", { name: /Follow Majestic Cleaning Services on Facebook/i }),
+    ).toHaveAttribute("href", socialLinks.facebookUrl);
+    expect(
+      scope.getByRole("link", { name: /Follow Majestic Cleaning Services on Instagram/i }),
+    ).toHaveAttribute("href", socialLinks.instagramUrl);
+    expect(
+      scope.getByRole("link", { name: /View Majestic Cleaning Services on Google Reviews/i }),
+    ).toHaveAttribute("href", socialLinks.googleBusinessUrl);
+  });
+
+  it("renders verified Google reviews, clickable Google badges, review CTA, and social links", () => {
+    renderRoute("/reviews");
+    const main = within(screen.getByRole("main"));
+    expect(main.getByText("5.0")).toBeInTheDocument();
+    expect(main.getByText(/Based on 4 verified Google reviews/i)).toBeInTheDocument();
+    expect(main.getByText("Jorge Ramirez")).toBeInTheDocument();
+    expect(main.getByText("Cintia McMullen")).toBeInTheDocument();
+    expect(main.getByText("Ana Beatriz Da Silva")).toBeInTheDocument();
+
+    expect(main.getByRole("link", { name: /Leave a Google Review/i })).toHaveAttribute(
+      "href",
+      socialLinks.googleReviewUrl,
+    );
+    expect(main.getByRole("link", { name: /Read All on Google/i })).toHaveAttribute(
+      "href",
+      socialLinks.googleBusinessUrl,
+    );
+    expect(
+      main.getByRole("link", { name: /View Jorge Ramirez's review on Google/i }),
+    ).toHaveAttribute("href", socialLinks.googleBusinessUrl);
+    expect(
+      main.getByRole("link", { name: /Follow Majestic Cleaning Services on Facebook/i }),
+    ).toHaveAttribute("href", socialLinks.facebookUrl);
+    expect(
+      main.getByRole("link", { name: /Follow Majestic Cleaning Services on Instagram/i }),
+    ).toHaveAttribute("href", socialLinks.instagramUrl);
+
+    const readMoreBtn = main.getByRole("button", { name: /Read more/i });
+    expect(readMoreBtn).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(readMoreBtn);
+    expect(main.getByRole("button", { name: /Show less/i })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   });
 
   it("saves essential-only consent without enabling analytics", () => {

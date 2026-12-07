@@ -1,5 +1,6 @@
 import { MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { company } from "@/data/company";
+import { socialLinks } from "@/data/social-links";
 import { SeoHead } from "@/lib/seo";
 import { breadcrumbLd } from "@/lib/structured-data";
 import { useTactileTap } from "@/lib/use-tactile-tap";
@@ -49,6 +50,11 @@ export function AboutPage() {
             "@type": "Organization",
             name: company.name,
             slogan: company.slogan,
+            sameAs: [
+              socialLinks.googleBusinessUrl,
+              socialLinks.facebookUrl,
+              socialLinks.instagramUrl,
+            ].filter((url): url is string => Boolean(url)),
           },
           breadcrumbLd(crumbs, "/about-us"),
         ]}

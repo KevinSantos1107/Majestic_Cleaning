@@ -10,11 +10,13 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import hero from "@/assets/hero-living-room.jpg";
+import hero from "@/assets/hero-living-room.webp";
 import { company } from "@/data/company";
 import { faqs } from "@/data/faq";
+import { reviewSummary } from "@/data/reviews";
 import { activeAreas, featuredAreas } from "@/data/service-areas";
 import { services } from "@/data/services";
+import { socialLinks } from "@/data/social-links";
 import { SeoHead } from "@/lib/seo";
 import { getCanonicalUrl } from "@/lib/seo-utils";
 import { useTactileTap } from "@/lib/use-tactile-tap";
@@ -30,6 +32,33 @@ import { ScrollManifesto } from "@/components/site/ScrollManifesto";
 import { Heading, Section } from "@/components/site/Section";
 import { ServiceCards } from "@/components/site/ServiceCards";
 import { SmsButton } from "@/components/site/SmsButton";
+
+const HOME_GALLERY = [
+  {
+    slug: "carpet-cleaning",
+    name: "Carpet",
+    src: "/images/work/home/carpet-result.webp",
+    alt: "Freshly extracted and groomed carpet in an Atlanta bedroom",
+  },
+  {
+    slug: "regular-house-cleaning",
+    name: "House",
+    src: "/images/work/home/house-result.webp",
+    alt: "Open-plan living room and kitchen maintained by Majestic Cleaning Services",
+  },
+  {
+    slug: "deep-cleaning",
+    name: "Deep Clean",
+    src: "/images/work/home/deep-result.webp",
+    alt: "Spotless stainless steel gas oven after detailed deep cleaning",
+  },
+  {
+    slug: "move-in-move-out-cleaning",
+    name: "Move-In / Out",
+    src: "/images/work/home/moveout-result.webp",
+    alt: "Clean empty open-plan kitchen and dining area ready for move-in",
+  },
+] as const;
 
 const why = [
   {
@@ -150,6 +179,18 @@ export function HomePage() {
               addressCountry: "US",
             },
             areaServed: activeAreas().map((a) => `${a.name}, GA`),
+            sameAs: [
+              socialLinks.googleBusinessUrl,
+              socialLinks.facebookUrl,
+              socialLinks.instagramUrl,
+            ].filter((url): url is string => Boolean(url)),
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: reviewSummary.averageRating,
+              reviewCount: reviewSummary.totalCount,
+              bestRating: 5,
+              worstRating: 1,
+            },
             makesOffer: services.map((s) => ({
               "@type": "Offer",
               itemOffered: { "@type": "Service", name: s.name },
@@ -426,12 +467,11 @@ export function HomePage() {
       <Section>
         <div className="grid items-center gap-8 sm:gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
           <Reveal variant="slide-left" className="min-w-0 md:col-span-5">
-            {/* CLIENTE: atualizar intro de Before & After quando enviar fotos reais */}
             <Heading
               eyebrow="Before & After"
               eyebrowMotif="plain"
               title="See the Difference"
-              intro="alterar com informações do cliente"
+              intro="Drag the slider to compare real cleaning results from Majestic Cleaning Services in Greater Atlanta."
             />
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap md:flex-col lg:flex-row">
               <SmsButton location="before_after" className="w-full sm:w-auto md:w-full lg:w-auto" />
@@ -547,66 +587,70 @@ export function HomePage() {
         </div>
       </Section>
 
-      <Section tone="off">
-        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
-          <Reveal variant="fade-up" className="min-w-0 lg:col-span-6">
-            {/* CLIENTE: atualizar intro da galeria quando enviar fotos reais dos trabalhos */}
+      <Section>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <Reveal variant="slide-left" className="min-w-0">
             <Heading
               eyebrow="Our work"
               eyebrowMotif="plain"
               title="A Gallery of Real Results"
-              intro="alterar com informações do cliente"
+              intro="Real completed carpet, residential, deep, and move-out cleaning results across Greater Atlanta."
             />
-            <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-2">
-              {services.slice(0, 4).map((s) => (
-                <Link
-                  key={s.slug}
-                  to={`/services/${s.slug}`}
-                  className="group relative aspect-[16/10] touch-manipulation overflow-hidden rounded-lg border border-border/60 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/70 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:aspect-[4/3]"
-                >
-                  <ResponsiveImage
-                    src={s.image}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    width={400}
-                    height={300}
-                    className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-active:scale-105 motion-reduce:group-hover:scale-100"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/65 text-gold backdrop-blur-xs transition-all duration-300 group-hover:-rotate-45 group-hover:bg-gold group-hover:text-primary group-active:-rotate-45 group-active:bg-gold group-active:text-primary"
-                  >
-                    <ArrowRight className="size-3.5" />
-                  </span>
-                  <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-primary/90 via-primary/55 to-transparent px-3 pb-2 pt-5 text-xs font-medium text-primary-foreground">
-                    {s.name}
-                  </span>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-6">
-              <Link
-                to="/our-work"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
-              >
-                Visit Our Work <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </div>
           </Reveal>
-
-          <Reveal variant="fade-up" className="min-w-0 lg:col-span-6">
-            <Heading
-              eyebrow="Reviews"
-              eyebrowMotif="plain"
-              title="What Our Customers Say"
-              intro="Verified feedback from Atlanta homeowners and businesses."
-            />
-            <div className="mt-6">
-              <ReviewsList />
-            </div>
+          <Reveal variant="slide-right" className="shrink-0">
+            <Link
+              to="/our-work"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
+            >
+              Visit Our Work <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </Reveal>
         </div>
+
+        <Reveal variant="fade-up" className="mt-8">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:gap-5">
+            {HOME_GALLERY.map((item) => (
+              <Link
+                key={item.slug}
+                to={`/services/${item.slug}`}
+                className="group relative aspect-[4/5] touch-manipulation overflow-hidden rounded-xl border border-border/70 bg-secondary transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+              >
+                <ResponsiveImage
+                  src={item.src}
+                  alt={item.alt}
+                  loading="lazy"
+                  decoding="async"
+                  width={900}
+                  height={1200}
+                  className="size-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 group-active:scale-105 motion-reduce:group-hover:scale-100"
+                />
+                <span
+                  aria-hidden
+                  className="absolute right-2.5 top-2.5 flex size-7 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/65 text-gold backdrop-blur-xs transition-all duration-300 group-hover:-rotate-45 group-hover:bg-gold group-hover:text-primary group-active:-rotate-45 group-active:bg-gold group-active:text-primary"
+                >
+                  <ArrowRight className="size-3.5" />
+                </span>
+                <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-primary/90 via-primary/55 to-transparent px-3 pb-2.5 pt-8 text-xs font-semibold text-primary-foreground sm:text-sm">
+                  {item.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+      </Section>
+
+      <Section tone="off">
+        <Reveal variant="fade-up">
+          <Heading
+            eyebrow="Reviews"
+            eyebrowMotif="plain"
+            title="What Our Customers Say"
+            intro="Verified 5-star feedback from Atlanta homeowners and businesses."
+          />
+        </Reveal>
+        <Reveal variant="fade-up" delay={60} className="mt-8">
+          <ReviewsList showSmsCta={false} />
+        </Reveal>
       </Section>
 
       <Section>

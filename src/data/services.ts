@@ -20,7 +20,8 @@ export type Service = {
   beforeImage?: string;
   afterImage?: string;
   beforeAfterIntro?: string;
-  gallery?: { src: string; alt: string }[];
+  galleryAspect?: "3/4" | "4/3";
+  gallery?: { src: string; alt: string; objectPosition?: string }[];
   ctaTitle?: string;
   faqs: FaqItem[];
   related: string[];
@@ -34,7 +35,7 @@ export const services: Service[] = [
     name: "Carpet Cleaning",
     isNew: true,
     icon: "layers",
-    image: "/images/services/carpet-cleaning.jpg",
+    image: "/images/services/carpet-cleaning.webp",
     short: "Restore the freshness, beauty and comfort of your carpets.",
     h1: "Professional Carpet Cleaning in Atlanta, GA",
     metaTitle: "Carpet Cleaning Atlanta, GA | Majestic Cleaning",
@@ -57,10 +58,52 @@ export const services: Service[] = [
       "Targeted treatment for stains, odors and embedded dirt",
       "Assessment-based cleaning with professional equipment",
     ],
-    beforeAlt: "Carpet before professional cleaning",
-    afterAlt: "Carpet after professional cleaning",
+    beforeAlt: "Carpeted stairs before professional cleaning",
+    afterAlt: "Carpeted stairs after professional cleaning",
+    beforeImage: "/images/work/carpet-cleaning/before.webp",
+    afterImage: "/images/work/carpet-cleaning/after.webp",
     beforeAfterIntro:
-      "See the difference professional cleaning can make. Results may vary. Real photos from Majestic cleaning jobs will be added here soon.",
+      "Real stair and landing extraction result from a Majestic Cleaning Services project in Greater Atlanta. Results may vary by carpet fiber and stain age.",
+    galleryAspect: "3/4",
+    gallery: [
+      {
+        src: "/images/work/carpet-cleaning/gallery-1.webp",
+        alt: "Freshly extracted and groomed gray bedroom carpet",
+      },
+      {
+        src: "/images/work/carpet-cleaning/gallery-2.webp",
+        alt: "Clean carpeted staircase with uniform grooming lines",
+      },
+      {
+        src: "/images/work/carpet-cleaning/gallery-3.webp",
+        alt: "Refreshed carpeted hallway after deep extraction cleaning",
+      },
+      // Provisórias (qualidade/enquadramento secundário — revisar depois)
+      {
+        src: "/images/work/carpet-cleaning/gallery-4-provisoria.webp",
+        alt: "Freshly extracted bedroom carpet with clean grooming lines",
+      },
+      {
+        src: "/images/work/carpet-cleaning/gallery-5-provisoria.webp",
+        alt: "Cleaned walk-in closet carpet with uniform extraction lines",
+      },
+      {
+        src: "/images/work/carpet-cleaning/gallery-6-provisoria.webp",
+        alt: "Clean beige bedroom carpet after deep extraction",
+      },
+      {
+        src: "/images/work/carpet-cleaning/gallery-7-provisoria.webp",
+        alt: "Empty bedroom carpet refreshed after extraction cleaning",
+      },
+      {
+        src: "/images/work/carpet-cleaning/gallery-8-provisoria.webp",
+        alt: "Cleaned gray carpet in bright bedroom",
+      },
+      {
+        src: "/images/work/carpet-cleaning/gallery-9-provisoria.webp",
+        alt: "Refreshed gray bedroom carpet from secondary angle",
+      },
+    ],
     ctaTitle: "Ready for Fresher Carpets?",
     faqs: [
       {
@@ -88,7 +131,7 @@ export const services: Service[] = [
     name: "Upholstery Cleaning",
     isNew: true,
     icon: "sofa",
-    image: "/images/services/upholstery-cleaning.jpg",
+    image: "/images/services/upholstery-cleaning.webp",
     short: "Refresh the furniture you love.",
     h1: "Professional Upholstery Cleaning in Atlanta, GA",
     metaTitle: "Upholstery Cleaning Atlanta, GA | Majestic Cleaning",
@@ -114,7 +157,22 @@ export const services: Service[] = [
     beforeAlt: "Upholstered sofa before cleaning",
     afterAlt: "Upholstered sofa after cleaning",
     beforeAfterIntro:
-      "See the difference professional cleaning can make. Results may vary. Real upholstery photos from Majestic cleaning jobs will be added here soon.",
+      "Completed upholstery projects and side-by-side results from Majestic Cleaning Services in Atlanta.",
+    galleryAspect: "4/3",
+    gallery: [
+      {
+        src: "/images/work/upholstery-cleaning/gallery-1.webp",
+        alt: "Cleaned gray reclining sectional sofa in living room",
+      },
+      {
+        src: "/images/work/upholstery-cleaning/gallery-2.webp",
+        alt: "Refreshed fabric sofa after professional upholstery cleaning",
+      },
+      {
+        src: "/images/work/upholstery-cleaning/gallery-3.webp",
+        alt: "Side-by-side comparison of striped upholstery cushion before and after cleaning",
+      },
+    ],
     ctaTitle: "Give Your Furniture a Fresh Start",
     faqs: [
       {
@@ -141,7 +199,7 @@ export const services: Service[] = [
     slug: "regular-house-cleaning",
     name: "Regular House Cleaning",
     icon: "home",
-    image: "/images/services/regular-house-cleaning.jpg",
+    image: "/images/services/regular-house-cleaning.webp",
     short: "A consistently clean home, without the stress.",
     h1: "Regular House Cleaning in Atlanta, GA",
     metaTitle: "Regular House Cleaning Atlanta, GA | Majestic Cleaning",
@@ -166,7 +224,31 @@ export const services: Service[] = [
     beforeAlt: "Residential space before regular house cleaning",
     afterAlt: "Residential space after regular house cleaning",
     beforeAfterIntro:
-      "See the difference professional cleaning can make. Results may vary. Real residential cleaning photos from Majestic jobs will be added here soon.",
+      "Real residential spaces maintained by Majestic Cleaning Services across Greater Atlanta.",
+    galleryAspect: "3/4",
+    gallery: [
+      {
+        src: "/images/work/regular-house-cleaning/gallery-1.webp",
+        alt: "Clean open living room maintained with regular house cleaning",
+      },
+      {
+        src: "/images/work/regular-house-cleaning/gallery-2.webp",
+        alt: "Spotless modern kitchen island and floors after routine cleaning",
+      },
+      {
+        src: "/images/work/regular-house-cleaning/gallery-3.webp",
+        alt: "Freshly cleaned double-vanity bathroom with dark tile floor",
+      },
+      // Provisórias (ângulo alternativo / resolução menor — revisar depois)
+      {
+        src: "/images/work/regular-house-cleaning/gallery-4-provisoria.webp",
+        alt: "Clean modern living room and French doors from secondary angle",
+      },
+      {
+        src: "/images/work/regular-house-cleaning/gallery-5-provisoria.webp",
+        alt: "Bright sunroom seating area after routine house cleaning",
+      },
+    ],
     ctaTitle: "Enjoy a Cleaner Home, More Often",
     faqs: [
       {
@@ -193,7 +275,7 @@ export const services: Service[] = [
     slug: "deep-cleaning",
     name: "Deep Cleaning",
     icon: "sparkles",
-    image: "/images/services/deep-cleaning.jpg",
+    image: "/images/services/deep-cleaning.webp",
     short: "Exceptional attention to every detail.",
     h1: "Professional Deep Cleaning in Atlanta, GA",
     metaTitle: "Deep Cleaning Atlanta, GA | Majestic Cleaning",
@@ -217,10 +299,40 @@ export const services: Service[] = [
       "Focus on frequently overlooked edges, corners and trim",
       "Ideal first-time reset or preparation for recurring service",
     ],
-    beforeAlt: "Surface with buildup before deep cleaning",
-    afterAlt: "Refreshed surface after deep cleaning",
+    beforeAlt: "Oven interior and glass door with baked-on residue before deep cleaning",
+    afterAlt: "Clean oven interior and clear glass door after deep cleaning",
+    beforeImage: "/images/work/deep-cleaning/before.webp",
+    afterImage: "/images/work/deep-cleaning/after.webp",
     beforeAfterIntro:
-      "See the difference professional cleaning can make. Results may vary. Real deep cleaning photos from Majestic jobs will be added here soon.",
+      "Real oven interior deep-cleaning transformation from a Majestic project. Appliance interiors are available by request in your estimate.",
+    galleryAspect: "3/4",
+    gallery: [
+      {
+        src: "/images/work/deep-cleaning/gallery-1.webp",
+        alt: "Detailed deep cleaning of kitchen island countertops and backsplash",
+      },
+      {
+        src: "/images/work/deep-cleaning/gallery-2.webp",
+        alt: "Deep-cleaned stainless steel gas stove and grates",
+      },
+      {
+        src: "/images/work/deep-cleaning/gallery-3.webp",
+        alt: "Freshly scrubbed and mopped kitchen floor after deep cleaning",
+      },
+      // Provisórias (enquadramento/proporção secundária — revisar depois)
+      {
+        src: "/images/work/deep-cleaning/gallery-4-provisoria.webp",
+        alt: "Deep-cleaned bathroom vanity and dark tile flooring",
+      },
+      {
+        src: "/images/work/deep-cleaning/gallery-5-provisoria.webp",
+        alt: "Freshly cleaned wood laminate room floor after deep cleaning",
+      },
+      {
+        src: "/images/work/deep-cleaning/gallery-6-provisoria.webp",
+        alt: "Spotless stainless steel kitchen sink and faucet after deep cleaning",
+      },
+    ],
     ctaTitle: "Give Your Home the Attention It Deserves",
     faqs: [
       {
@@ -247,7 +359,7 @@ export const services: Service[] = [
     slug: "move-in-move-out-cleaning",
     name: "Move-In / Move-Out Cleaning",
     icon: "truck",
-    image: "/images/services/move-in-move-out-cleaning.jpg",
+    image: "/images/services/move-in-move-out-cleaning.webp",
     short: "A fresh start begins with a clean space.",
     h1: "Move-In / Move-Out Cleaning in Atlanta, GA",
     metaTitle: "Move-In / Move-Out Cleaning Atlanta, GA | Majestic Cleaning",
@@ -273,7 +385,39 @@ export const services: Service[] = [
     beforeAlt: "Empty property before move-out cleaning",
     afterAlt: "Empty property after move-out cleaning",
     beforeAfterIntro:
-      "See the difference professional cleaning can make. Results may vary. Real move-in and move-out photos from Majestic cleaning jobs will be added here soon.",
+      "Move-ready kitchens, bathrooms, and open living spaces prepared by Majestic Cleaning Services.",
+    galleryAspect: "3/4",
+    gallery: [
+      {
+        src: "/images/work/move-in-move-out-cleaning/gallery-1.webp",
+        alt: "Empty modern kitchen cleaned and ready for move-in",
+      },
+      {
+        src: "/images/work/move-in-move-out-cleaning/gallery-2.webp",
+        alt: "Empty double-vanity bathroom sanitized for property handover",
+      },
+      {
+        src: "/images/work/move-in-move-out-cleaning/gallery-3.webp",
+        alt: "Clean empty white kitchen with polished floors and appliances",
+      },
+      // Provisórias (resolução menor ou recorte lateral 4:3 em 3:4 — revisar depois)
+      {
+        src: "/images/work/move-in-move-out-cleaning/gallery-4-provisoria.webp",
+        alt: "Empty hardwood living room cleaned for move-in",
+      },
+      {
+        src: "/images/work/move-in-move-out-cleaning/gallery-5-provisoria.webp",
+        alt: "Empty wood-cabinet kitchen cleaned for property handover",
+      },
+      {
+        src: "/images/work/move-in-move-out-cleaning/gallery-6-provisoria.webp",
+        alt: "Large empty kitchen island and hardwood floor ready for move-in",
+      },
+      {
+        src: "/images/work/move-in-move-out-cleaning/gallery-7-provisoria.webp",
+        alt: "Empty pantry shelves wiped and sanitized for move-out",
+      },
+    ],
     ctaTitle: "Start Your Next Chapter with a Cleaner Space",
     faqs: [
       {
@@ -300,7 +444,7 @@ export const services: Service[] = [
     slug: "post-construction-cleaning",
     name: "Post-Construction Cleaning",
     icon: "hardhat",
-    image: "/images/services/post-construction-cleaning.jpg",
+    image: "/images/services/post-construction-cleaning.webp",
     short: "From renovation dust to a refreshed space.",
     h1: "Post-Construction Cleaning in Atlanta, GA",
     metaTitle: "Post-Construction Cleaning Atlanta, GA | Majestic Cleaning",
@@ -327,10 +471,34 @@ export const services: Service[] = [
       "Detailed cleaning plan tailored to your project's condition",
       "Prepares renovated rooms for everyday use",
     ],
-    beforeAlt: "Renovated room before post-construction cleaning",
-    afterAlt: "Renovated room after post-construction cleaning",
+    beforeAlt: "Renovated kitchen with protective paper and construction dust before cleaning",
+    afterAlt:
+      "Finished kitchen with polished countertops and clean wood floors after post-construction cleaning",
+    beforeImage: "/images/work/post-construction-cleaning/before.webp",
+    afterImage: "/images/work/post-construction-cleaning/after.webp",
     beforeAfterIntro:
-      "See the difference professional cleaning can make. Results may vary. Real post-construction photos from Majestic cleaning jobs will be added here soon.",
+      "Real post-renovation kitchen cleanup from construction residue to move-in readiness. Results may vary by project scope.",
+    galleryAspect: "3/4",
+    gallery: [
+      {
+        src: "/images/work/post-construction-cleaning/gallery-1.webp",
+        alt: "Finished kitchen island and dark wood floors after post-construction cleaning",
+      },
+      {
+        src: "/images/work/post-construction-cleaning/gallery-2.webp",
+        alt: "Clean hardwood floor and window trim cleared of renovation debris",
+      },
+      // Provisórias (recorte 4:3 em 3:4 — revisar depois)
+      {
+        src: "/images/work/post-construction-cleaning/gallery-3-provisoria.webp",
+        alt: "Open-plan kitchen and hardwood floor cleared after renovation",
+        objectPosition: "object-[35%_center]",
+      },
+      {
+        src: "/images/work/post-construction-cleaning/gallery-4-provisoria.webp",
+        alt: "Empty renovated room with clean windows and flooring",
+      },
+    ],
     ctaTitle: "Bring the Finishing Touch to Your Renovation",
     faqs: [
       {
@@ -357,7 +525,7 @@ export const services: Service[] = [
     slug: "commercial-cleaning",
     name: "Commercial Cleaning",
     icon: "building",
-    image: "/images/services/commercial-cleaning.jpg",
+    image: "/images/services/commercial-cleaning.webp",
     short: "A cleaner workplace. A stronger first impression.",
     h1: "Professional Commercial Cleaning in Atlanta, GA",
     metaTitle: "Commercial Cleaning Atlanta, GA | Majestic Cleaning",
@@ -383,7 +551,22 @@ export const services: Service[] = [
     beforeAlt: "Commercial workspace before cleaning",
     afterAlt: "Commercial workspace after cleaning",
     beforeAfterIntro:
-      "See the difference professional cleaning can make. Results may vary. Real commercial cleaning photos from Majestic jobs will be added here soon.",
+      "Real commercial carpet extraction and large-hall cleaning projects by Majestic Cleaning Services.",
+    galleryAspect: "3/4",
+    gallery: [
+      {
+        src: "/images/work/commercial-cleaning/gallery-1.webp",
+        alt: "Large commercial hall and auditorium with freshly cleaned carpet",
+      },
+      {
+        src: "/images/work/commercial-cleaning/gallery-2.webp",
+        alt: "Close-up of commercial carpet extraction showing cleaned vs uncleaned pass",
+      },
+      {
+        src: "/images/work/commercial-cleaning/gallery-3.webp",
+        alt: "Commercial carpet extraction in progress across large facility floor",
+      },
+    ],
     ctaTitle: "Make a Great Impression Every Day",
     faqs: [
       {
