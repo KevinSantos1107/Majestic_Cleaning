@@ -607,13 +607,13 @@ export function HomePage() {
           </Reveal>
         </div>
 
-        <Reveal variant="fade-up" className="mt-8">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:gap-5">
+        <Reveal variant="fade-up" className="mt-6">
+          <div className="grid max-w-[320px] grid-cols-2 gap-2.5 sm:max-w-xl sm:grid-cols-4 sm:gap-3 lg:max-w-2xl">
             {HOME_GALLERY.map((item) => (
               <Link
                 key={item.slug}
                 to={`/services/${item.slug}`}
-                className="group relative aspect-[4/5] touch-manipulation overflow-hidden rounded-xl border border-border/70 bg-secondary transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+                className="group relative aspect-square touch-manipulation overflow-hidden rounded-lg border border-border/70 bg-secondary transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-soft active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
               >
                 <ResponsiveImage
                   src={item.src}
@@ -621,16 +621,16 @@ export function HomePage() {
                   loading="lazy"
                   decoding="async"
                   width={900}
-                  height={1200}
+                  height={900}
                   className="size-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 group-active:scale-105 motion-reduce:group-hover:scale-100"
                 />
                 <span
                   aria-hidden
-                  className="absolute right-2.5 top-2.5 flex size-7 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/65 text-gold backdrop-blur-xs transition-all duration-300 group-hover:-rotate-45 group-hover:bg-gold group-hover:text-primary group-active:-rotate-45 group-active:bg-gold group-active:text-primary"
+                  className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/65 text-gold backdrop-blur-xs transition-all duration-300 group-hover:-rotate-45 group-hover:bg-gold group-hover:text-primary group-active:-rotate-45 group-active:bg-gold group-active:text-primary"
                 >
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight className="size-3" />
                 </span>
-                <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-primary/90 via-primary/55 to-transparent px-3 pb-2.5 pt-8 text-xs font-semibold text-primary-foreground sm:text-sm">
+                <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-primary/90 via-primary/55 to-transparent px-2.5 pb-2 pt-6 text-xs font-medium text-primary-foreground">
                   {item.name}
                 </span>
               </Link>
