@@ -1,8 +1,7 @@
 import { MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { company } from "@/data/company";
-import { socialLinks } from "@/data/social-links";
 import { SeoHead } from "@/lib/seo";
-import { breadcrumbLd } from "@/lib/structured-data";
+import { breadcrumbNode, localBusinessNode, schemaGraph, webPageNode } from "@/lib/structured-data";
 import { useTactileTap } from "@/lib/use-tactile-tap";
 import { cn } from "@/lib/utils";
 import { Credibility } from "@/components/site/Credibility";
@@ -45,18 +44,17 @@ export function AboutPage() {
         description="Six years of reliable, detail-oriented cleaning in Greater Atlanta — now with professional carpet and upholstery cleaning."
         path="/about-us"
         schemas={[
-          {
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: company.name,
-            slogan: company.slogan,
-            sameAs: [
-              socialLinks.googleBusinessUrl,
-              socialLinks.facebookUrl,
-              socialLinks.instagramUrl,
-            ].filter((url): url is string => Boolean(url)),
-          },
-          breadcrumbLd(crumbs, "/about-us"),
+          schemaGraph(
+            webPageNode({
+              type: "AboutPage",
+              path: "/about-us",
+              name: "About Us | Majestic Cleaning Services Atlanta",
+              description:
+                "Six years of reliable, detail-oriented cleaning in Greater Atlanta — now with professional carpet and upholstery cleaning.",
+            }),
+            localBusinessNode(),
+            breadcrumbNode(crumbs, "/about-us"),
+          ),
         ]}
       />
       <PageHero

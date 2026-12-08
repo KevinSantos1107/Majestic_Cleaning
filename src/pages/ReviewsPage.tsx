@@ -1,5 +1,5 @@
 import { SeoHead } from "@/lib/seo";
-import { breadcrumbLd } from "@/lib/structured-data";
+import { breadcrumbNode, localBusinessNode, schemaGraph, webPageNode } from "@/lib/structured-data";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal } from "@/components/site/Reveal";
@@ -15,7 +15,18 @@ export function ReviewsPage() {
         title="Customer Reviews | Majestic Cleaning Services Atlanta"
         description="Read verified 5-star customer reviews for Majestic Cleaning Services in Atlanta, GA, or leave your own Google review."
         path="/reviews"
-        schemas={[breadcrumbLd(crumbs, "/reviews")]}
+        schemas={[
+          schemaGraph(
+            webPageNode({
+              path: "/reviews",
+              name: "Customer Reviews | Majestic Cleaning Services Atlanta",
+              description:
+                "Read verified 5-star customer reviews for Majestic Cleaning Services in Atlanta, GA, or leave your own Google review.",
+            }),
+            localBusinessNode({ includeReviews: true }),
+            breadcrumbNode(crumbs, "/reviews"),
+          ),
+        ]}
       />
       <PageHero
         crumbs={crumbs}

@@ -1,5 +1,5 @@
 import { SeoHead } from "@/lib/seo";
-import { breadcrumbLd } from "@/lib/structured-data";
+import { breadcrumbNode, schemaGraph, webPageNode } from "@/lib/structured-data";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { Section } from "@/components/site/Section";
@@ -14,7 +14,18 @@ export function ServicesIndexPage() {
         title="Cleaning Services in Atlanta, GA | Majestic Cleaning"
         description="Carpet, upholstery, regular house, deep, move-in/move-out, post-construction and commercial cleaning in Atlanta, GA."
         path="/services"
-        schemas={[breadcrumbLd(crumbs, "/services")]}
+        schemas={[
+          schemaGraph(
+            webPageNode({
+              type: "CollectionPage",
+              path: "/services",
+              name: "Cleaning Services in Atlanta, GA | Majestic Cleaning",
+              description:
+                "Carpet, upholstery, regular house, deep, move-in/move-out, post-construction and commercial cleaning in Atlanta, GA.",
+            }),
+            breadcrumbNode(crumbs, "/services"),
+          ),
+        ]}
       />
       <PageHero
         crumbs={crumbs}

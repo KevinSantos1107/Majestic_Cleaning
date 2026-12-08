@@ -27,6 +27,8 @@ export type Service = {
   related: string[];
   /** true until the client sends the official copy for this page */
   provisional: boolean;
+  /** Optional ISO 8601 date (YYYY-MM-DD) for sitemap <lastmod> accuracy */
+  updatedAt?: string;
 };
 
 export const services: Service[] = [

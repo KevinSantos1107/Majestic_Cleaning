@@ -13,12 +13,15 @@ import {
 import hero from "@/assets/hero-living-room.webp";
 import { company } from "@/data/company";
 import { faqs } from "@/data/faq";
-import { reviewSummary } from "@/data/reviews";
 import { activeAreas, featuredAreas } from "@/data/service-areas";
 import { services } from "@/data/services";
-import { socialLinks } from "@/data/social-links";
 import { SeoHead } from "@/lib/seo";
-import { getCanonicalUrl } from "@/lib/seo-utils";
+import {
+  imageObjectNode,
+  localBusinessNode,
+  schemaGraph,
+  websiteNode,
+} from "@/lib/structured-data";
 import { useTactileTap } from "@/lib/use-tactile-tap";
 import { cn } from "@/lib/utils";
 import { Credibility } from "@/components/site/Credibility";
@@ -161,42 +164,11 @@ export function HomePage() {
         description="Six years of trusted professional cleaning in Greater Atlanta. Carpet, upholstery, house, deep, move-in/out, post-construction and commercial cleaning."
         path="/"
         schemas={[
-          {
-            "@context": "https://schema.org",
-            "@type": "LocalBusiness",
-            name: company.name,
-            slogan: company.slogan,
-            url: getCanonicalUrl("/"),
-            image: getCanonicalUrl("/images/og-majestic.jpg"),
-            logo: getCanonicalUrl("/images/majestic-logo.png"),
-            email: company.contactEmail,
-            telephone: company.smsNumber,
-            priceRange: "$$",
-            address: {
-              "@type": "PostalAddress",
-              addressLocality: company.city,
-              addressRegion: company.region,
-              addressCountry: "US",
-            },
-            areaServed: activeAreas().map((a) => `${a.name}, GA`),
-            sameAs: [
-              socialLinks.googleBusinessUrl,
-              socialLinks.facebookUrl,
-              socialLinks.instagramUrl,
-            ].filter((url): url is string => Boolean(url)),
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: reviewSummary.averageRating,
-              reviewCount: reviewSummary.totalCount,
-              bestRating: 5,
-              worstRating: 1,
-            },
-            makesOffer: services.map((s) => ({
-              "@type": "Offer",
-              itemOffered: { "@type": "Service", name: s.name },
-            })),
-          },
-          { "@context": "https://schema.org", "@type": "WebSite", name: company.name },
+          schemaGraph(
+            localBusinessNode({ includeReviews: true }),
+            websiteNode(),
+            ...HOME_GALLERY.map((item) => imageObjectNode({ path: item.src, caption: item.alt })),
+          ),
         ]}
       />
 

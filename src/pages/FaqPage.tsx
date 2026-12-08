@@ -2,7 +2,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { faqs } from "@/data/faq";
 import { SeoHead } from "@/lib/seo";
-import { breadcrumbLd, faqLd } from "@/lib/structured-data";
+import { breadcrumbNode, faqNode, schemaGraph, webPageNode } from "@/lib/structured-data";
 import { CrownMotif } from "@/components/site/CrownMotif";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
@@ -19,7 +19,18 @@ export function FaqPage() {
         title="FAQ | Majestic Cleaning Services Atlanta"
         description="Answers to common questions about carpet, upholstery, house and commercial cleaning with Majestic in Atlanta, GA."
         path="/faq"
-        schemas={[faqLd(faqs), breadcrumbLd(crumbs, "/faq")]}
+        schemas={[
+          schemaGraph(
+            webPageNode({
+              path: "/faq",
+              name: "FAQ | Majestic Cleaning Services Atlanta",
+              description:
+                "Answers to common questions about carpet, upholstery, house and commercial cleaning with Majestic in Atlanta, GA.",
+            }),
+            faqNode(faqs),
+            breadcrumbNode(crumbs, "/faq"),
+          ),
+        ]}
       />
       <PageHero
         crumbs={crumbs}

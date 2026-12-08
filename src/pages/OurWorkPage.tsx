@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { getService, SERVICE_SHORT_LABELS, services, type Service } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
-import { breadcrumbLd } from "@/lib/structured-data";
+import { breadcrumbNode, imageObjectNode, schemaGraph, webPageNode } from "@/lib/structured-data";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { PageHero } from "@/components/site/PageHero";
 import { ResponsiveImage } from "@/components/site/ResponsiveImage";
@@ -43,6 +43,23 @@ export function OurWorkPage() {
   const crumbs = [{ label: "Our Work" }];
   const visibleServices = filter === "all" ? services : services.filter((s) => s.slug === filter);
   const featured = getService("post-construction-cleaning") ?? services[0];
+  const ourWorkImages = (() => {
+    const seen = new Set<string>();
+    const items: { path: string; caption: string }[] = [];
+    const push = (imgPath: string | undefined, caption: string) => {
+      if (!imgPath || seen.has(imgPath)) return;
+      seen.add(imgPath);
+      items.push({ path: imgPath, caption });
+    };
+    if (featured) {
+      push(featured.beforeImage, featured.beforeAlt ?? `${featured.name} before cleaning`);
+      push(featured.afterImage, featured.afterAlt ?? `${featured.name} after cleaning`);
+    }
+    for (const s of services) {
+      push(getServicePreviewSrc(s), s.gallery?.[0]?.alt ?? s.name);
+    }
+    return items.map((img) => imageObjectNode(img));
+  })();
 
   return (
     <>
@@ -50,7 +67,19 @@ export function OurWorkPage() {
         title="Our Work | Majestic Cleaning Services Atlanta"
         description="Before and after results from Majestic Cleaning Services in Atlanta, GA, organized by service."
         path="/our-work"
-        schemas={[breadcrumbLd(crumbs, "/our-work")]}
+        schemas={[
+          schemaGraph(
+            webPageNode({
+              type: "CollectionPage",
+              path: "/our-work",
+              name: "Our Work | Majestic Cleaning Services Atlanta",
+              description:
+                "Before and after results from Majestic Cleaning Services in Atlanta, GA, organized by service.",
+            }),
+            ...ourWorkImages,
+            breadcrumbNode(crumbs, "/our-work"),
+          ),
+        ]}
       />
       <PageHero
         crumbs={crumbs}

@@ -4,7 +4,7 @@ import { socialLinks } from "@/data/social-links";
 import { track } from "@/lib/analytics";
 import { SeoHead } from "@/lib/seo";
 import { smsHref, onSmsClick } from "@/lib/sms";
-import { breadcrumbLd } from "@/lib/structured-data";
+import { breadcrumbNode, schemaGraph, webPageNode } from "@/lib/structured-data";
 import { useTactileTap } from "@/lib/use-tactile-tap";
 import { cn } from "@/lib/utils";
 import { EstimateForm } from "@/components/site/EstimateForm";
@@ -24,7 +24,18 @@ export function ContactPage() {
         title="Get a Free Estimate | Majestic Cleaning Services Atlanta"
         description="Request a free cleaning estimate from Majestic Cleaning Services in Atlanta, GA. Text us or send the estimate form with photos."
         path="/contact"
-        schemas={[breadcrumbLd(crumbs, "/contact")]}
+        schemas={[
+          schemaGraph(
+            webPageNode({
+              type: "ContactPage",
+              path: "/contact",
+              name: "Get a Free Estimate | Majestic Cleaning Services Atlanta",
+              description:
+                "Request a free cleaning estimate from Majestic Cleaning Services in Atlanta, GA. Text us or send the estimate form with photos.",
+            }),
+            breadcrumbNode(crumbs, "/contact"),
+          ),
+        ]}
       />
       <PageHero
         crumbs={crumbs}

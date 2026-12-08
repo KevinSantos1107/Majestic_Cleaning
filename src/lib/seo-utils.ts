@@ -10,9 +10,13 @@ export type SeoConfig = {
 
 export const SSR_SCHEMAS_KEY = "__MAJESTIC_SSR_HEAD__";
 
+export function getSiteUrl(): string {
+  return (company.siteUrl || `https://${company.intendedDomain}`).replace(/\/+$/, "");
+}
+
 export function getCanonicalUrl(path: string): string {
   const clean = path === "/" ? "/" : path.replace(/\/+$/, "");
-  return company.siteUrl ? `${company.siteUrl}${clean}` : clean;
+  return `${getSiteUrl()}${clean}`;
 }
 
 export function consumeSsrHead(): SeoConfig | null {

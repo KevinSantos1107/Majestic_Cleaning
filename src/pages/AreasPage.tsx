@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { activeAreas, SERVICE_AREAS_STATEMENT, serviceRegions } from "@/data/service-areas";
 import { SeoHead } from "@/lib/seo";
-import { breadcrumbLd } from "@/lib/structured-data";
+import { breadcrumbNode, schemaGraph, webPageNode } from "@/lib/structured-data";
 import { useTactileTap } from "@/lib/use-tactile-tap";
 import { cn } from "@/lib/utils";
 import { CtaBanner } from "@/components/site/CtaBanner";
@@ -29,7 +29,16 @@ export function AreasPage() {
         title="Areas We Serve | Majestic Cleaning Services Atlanta"
         description={`Majestic Cleaning Services proudly serves ${totalCities} cities across Greater Atlanta and surrounding communities. View all regions and our 30-mile travel fee policy.`}
         path="/areas-we-serve"
-        schemas={[breadcrumbLd(crumbs, "/areas-we-serve")]}
+        schemas={[
+          schemaGraph(
+            webPageNode({
+              path: "/areas-we-serve",
+              name: "Areas We Serve | Majestic Cleaning Services Atlanta",
+              description: `Majestic Cleaning Services proudly serves ${totalCities} cities across Greater Atlanta and surrounding communities. View all regions and our 30-mile travel fee policy.`,
+            }),
+            breadcrumbNode(crumbs, "/areas-we-serve"),
+          ),
+        ]}
       />
       <PageHero
         crumbs={crumbs}

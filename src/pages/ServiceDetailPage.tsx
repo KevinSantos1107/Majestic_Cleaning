@@ -5,7 +5,13 @@ import { Check, ChevronLeft, ChevronRight, Expand, Sparkles, X } from "lucide-re
 import { company } from "@/data/company";
 import { getService, services } from "@/data/services";
 import { SeoHead } from "@/lib/seo";
-import { breadcrumbLd, faqLd } from "@/lib/structured-data";
+import {
+  breadcrumbNode,
+  faqNode,
+  schemaGraph,
+  serviceImageNodes,
+  serviceNode,
+} from "@/lib/structured-data";
 import { useTactileTap } from "@/lib/use-tactile-tap";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
@@ -87,16 +93,12 @@ export function ServiceDetailPage() {
         description={s.metaDescription}
         path={path}
         schemas={[
-          {
-            "@context": "https://schema.org",
-            "@type": "Service",
-            name: s.name,
-            serviceType: s.name,
-            areaServed: "Atlanta, GA",
-            provider: { "@type": "LocalBusiness", name: company.name },
-          },
-          ...(s.faqs.some((f) => !f.pending) ? [faqLd(s.faqs)] : []),
-          breadcrumbLd(crumbs, path),
+          schemaGraph(
+            serviceNode(s, path),
+            ...(s.faqs.some((f) => !f.pending) ? [faqNode(s.faqs)] : []),
+            ...serviceImageNodes(s),
+            breadcrumbNode(crumbs, path),
+          ),
         ]}
       />
 

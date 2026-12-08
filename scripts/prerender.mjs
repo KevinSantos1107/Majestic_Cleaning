@@ -48,31 +48,28 @@ const ROUTES = [
   { url: "/404", outFile: "404.html", indexable: false },
 ];
 
-function escapeAttr(val) {
+function escapeXml(val) {
   return String(val)
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
 
-function buildHeadTags(head) {
+function buildHeadTags(head, siteUrl) {
   if (!head) return "";
-  const siteUrl = (process.env.VITE_SITE_URL || "https://majesticcleaningatl.com").replace(
-    /\/+$/,
-    "",
-  );
   const cleanPath = head.path === "/" ? "/" : head.path.replace(/\/+$/, "");
   const url = `${siteUrl}${cleanPath}`;
   const ogImage = `${siteUrl}/images/og-majestic.jpg`;
 
   const tags = [
-    `<meta property="og:title" content="${escapeAttr(head.title)}" />`,
-    `<meta property="og:description" content="${escapeAttr(head.description)}" />`,
-    `<meta property="og:url" content="${escapeAttr(url)}" />`,
-    `<meta property="og:image" content="${escapeAttr(ogImage)}" />`,
-    `<meta name="twitter:image" content="${escapeAttr(ogImage)}" />`,
-    `<link rel="canonical" href="${escapeAttr(url)}" />`,
+    `<meta property="og:title" content="${escapeXml(head.title)}" />`,
+    `<meta property="og:description" content="${escapeXml(head.description)}" />`,
+    `<meta property="og:url" content="${escapeXml(url)}" />`,
+    `<meta property="og:image" content="${escapeXml(ogImage)}" />`,
+    `<meta name="twitter:image" content="${escapeXml(ogImage)}" />`,
+    `<link rel="canonical" href="${escapeXml(url)}" />`,
   ];
 
   if (head.noindex) {
@@ -88,10 +85,109 @@ function buildHeadTags(head) {
   return tags.join("\n    ");
 }
 
+function collectServiceImages(service) {
+  const seen = new Set();
+  const images = [];
+  const push = (src, caption) => {
+    if (!src || seen.has(src)) return;
+    seen.add(src);
+    images.push({ src, caption });
+  };
+
+  push(service.image, `${service.name} in Atlanta, GA — Majestic Cleaning Services`);
+  push(service.beforeImage, service.beforeAlt || `${service.name} before cleaning`);
+  push(service.afterImage, service.afterAlt || `${service.name} after cleaning`);
+  for (const item of service.gallery || []) {
+    push(item.src, item.alt);
+  }
+
+  return images;
+}
+
+function getRouteImages(routeUrl, services, servicesBySlug) {
+  if (routeUrl.startsWith("/services/")) {
+    const slug = routeUrl.slice("/services/".length);
+    const service = servicesBySlug.get(slug);
+    return service ? collectServiceImages(service) : [];
+  }
+
+  if (routeUrl === "/our-work") {
+    const seen = new Set();
+    const images = [];
+    const push = (src, caption) => {
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      images.push({ src, caption });
+    };
+    const featured = servicesBySlug.get("post-construction-cleaning") || services[0];
+    if (featured) {
+      push(featured.beforeImage, featured.beforeAlt || `${featured.name} before cleaning`);
+      push(featured.afterImage, featured.afterAlt || `${featured.name} after cleaning`);
+    }
+    for (const s of services) {
+      const previewSrc = s.gallery?.[0]?.src || s.afterImage || s.image;
+      const previewCaption = s.gallery?.[0]?.alt || s.name;
+      push(previewSrc, previewCaption);
+    }
+    return images;
+  }
+
+  return [];
+}
+
+function buildSitemapXml(routes, siteBase, services, buildTimestamp) {
+  const servicesBySlug = new Map(services.map((s) => [s.slug, s]));
+  const urlEntries = routes
+    .filter((r) => r.indexable)
+    .map((r) => {
+      const service = r.url.startsWith("/services/")
+        ? servicesBySlug.get(r.url.slice("/services/".length))
+        : undefined;
+      const lastmod = service?.updatedAt || buildTimestamp;
+      const images = getRouteImages(r.url, services, servicesBySlug);
+
+      const lines = [
+        `  <url>`,
+        `    <loc>${escapeXml(`${siteBase}${r.url}`)}</loc>`,
+        `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
+        ...images.flatMap((img) => [
+          `    <image:image>`,
+          `      <image:loc>${escapeXml(`${siteBase}${img.src}`)}</image:loc>`,
+          `      <image:caption>${escapeXml(img.caption)}</image:caption>`,
+          `    </image:image>`,
+        ]),
+        `  </url>`,
+      ];
+      return lines.join("\n");
+    });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...urlEntries,
+    "</urlset>",
+    "",
+  ].join("\n");
+}
+
+function buildRobotsTxt(siteBase) {
+  return [
+    "# Allow search engines and AI crawlers (GEO/AEO visibility)",
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /api/",
+    "",
+    `Sitemap: ${siteBase}/sitemap.xml`,
+    "",
+  ].join("\n");
+}
+
 async function run() {
   const template = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
   const serverEntryUrl = pathToFileURL(path.join(ssrDir, "entry-server.js")).href;
-  const { render } = await import(serverEntryUrl);
+  const { render, getSiteUrl, services } = await import(serverEntryUrl);
+
+  const siteBase = (process.env.VITE_SITE_URL || getSiteUrl()).replace(/\/+$/, "");
 
   for (const route of ROUTES) {
     const { html, head } = render(route.url);
@@ -100,13 +196,13 @@ async function run() {
     if (head) {
       page = page.replace(
         /<title>[\s\S]*?<\/title>/,
-        () => `<title>${escapeAttr(head.title)}</title>`,
+        () => `<title>${escapeXml(head.title)}</title>`,
       );
       page = page.replace(
         /<meta\s+name="description"[\s\S]*?\/>/,
-        () => `<meta name="description" content="${escapeAttr(head.description)}" />`,
+        () => `<meta name="description" content="${escapeXml(head.description)}" />`,
       );
-      page = page.replace("<!--ssr-head-->", () => buildHeadTags(head));
+      page = page.replace("<!--ssr-head-->", () => buildHeadTags(head, siteBase));
     } else {
       page = page.replace("<!--ssr-head-->", "");
     }
@@ -117,18 +213,13 @@ async function run() {
     console.log(`Pre-rendered ${route.url} -> dist/${route.outFile}`);
   }
 
-  const siteBase = (process.env.VITE_SITE_URL || "https://majesticcleaningatl.com").replace(
-    /\/+$/,
-    "",
+  const buildTimestamp = new Date().toISOString();
+  fs.writeFileSync(
+    path.join(distDir, "sitemap.xml"),
+    buildSitemapXml(ROUTES, siteBase, services, buildTimestamp),
+    "utf8",
   );
-  const sitemapXml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...ROUTES.filter((r) => r.indexable).map((r) => `  <url><loc>${siteBase}${r.url}</loc></url>`),
-    "</urlset>",
-    "",
-  ].join("\n");
-  fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8");
+  fs.writeFileSync(path.join(distDir, "robots.txt"), buildRobotsTxt(siteBase), "utf8");
 
   fs.rmSync(ssrDir, { recursive: true, force: true });
   console.log("Static HTML pre-rendering complete.");
