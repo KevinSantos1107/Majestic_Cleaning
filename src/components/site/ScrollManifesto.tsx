@@ -103,7 +103,7 @@ export function ScrollManifesto() {
 
         <p className="mt-8 text-base font-medium leading-relaxed text-primary-foreground/90 sm:mt-12 sm:text-xl">
           Six years of trusted cleaning across Greater Atlanta.{" "}
-          <span className="text-gold">Now offering carpet &amp; upholstery care.</span>
+          <span className="text-gold">Now offering carpet, upholstery &amp; commercial care.</span>
         </p>
       </div>
     </div>

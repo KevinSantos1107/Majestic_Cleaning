@@ -44,8 +44,30 @@ describe("SEO & Structured Data", () => {
       );
       const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
       const ogUrl = document.head.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+      const ogImageWidth = document.head.querySelector<HTMLMetaElement>(
+        'meta[property="og:image:width"]',
+      );
+      const ogImageHeight = document.head.querySelector<HTMLMetaElement>(
+        'meta[property="og:image:height"]',
+      );
+      const ogImageType = document.head.querySelector<HTMLMetaElement>(
+        'meta[property="og:image:type"]',
+      );
+      const ogImageSecure = document.head.querySelector<HTMLMetaElement>(
+        'meta[property="og:image:secure_url"]',
+      );
+      const twitterTitle = document.head.querySelector<HTMLMetaElement>(
+        'meta[name="twitter:title"]',
+      );
       expect(canonical?.getAttribute("href")).toBe(`https://${company.intendedDomain}/about-us`);
       expect(ogUrl?.getAttribute("content")).toBe(`https://${company.intendedDomain}/about-us`);
+      expect(ogImageWidth?.getAttribute("content")).toBe("1200");
+      expect(ogImageHeight?.getAttribute("content")).toBe("630");
+      expect(ogImageType?.getAttribute("content")).toBe("image/jpeg");
+      expect(ogImageSecure?.getAttribute("content")).toBe(
+        `https://${company.intendedDomain}/images/og-majestic.jpg`,
+      );
+      expect(twitterTitle?.getAttribute("content")).toContain("About Us");
     } finally {
       (company as { siteUrl: string | null }).siteUrl = original;
     }

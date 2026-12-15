@@ -20,6 +20,7 @@ import {
   imageObjectNode,
   localBusinessNode,
   schemaGraph,
+  webPageNode,
   websiteNode,
 } from "@/lib/structured-data";
 import { useTactileTap } from "@/lib/use-tactile-tap";
@@ -28,6 +29,7 @@ import { Credibility } from "@/components/site/Credibility";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { FaqAccordion } from "@/components/site/FaqAccordion";
 import { HomeBeforeAfter } from "@/components/site/HomeBeforeAfter";
+import { NewServicesSection } from "@/components/site/NewServicesSection";
 import { Reveal } from "@/components/site/Reveal";
 import { ResponsiveImage } from "@/components/site/ResponsiveImage";
 import { ReviewsList } from "@/components/site/Reviews";
@@ -160,13 +162,19 @@ export function HomePage() {
   return (
     <>
       <SeoHead
-        title="Professional Carpet, Upholstery & Home Cleaning in Atlanta | Majestic"
+        title="Carpet, Upholstery, Home & Commercial Cleaning Atlanta | Majestic"
         description="Six years of trusted professional cleaning in Greater Atlanta. Carpet, upholstery, house, deep, move-in/out, post-construction and commercial cleaning."
         path="/"
         schemas={[
           schemaGraph(
             localBusinessNode({ includeReviews: true }),
             websiteNode(),
+            webPageNode({
+              path: "/",
+              name: "Carpet, Upholstery, Home & Commercial Cleaning Atlanta | Majestic",
+              description:
+                "Six years of trusted professional cleaning in Greater Atlanta. Carpet, upholstery, house, deep, move-in/out, post-construction and commercial cleaning.",
+            }),
             ...HOME_GALLERY.map((item) => imageObjectNode({ path: item.src, caption: item.alt })),
           ),
         ]}
@@ -288,9 +296,9 @@ export function HomePage() {
             </div>
 
             <div className="hidden md:col-span-5 md:block" data-hero-stagger>
-              <Link
-                to="/services/carpet-cleaning"
-                aria-label="Explore Carpet & Upholstery Cleaning"
+              <a
+                href="#now-offering"
+                aria-label="Explore our new services: Carpet, Upholstery, and Commercial Cleaning"
                 className="group relative block overflow-hidden rounded-2xl border border-gold/40 bg-navy-soft shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)]"
               >
                 <div className="aspect-[4/5] max-h-[min(460px,56svh)] w-full overflow-hidden lg:aspect-[5/6]">
@@ -324,7 +332,7 @@ export function HomePage() {
                         Now Offering · 2026
                       </p>
                       <p className="font-serif text-sm font-medium leading-snug text-primary-foreground sm:text-base">
-                        Carpet &amp; Upholstery Cleaning
+                        Carpet, Upholstery &amp; Commercial
                       </p>
                     </div>
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold text-primary transition-transform duration-300 group-hover:-rotate-45 group-hover:scale-105">
@@ -335,7 +343,7 @@ export function HomePage() {
                     <div className="h-full w-2/3 rounded-full bg-gold transition-all duration-500 group-hover:w-full" />
                   </div>
                 </div>
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -379,40 +387,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section
-        id="now-offering"
-        className="border-b border-border bg-secondary py-10 max-md:scroll-mt-18 max-md:py-12 sm:py-14"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <Reveal variant="fade-up">
-            <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8 lg:gap-12">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep">
-                  New Services
-                </p>
-                <h2 className="mt-2.5 text-2xl font-semibold sm:text-3xl">
-                  {company.expansionTitle}
-                </h2>
-                <p className="mt-2.5 max-w-2xl text-ink">{company.expansionText}</p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row md:flex-col md:items-stretch lg:flex-row lg:flex-nowrap">
-                <Link
-                  to="/services/carpet-cleaning"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-navy-soft"
-                >
-                  Carpet Cleaning <ArrowRight className="size-4" aria-hidden />
-                </Link>
-                <Link
-                  to="/services/upholstery-cleaning"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-background"
-                >
-                  Upholstery Cleaning <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <NewServicesSection />
 
       <Section>
         <Credibility />

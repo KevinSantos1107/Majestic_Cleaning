@@ -49,6 +49,22 @@ describe("Majestic Cleaning Services App", () => {
     for (const s of services) {
       expect(screen.getAllByText(s.name).length).toBeGreaterThan(0);
     }
+
+    const newServicesRegion = container.querySelector("#now-offering");
+    expect(newServicesRegion).not.toBeNull();
+    const newScope = within(newServicesRegion as HTMLElement);
+    expect(newScope.getByRole("link", { name: /Carpet Cleaning/i })).toHaveAttribute(
+      "href",
+      "/services/carpet-cleaning",
+    );
+    expect(newScope.getByRole("link", { name: /Upholstery Cleaning/i })).toHaveAttribute(
+      "href",
+      "/services/upholstery-cleaning",
+    );
+    expect(newScope.getByRole("link", { name: /Commercial Cleaning/i })).toHaveAttribute(
+      "href",
+      "/services/commercial-cleaning",
+    );
   });
 
   it("renders About Us with the official story, editorial standard card, and Privacy Policy without Lovable", () => {
@@ -72,6 +88,11 @@ describe("Majestic Cleaning Services App", () => {
       const { container, unmount } = renderRoute(`/services/${s.slug}`);
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(s.h1);
       expect(container.textContent).not.toMatch(/Client job photo #\d+ coming soon/i);
+      if (s.slug === "commercial-cleaning") {
+        expect(container.textContent).toContain("Your Commercial Cleaning visit");
+        expect(container.textContent).toContain("Commercial Cleaning Photo Gallery");
+        expect(container.textContent).toContain("Let’s Talk About Your Space");
+      }
       unmount();
     }
   });

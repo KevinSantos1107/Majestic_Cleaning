@@ -72,6 +72,8 @@ export function localBusinessNode(options: { includeReviews?: boolean } = {}) {
     "@type": "LocalBusiness",
     "@id": BUSINESS_ID(),
     name: company.name,
+    description:
+      "Six years of trusted professional cleaning in Greater Atlanta, offering residential, carpet, upholstery, deep, move-in/out, post-construction, and commercial cleaning.",
     slogan: company.slogan,
     url: getCanonicalUrl("/"),
     image: getCanonicalUrl("/images/og-majestic.jpg"),

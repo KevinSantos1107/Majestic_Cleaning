@@ -21,8 +21,10 @@ export type Service = {
   afterImage?: string;
   beforeAfterIntro?: string;
   galleryAspect?: "3/4" | "4/3";
+  galleryIntro?: string;
   gallery?: { src: string; alt: string; objectPosition?: string }[];
   ctaTitle?: string;
+  ctaText?: string;
   faqs: FaqItem[];
   related: string[];
   /** true until the client sends the official copy for this page */
@@ -526,35 +528,38 @@ export const services: Service[] = [
   {
     slug: "commercial-cleaning",
     name: "Commercial Cleaning",
+    isNew: true,
     icon: "building",
     image: "/images/services/commercial-cleaning.webp",
     short: "A cleaner workplace. A stronger first impression.",
     h1: "Professional Commercial Cleaning in Atlanta, GA",
     metaTitle: "Commercial Cleaning Atlanta, GA | Majestic Cleaning",
     metaDescription:
-      "Professional commercial cleaning in Atlanta, GA. Customized cleaning for offices and businesses. Contact Majestic for a free estimate.",
+      "Commercial cleaning for offices and businesses in the Atlanta area. One-time or recurring service, plus commercial carpet cleaning. Free estimate.",
     intro:
-      "A cleaner workplace. A stronger first impression. A well-maintained business environment makes a difference for employees, customers and visitors. Majestic offers commercial cleaning tailored to your property, operating schedule and agreed priorities. We help maintain a clean, welcoming workspace with dependable attention to detail.",
-    highlights: ["Business-Focused Cleaning", "Flexible Scheduling", "Professional Standards"],
+      "A clean workplace makes a difference for your team and the people who walk through your doors. Majestic Cleaning Services provides commercial cleaning for offices and businesses in the Atlanta area. Tell us about your space, what needs attention, and how often you’d like service. We’ll put together a free estimate based on your needs.",
+    highlights: ["Offices & Businesses", "Flexible Scheduling", "Commercial Carpet Care"],
     included: [
-      "Dusting and wiping accessible desks, counters and common-area surfaces",
-      "Vacuuming and mopping accessible floors",
-      "Cleaning restrooms and accessible fixtures",
-      "Cleaning agreed breakroom and kitchen surfaces",
-      "Emptying designated trash bins and cleaning agreed high-traffic areas",
+      "Reception areas and shared spaces",
+      "Restrooms and employee break rooms",
+      "Dusting and wiping accessible surfaces",
+      "Vacuuming, sweeping, and mopping",
+      "Trash removal",
+      "Commercial carpet cleaning, available upon request",
     ],
-    idealFor:
-      "Offices, small businesses and other commercial spaces, based on property needs and availability.",
+    idealFor: "Offices, reception areas, break rooms, and commercial spaces in the Atlanta area.",
     benefits: [
-      "Stronger first impression for employees, clients and visitors",
-      "Tailored to your property, schedule and priorities",
-      "Dependable attention to detail across workspaces and common areas",
+      "A cleaner workplace for your team and visitors",
+      "Flexible one-time or recurring service schedules",
+      "Custom estimates tailored to your space and priorities",
     ],
     beforeAlt: "Commercial workspace before cleaning",
     afterAlt: "Commercial workspace after cleaning",
     beforeAfterIntro:
       "Real commercial carpet extraction and large-hall cleaning projects by Majestic Cleaning Services.",
     galleryAspect: "3/4",
+    galleryIntro:
+      "Commercial carpet cleaning performed by Majestic Cleaning Services in the Atlanta area. Tap any photo to enlarge.",
     gallery: [
       {
         src: "/images/work/commercial-cleaning/gallery-1.webp",
@@ -569,23 +574,21 @@ export const services: Service[] = [
         alt: "Commercial carpet extraction in progress across large facility floor",
       },
     ],
-    ctaTitle: "Make a Great Impression Every Day",
+    ctaTitle: "Let’s Talk About Your Space",
+    ctaText:
+      "Tell us what your business needs, and we’ll send you a free estimate based on the space and the work requested.",
     faqs: [
       {
-        q: "Can I schedule recurring commercial cleaning?",
-        a: "Yes. We can discuss a recurring schedule that suits your business needs and availability.",
+        q: "Can I request one-time or recurring cleaning?",
+        a: "Yes. Tell us how often you’d like service and your preferred schedule. We’ll confirm availability when we prepare your estimate.",
       },
       {
-        q: "Can you clean outside business hours?",
-        a: "Scheduling requests are considered based on availability, access and your property requirements.",
+        q: "Can I request carpet cleaning for my business?",
+        a: "Yes. Let us know which carpeted areas need attention, such as hallways, offices, or reception areas, so we can include them in your estimate.",
       },
       {
-        q: "Are supplies and equipment included?",
-        a: "Yes. We provide necessary cleaning products and equipment; preferred customer products can be supplied in advance.",
-      },
-      {
-        q: "How do you price commercial cleaning?",
-        a: "Estimates are customized based on property size, requested tasks, condition and service frequency.",
+        q: "How do I get a commercial cleaning estimate?",
+        a: "Send us your business ZIP code, the approximate size of the space, and the areas you’d like cleaned. We’ll follow up by message to confirm the details.",
       },
     ],
     related: ["post-construction-cleaning", "deep-cleaning", "carpet-cleaning"],

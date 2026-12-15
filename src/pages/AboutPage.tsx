@@ -41,7 +41,7 @@ export function AboutPage() {
     <>
       <SeoHead
         title="About Us | Majestic Cleaning Services Atlanta"
-        description="Six years of reliable, detail-oriented cleaning in Greater Atlanta — now with professional carpet and upholstery cleaning."
+        description="Six years of reliable, detail-oriented cleaning in Greater Atlanta — now offering carpet, upholstery, and commercial cleaning."
         path="/about-us"
         schemas={[
           schemaGraph(
@@ -50,7 +50,7 @@ export function AboutPage() {
               path: "/about-us",
               name: "About Us | Majestic Cleaning Services Atlanta",
               description:
-                "Six years of reliable, detail-oriented cleaning in Greater Atlanta — now with professional carpet and upholstery cleaning.",
+                "Six years of reliable, detail-oriented cleaning in Greater Atlanta — now offering carpet, upholstery, and commercial cleaning.",
             }),
             localBusinessNode(),
             breadcrumbNode(crumbs, "/about-us"),
@@ -80,7 +80,7 @@ export function AboutPage() {
               </p>
               <p>
                 Building on that experience, we have expanded our offerings to include professional
-                carpet and upholstery cleaning.
+                carpet, upholstery, and commercial cleaning.
               </p>
               <p>
                 Our commitment remains the same: exceptional care, professionalism and results you

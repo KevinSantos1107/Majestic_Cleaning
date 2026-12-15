@@ -38,5 +38,5 @@ export const company = {
   ],
   expansionTitle: "Six Years of Trusted Cleaning. Now Offering Even More.",
   expansionText:
-    "The same dedication to quality you know and trust, now with professional carpet and upholstery cleaning services.",
+    "The same dedication to quality you know and trust, now with professional carpet, upholstery, and commercial cleaning services.",
 } as const;

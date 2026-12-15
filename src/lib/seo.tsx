@@ -22,6 +22,8 @@ export function SeoHead({ title, description, path, noindex, schemas = [] }: Seo
   useEffect(() => {
     const url = getCanonicalUrl(path);
     const ogImage = getCanonicalUrl("/images/og-majestic.jpg");
+    const ogAlt =
+      "Majestic Cleaning Services — Carpet, Upholstery, Home & Commercial Cleaning in Atlanta, GA";
     document.title = title;
     upsertMeta('meta[name="description"]', { name: "description", content: description });
     upsertMeta('meta[property="og:title"]', { property: "og:title", content: title });
@@ -31,7 +33,36 @@ export function SeoHead({ title, description, path, noindex, schemas = [] }: Seo
     });
     upsertMeta('meta[property="og:url"]', { property: "og:url", content: url });
     upsertMeta('meta[property="og:image"]', { property: "og:image", content: ogImage });
+    upsertMeta('meta[property="og:image:secure_url"]', {
+      property: "og:image:secure_url",
+      content: ogImage,
+    });
+    upsertMeta('meta[property="og:image:type"]', {
+      property: "og:image:type",
+      content: "image/jpeg",
+    });
+    upsertMeta('meta[property="og:image:width"]', {
+      property: "og:image:width",
+      content: "1200",
+    });
+    upsertMeta('meta[property="og:image:height"]', {
+      property: "og:image:height",
+      content: "630",
+    });
+    upsertMeta('meta[property="og:image:alt"]', {
+      property: "og:image:alt",
+      content: ogAlt,
+    });
+    upsertMeta('meta[name="twitter:title"]', { name: "twitter:title", content: title });
+    upsertMeta('meta[name="twitter:description"]', {
+      name: "twitter:description",
+      content: description,
+    });
     upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: ogImage });
+    upsertMeta('meta[name="twitter:image:alt"]', {
+      name: "twitter:image:alt",
+      content: ogAlt,
+    });
 
     const existingRobots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (noindex) {

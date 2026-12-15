@@ -63,12 +63,22 @@ function buildHeadTags(head, siteUrl) {
   const url = `${siteUrl}${cleanPath}`;
   const ogImage = `${siteUrl}/images/og-majestic.jpg`;
 
+  const ogAlt =
+    "Majestic Cleaning Services — Carpet, Upholstery, Home & Commercial Cleaning in Atlanta, GA";
   const tags = [
     `<meta property="og:title" content="${escapeXml(head.title)}" />`,
     `<meta property="og:description" content="${escapeXml(head.description)}" />`,
     `<meta property="og:url" content="${escapeXml(url)}" />`,
     `<meta property="og:image" content="${escapeXml(ogImage)}" />`,
+    `<meta property="og:image:secure_url" content="${escapeXml(ogImage)}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${escapeXml(ogAlt)}" />`,
+    `<meta name="twitter:title" content="${escapeXml(head.title)}" />`,
+    `<meta name="twitter:description" content="${escapeXml(head.description)}" />`,
     `<meta name="twitter:image" content="${escapeXml(ogImage)}" />`,
+    `<meta name="twitter:image:alt" content="${escapeXml(ogAlt)}" />`,
     `<link rel="canonical" href="${escapeXml(url)}" />`,
   ];
 
@@ -182,12 +192,28 @@ function buildRobotsTxt(siteBase) {
   ].join("\n");
 }
 
+function resolveSiteBase(getSiteUrl) {
+  if (process.env.VITE_SITE_URL) {
+    return process.env.VITE_SITE_URL.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`.replace(/\/+$/, "");
+  }
+  return getSiteUrl().replace(/\/+$/, "");
+}
+
 async function run() {
   const template = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
   const serverEntryUrl = pathToFileURL(path.join(ssrDir, "entry-server.js")).href;
   const { render, getSiteUrl, services } = await import(serverEntryUrl);
 
-  const siteBase = (process.env.VITE_SITE_URL || getSiteUrl()).replace(/\/+$/, "");
+  const siteBase = resolveSiteBase(getSiteUrl);
 
   for (const route of ROUTES) {
     const { html, head } = render(route.url);

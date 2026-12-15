@@ -61,8 +61,8 @@ export function Footer() {
               <p className="mt-4 font-serif text-lg italic text-gold">{company.slogan}</p>
 
               <p className="mt-3 text-sm leading-relaxed text-primary-foreground/75">
-                Six years of professional cleaning experience, now offering carpet and upholstery
-                cleaning. Proudly serving Greater Atlanta.
+                Six years of professional cleaning experience, now offering carpet, upholstery, and
+                commercial cleaning. Proudly serving Greater Atlanta.
               </p>
 
               <div className="mt-5">

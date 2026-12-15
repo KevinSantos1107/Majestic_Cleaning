@@ -260,7 +260,10 @@ export function ServiceDetailPage() {
               eyebrow="Gallery"
               eyebrowMotif="plain"
               title={`${s.name} Photo Gallery`}
-              intro="Tap any photo to enlarge. Real project photos from Majestic Cleaning Services in Greater Atlanta."
+              intro={
+                s.galleryIntro ??
+                "Tap any photo to enlarge. Real project photos from Majestic Cleaning Services in Greater Atlanta."
+              }
             />
           </Reveal>
           <div className={galleryGridClass}>
@@ -409,6 +412,7 @@ export function ServiceDetailPage() {
 
       <CtaBanner
         title={s.ctaTitle ?? `Get a free ${s.name.toLowerCase()} estimate`}
+        {...(s.ctaText ? { text: s.ctaText } : {})}
         ctaTo={`/contact?service=${encodeURIComponent(s.slug)}`}
       />
     </>
