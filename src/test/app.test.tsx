@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { App } from "@/App";
-import { services } from "@/data/services";
+import { getBeforeAfterServices, services } from "@/data/services";
 import { socialLinks } from "@/data/social-links";
 import { track, trackPageView } from "@/lib/analytics";
 import { saveConsent } from "@/lib/consent";
@@ -139,19 +139,22 @@ describe("Majestic Cleaning Services App", () => {
     expect(main).not.toHaveAttribute("inert");
   });
 
-  it("lets visitors switch between all 7 service Before & After comparisons on Home without preset buttons", () => {
+  it("lets visitors switch between Before & After comparisons for services with photos on Home", () => {
+    const beforeAfterServices = getBeforeAfterServices();
+    const total = String(beforeAfterServices.length).padStart(2, "0");
     renderRoute("/");
     const tablist = screen.getByRole("tablist", { name: /Select service before and after/i });
     const tabs = within(tablist).getAllByRole("tab");
-    expect(tabs).toHaveLength(services.length);
+    expect(tabs).toHaveLength(beforeAfterServices.length);
+    expect(within(tablist).queryByRole("tab", { name: /Upholstery/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: /Comparison presets/i })).not.toBeInTheDocument();
 
-    expect(screen.getByText("01/07")).toBeInTheDocument();
-    fireEvent.click(within(tablist).getByRole("tab", { name: /Upholstery/i }));
-    expect(screen.getByText("02/07")).toBeInTheDocument();
+    expect(screen.getByText(`01/${total}`)).toBeInTheDocument();
+    fireEvent.click(within(tablist).getByRole("tab", { name: /Deep/i }));
+    expect(screen.getByText(`02/${total}`)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /View service/i })).toHaveAttribute(
       "href",
-      "/services/upholstery-cleaning",
+      "/services/deep-cleaning",
     );
   });
 
@@ -430,11 +433,12 @@ describe("Majestic Cleaning Services App", () => {
   });
 
   it("supports keyboard ArrowRight navigation in ServicePillBar", () => {
+    const total = String(getBeforeAfterServices().length).padStart(2, "0");
     renderRoute("/");
     const tablist = screen.getByRole("tablist", { name: /Select service before and after/i });
     const firstTab = within(tablist).getByRole("tab", { name: /Carpet/i });
     fireEvent.keyDown(firstTab, { key: "ArrowRight" });
-    expect(screen.getByText("02/07")).toBeInTheDocument();
+    expect(screen.getByText(`02/${total}`)).toBeInTheDocument();
   });
 
   it("renders regional service areas across 5 regions on Areas We Serve and flagship summary on Home", () => {

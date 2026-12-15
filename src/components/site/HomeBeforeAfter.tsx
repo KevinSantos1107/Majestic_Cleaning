@@ -1,22 +1,24 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { SERVICE_SHORT_LABELS, services } from "@/data/services";
+import { getBeforeAfterServices, SERVICE_SHORT_LABELS } from "@/data/services";
 import { BeforeAfter } from "./BeforeAfter";
 import { ServicePillBar } from "./ServicePillBar";
 
-const PILL_ITEMS = services.map((s) => ({
+const BEFORE_AFTER_SERVICES = getBeforeAfterServices();
+
+const PILL_ITEMS = BEFORE_AFTER_SERVICES.map((s) => ({
   id: s.slug,
   label: SERVICE_SHORT_LABELS[s.slug] ?? s.name,
 }));
 
 export function HomeBeforeAfter() {
-  const [activeSlug, setActiveSlug] = useState(services[0]?.slug ?? "carpet-cleaning");
+  const [activeSlug, setActiveSlug] = useState(BEFORE_AFTER_SERVICES[0]?.slug ?? "carpet-cleaning");
   const activeIndex = Math.max(
     0,
-    services.findIndex((s) => s.slug === activeSlug),
+    BEFORE_AFTER_SERVICES.findIndex((s) => s.slug === activeSlug),
   );
-  const active = services[activeIndex] ?? services[0];
+  const active = BEFORE_AFTER_SERVICES[activeIndex] ?? BEFORE_AFTER_SERVICES[0];
   if (!active) return null;
 
   return (
@@ -39,7 +41,8 @@ export function HomeBeforeAfter() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-1 pt-2.5 text-xs">
         <span className="min-w-0 font-medium text-ink">
           <span className="mr-1.5 tabular-nums text-gold-deep">
-            {String(activeIndex + 1).padStart(2, "0")}/{String(services.length).padStart(2, "0")}
+            {String(activeIndex + 1).padStart(2, "0")}/
+            {String(BEFORE_AFTER_SERVICES.length).padStart(2, "0")}
           </span>
           {active.name}
         </span>

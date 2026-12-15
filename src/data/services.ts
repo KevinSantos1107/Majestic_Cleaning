@@ -607,3 +607,7 @@ export const SERVICE_SHORT_LABELS: Record<string, string> = {
 };
 
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
+
+export const hasBeforeAfterPhotos = (s: Service): boolean => Boolean(s.beforeImage && s.afterImage);
+
+export const getBeforeAfterServices = (): Service[] => services.filter(hasBeforeAfterPhotos);
